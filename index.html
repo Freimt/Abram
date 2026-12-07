@@ -1,2 +1,20 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>body{font:16px system-ui,sans-serif;background:var(--tg-theme-bg-color,#f4f5f7);color:var(--tg-theme-text-color,#202124);margin:0;padding:24px}.card{background:var(--tg-theme-secondary-bg-color,#fff);border-radius:20px;padding:24px}h1{margin-top:0}#status{font-weight:600}</style></head><body><main class="card"><h1>Abram</h1><p>Управление рабочими финансами</p><p id="status">Проверка Telegram…</p><p>Тест интерфейса. Финансовые операции пока отключены.</p></main><script>const tg=window.Telegram?.WebApp;const status=document.getElementById('status');if(tg){tg.ready();tg.expand();}status.textContent=tg?.initData?'Данные Telegram получены. Серверная проверка ещё не подключена.':'Данные Telegram недоступны. Откройте приложение через меню бота.';</script></body></html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>body{font:16px system-ui,sans-serif;background:var(--tg-theme-bg-color,#f4f5f7);color:var(--tg-theme-text-color,#202124);margin:0;padding:24px}.card{background:var(--tg-theme-secondary-bg-color,#fff);border-radius:20px;padding:24px}h1{margin-top:0}#status{font-weight:600}button{font:inherit;padding:12px;border:0;border-radius:12px;background:var(--tg-theme-button-color,#2481cc);color:var(--tg-theme-button-text-color,#fff)}</style></head><body><main class="card"><h1>Abram</h1><p>Управление рабочими финансами</p><p id="status" role="status">Проверка Telegram…</p><button id="retry">Повторить проверку</button><p>Тест 0.2. Финансовые операции пока отключены.</p></main><script>
+const tg=window.Telegram?.WebApp;
+const status=document.getElementById('status');
+const retry=document.getElementById('retry');
+if(tg){tg.ready();tg.expand();}
+async function check(){
+ if(!tg?.initData){status.textContent='Данные Telegram недоступны. Откройте приложение через меню бота.';return;}
+ retry.disabled=true;status.textContent='Проверяем подпись на сервере…';
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
+ try{
+ const response=await fetch('https://script.google.com/macros/s/AKfycbwbZD8necYckLMOZ4JjQNwk3W-bvtbGN_ZTzI-Udue1ehh7lmRczAO_RusxRVpJKZ5t/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'auth.check',initData:tg.initData}),credentials:'omit',signal:controller.signal});
+ if(!response.ok){status.textContent='Ошибка HTTP: '+response.status;return;}
+ const data=await response.json();
+ status.textContent=data.ok===true&&data.telegramVerified===true?'Подпись Telegram подтверждена сервером.':'Сервер отклонил проверку авторизации.';
+ }catch(e){status.textContent=e.name==='AbortError'?'Сервер не ответил вовремя.':'Не удалось прочитать ответ сервера (сеть, CORS или формат ответа).';}
+ finally{clearTimeout(timer);retry.disabled=false;}
+}
+retry.addEventListener('click',check);check();
+</script></body></html>
