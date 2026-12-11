@@ -1,36 +1,844 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;border-radius:18px;margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;border-radius:12px;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button:first-child{grid-column:span 2}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
-</style></head><body><main><header><h1>Abram</h1><small>0.4 · MVP</small></header><div id="status" role="status">Подключение…</div><button id="retry" class="secondary">Обновить</button><section id="app" hidden><div id="welcome" class="muted"></div><div id="setup" class="card" hidden><h2>Начальные остатки</h2><label>Под отчётом<input id="openingA" type="number" min="0" step=".01" value="0"></label><label>На руках<input id="openingC" type="number" min="0" step=".01" value="0"></label><button id="initialize">Подтвердить остатки</button></div><div id="home" hidden><div class="balances"><div class="card"><small>Под отчётом</small><div class="balance" id="balA"></div></div><div class="card"><small>На руках</small><div class="balance" id="balC"></div></div></div><div class="actions"><button data-op="income">＋ Приход средств</button><button data-op="expense">− Расход</button><button data-op="cash_handover">Сдать в кассу</button></div><button id="historyBtn" class="secondary">История операций</button></div><section id="editor" class="card" hidden><h2 id="opTitle"></h2><form id="form"><label>Сумма, ₽<input id="amount" type="number" min=".01" step=".01" required></label><label>Средства<select id="fund"></select></label><div id="addressFields"><label>Поиск квартиры<input id="search" placeholder="Улица или номер"></label><label>Адрес<select id="address" required></select></label></div><div id="dates"><label>Заезд<input id="start" type="date"></label><label>Выезд<input id="end" type="date"></label></div><div id="incomeFields"><h3>Дополнительные услуги</h3><div id="services"></div><button type="button" class="secondary" id="night">＋ Ночной · 1 500</button><button type="button" class="secondary" id="robes">＋ Халаты · 2 000</button><button type="button" class="secondary" id="extra">＋ Другая услуга</button><label><input id="hasDeductions" type="checkbox" style="width:auto"> Есть вычеты</label><div id="deductionFields" hidden><div id="deductions"></div><button type="button" class="secondary" id="deduct">＋ Вычет</button></div></div><label id="purposeField">Назначение<input id="purpose" maxlength="300"></label><label id="approvalField">Согласовано с (необязательно)<input id="approved" maxlength="300"></label><button type="submit">Сформировать отчёт</button></form><div id="preview" hidden><small id="draftStatus">✓ Черновик</small><pre id="report"></pre><button id="copy">Копировать отчёт</button><button id="post">Отчёт отправлен</button><button id="edit" class="secondary">Редактировать</button></div><button id="cancel" class="secondary">Назад</button></section><section id="history" class="card" hidden><h2>История</h2><div id="historyList"></div></section></section></main><script>
-'use strict';
-const tg=window.Telegram?.WebApp, $=id=>document.getElementById(id);
-const endpoint='https://script.google.com/macros/s/AKfycbwbZD8necYckLMOZ4JjQNwk3W-bvtbGN_ZTzI-Udue1ehh7lmRczAO_RusxRVpJKZ5t/exec';
-let employee,permissions,addresses=[],type,pending=null,busy=false,storageKey='';
-const names={income:'Приход средств',expense:'Расход',cash_handover:'Сдача в кассу',opening_balance:'Начальный остаток'};
-const errors={UNKNOWN_ACTION:'Нужно обновить развёртывание серверного API.',ACCESS_DENIED:'Доступ запрещён.',REQUEST_FAILED:'Сервер отклонил запрос. Проверьте подключение и авторизацию.',REPORT_CHANGED:'Отчёт изменился на сервере. Не отправляйте повторно без сверки.',INSUFFICIENT_FUNDS:'Недостаточно средств.',INVALID_DATE:'Проверьте даты.',INVALID_DATE_RANGE:'Выезд раньше заезда.',INVALID_AMOUNT:'Проверьте сумму.',INVALID_REPORT_TOTAL:'Проверьте суммы услуг и вычетов.',ADDRESS_REQUIRED:'Выберите адрес.',ACCOUNTABLE_NOT_ALLOWED:'Нет доступа к подотчётным средствам.'};
-function status(s,error=false){$('status').textContent=s;$('status').className=error?'error':'muted'}
-async function api(action,data={}){if(!tg?.initData)throw Error('Откройте приложение через меню Telegram-бота.');const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,data,initData:tg.initData}),credentials:'omit',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!j.ok)throw Error(errors[j.error]||j.error||'Ошибка сервера');return j}finally{clearTimeout(t)}}
-async function run(fn){if(busy)return;busy=true;const buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);try{await fn()}catch(e){status(e.name==='AbortError'?'Сервер не ответил. Повторите запрос.':e.message,true)}finally{busy=false;buttons.forEach(b=>b.disabled=false);$('openingA').disabled=permissions?.canHoldFunds===false}}
-const money=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
-function balances(b){$('balA').textContent=money(b.accountable);$('balC').textContent=money(b.cash)}
-function savePending(){localStorage.setItem(storageKey,JSON.stringify(pending))}
-function clearPending(){localStorage.removeItem(storageKey);pending=null}
-function showPreview(){ $('editor').hidden=false;$('home').hidden=true;$('form').hidden=true;$('preview').hidden=false;$('report').textContent=pending.confirmed_report;$('draftStatus').textContent=pending.attempted?'✓ Ожидает подтверждения сервера':'✓ Черновик';$('edit').hidden=!!pending.attempted;$('cancel').hidden=!!pending.attempted;}
-async function load(){const j=await api('finance.dashboard');employee=j.employee;permissions=j.permissions;storageKey='abram.pending.'+employee.id;$('welcome').textContent='Здравствуйте, '+employee.name;$('app').hidden=false;$('setup').hidden=permissions.financeInitialized;$('home').hidden=!permissions.financeInitialized;$('editor').hidden=true;$('history').hidden=true;balances(j.balances);$('openingA').disabled=!permissions.canHoldFunds;if(permissions.financeInitialized){addresses=(await api('addresses.list')).addresses;const saved=localStorage.getItem(storageKey);if(saved){pending=JSON.parse(saved);type=pending.type;$('opTitle').textContent=names[type];showPreview()}}status('Подключено')}
-$('retry').onclick=()=>run(load);
-$('initialize').onclick=()=>run(async()=>{if(!confirm('Подтвердить начальные остатки?'))return;await api('finance.initialize',{accountable:$('openingA').value,cash:$('openingC').value});await load()});
-function addressOptions(){const old=$('address').value,q=$('search').value.toLowerCase();$('address').replaceChildren(new Option('Выберите адрес',''));for(const a of addresses.filter(a=>a.name.toLowerCase().includes(q)||a.id===old))$('address').add(new Option(a.name,a.id));$('address').value=old;dateFields()}
-function dateFields(){const needed=type==='income'&&addresses.find(a=>a.id===$('address').value)?.type==='apartment';$('dates').hidden=!needed;$('start').required=needed;$('end').required=needed}
-$('search').oninput=addressOptions;$('address').onchange=dateFields;
-function line(target,name='',amount=''){const row=document.createElement('div');row.className='line';const n=document.createElement('input');n.placeholder='Название';n.value=name;n.maxLength=300;n.required=true;const a=document.createElement('input');a.type='number';a.min='.01';a.step='.01';a.placeholder='₽';a.value=amount;a.required=true;const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='×';b.onclick=()=>row.remove();row.append(n,a,b);$(target).append(row)}
-$('night').onclick=()=>line('services','Ночной',1500);$('robes').onclick=()=>line('services','Халаты',2000);$('extra').onclick=()=>line('services');$('deduct').onclick=()=>line('deductions');$('hasDeductions').onchange=()=>{$('deductionFields').hidden=!$('hasDeductions').checked;if(!$('hasDeductions').checked)$('deductions').replaceChildren()};
-function openOp(op){type=op;$('form').reset();$('services').replaceChildren();$('deductions').replaceChildren();$('deductionFields').hidden=true;$('opTitle').textContent=names[op];$('fund').replaceChildren();if(permissions.canHoldFunds)$('fund').add(new Option('Под отчётом','accountable'));$('fund').add(new Option('На руках','cash'));$('incomeFields').hidden=op!=='income';$('addressFields').hidden=op==='cash_handover';$('address').required=op!=='cash_handover';$('purposeField').hidden=op!=='expense';$('purpose').required=op==='expense';$('approvalField').hidden=op==='cash_handover';addressOptions();$('address').value='';dateFields();$('home').hidden=true;$('history').hidden=true;$('editor').hidden=false;$('form').hidden=false;$('preview').hidden=true;$('cancel').hidden=false}
-document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>openOp(b.dataset.op));
-function items(id){return [...$(id).children].map(r=>({name:r.children[0].value,amount:r.children[1].value}))}
-$('form').onsubmit=e=>{e.preventDefault();run(async()=>{const data={type,amount:$('amount').value,fund_status:$('fund').value,address_id:$('address').value,purpose:$('purpose').value,approved_by:$('approved').value,booking_start:$('dates').hidden?'':$('start').value,booking_end:$('dates').hidden?'':$('end').value,services:items('services'),deductions:items('deductions')};const j=await api('finance.preview',data);pending={...data,request_id:crypto.randomUUID(),confirmed_report:j.report.report_text,attempted:false};savePending();showPreview();status('Отчёт сформирован')})};
-$('copy').onclick=()=>run(async()=>{try{await navigator.clipboard.writeText(pending.confirmed_report)}catch(e){const t=document.createElement('textarea');t.value=pending.confirmed_report;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('Не удалось скопировать. Выделите текст отчёта вручную.')}status('Отчёт скопирован')});
-$('post').onclick=()=>run(async()=>{if(!pending.attempted&&!confirm('Отчёт уже отправлен? Провести операцию?'))return;pending.attempted=true;savePending();showPreview();const j=await api('finance.post',pending);balances(j.result.balances);clearPending();$('editor').hidden=true;$('home').hidden=false;status('✓ Проведено · ✓ Ожидает проверки бухгалтерией')});
-$('edit').onclick=()=>{if(pending?.attempted)return;const p=pending;openOp(p.type);$('amount').value=p.amount;$('fund').value=p.fund_status;$('address').value=p.address_id;dateFields();$('start').value=p.booking_start;$('end').value=p.booking_end;$('purpose').value=p.purpose;$('approved').value=p.approved_by;p.services.forEach(x=>line('services',x.name,x.amount));if(p.deductions.length){$('hasDeductions').checked=true;$('deductionFields').hidden=false;p.deductions.forEach(x=>line('deductions',x.name,x.amount))}clearPending()};
-$('cancel').onclick=()=>{if(pending?.attempted)return;if(pending&&!confirm('Удалить черновик?'))return;if(pending)clearPending();$('editor').hidden=true;$('home').hidden=false};
-$('historyBtn').onclick=()=>run(async()=>{const j=await api('finance.history');$('historyList').replaceChildren();for(const t of j.transactions){const d=document.createElement('div');d.className='item';const h=document.createElement('strong');h.textContent=(names[t.type]||t.type)+' · '+(t.amount>0?'+':'')+money(t.amount);const p=document.createElement('pre');p.textContent=t.report_text||t.purpose;const s=document.createElement('small');s.textContent='✓ Проведено · '+(t.review_status==='exempt'?'Без проверки':t.review_status==='accepted'?'Проверено':'Ожидает проверки');d.append(h,p,s);$('historyList').append(d)}if(!j.transactions.length)$('historyList').textContent='Операций пока нет';$('history').hidden=false});
-tg?.ready();tg?.expand();run(load);
-</script></body></html>
+
+nav,.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.actions button:first-child{grid-column:span 2}
+.dates input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;padding-inline:0;text-align:center;min-height:44px;font-size:16px}
+.services-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.services-quick button{margin:0;overflow-wrap:anywhere}.service-total{display:block;margin:6px 0}
+nav button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-4px}.choice{display:flex;align-items:flex-start;gap:8px}.choice input{width:auto;margin:3px 0}.choice span{flex:1}
+fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 0;min-width:0}legend{padding:0 6px}details{margin:12px 0}summary{cursor:pointer;padding:7px 0}label{min-width:0}.address-results{max-height:180px;overflow:auto}.address-results button{text-align:left;margin:2px 0}
+.balance{font-size:clamp(16px,5vw,25px)}h3{margin:12px 0 4px;font-size:16px}.balance-cards{margin-bottom:10px}.item pre{margin:8px 0}.inline-label{font-size:inherit;margin-top:0}.button-row{display:flex;gap:7px}.button-row button{min-width:0}#status{min-height:1.5em;margin:8px 0}.status-error{color:#bb4539}pre:empty{display:none}main{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+</style></head><body>
+<main>
+<header><h1>Abram</h1><small>0.5</small></header>
+<p id="status" role="status" aria-live="polite">Подключение…</p>
+<button id="retry" class="secondary" hidden>Обновить</button>
+<section id="app" hidden>
+<nav aria-label="Разделы"><button data-view="home">Главная</button><button data-view="history">История</button><button data-view="reports">Отчёты</button></nav>
+<p id="welcome" class="muted"></p><p id="legacyDraft" class="muted" hidden>На этом устройстве остался черновик версии 0.4. Сверьте его с историей перед повторным вводом. Abram 0.5 не отправляет этот черновик автоматически.</p>
+<section id="home">
+<div id="balances"></div>
+<div id="actions" class="actions">
+<button data-start="guest">Получить от гостя</button><button data-start="transfer">Принять под отчёт</button>
+<button data-start="handover">Сдать в кассу</button><button data-start="expense">Расход</button>
+<button data-start="advance">Аванс</button><button data-start="extraAdvance">Дополнительный аванс</button>
+</div>
+<button id="opening" data-start="opening" hidden>Установить начальные остатки</button>
+<section class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
+</section>
+<section id="editor" class="card" hidden>
+<h2 id="editorTitle"></h2>
+<form id="operationForm">
+<div id="fields"></div>
+<button type="submit" id="saveOperation">Сохранить операцию</button>
+<button type="button" class="secondary" id="closeForm">Закрыть форму</button>
+</form>
+</section>
+<section id="history" class="card" hidden>
+<h2>История операций</h2>
+<div class="dates"><label>С<input id="from" type="date"></label><label>По<input id="to" type="date"></label></div>
+<div id="historyList"></div>
+<div id="cancelOptions" hidden><label>Причина отмены<input id="cancelReason" maxlength="300"></label><button id="previewCancel">Предпросмотр отмены</button></div>
+</section>
+<section id="reports" class="card" hidden><h2>Отчёты</h2><div id="reportList"></div></section>
+<section id="detail" class="card" hidden>
+<h2 id="detailTitle"></h2><pre id="detailText"></pre><p id="detailHint" class="muted"></p>
+<div id="detailActions"></div><button class="secondary" id="closeDetail">Назад</button>
+</section>
+</section>
+</main>
+<script>'use strict';
+
+const endpoint = 'https://script.google.com/macros/s/AKfycbwbZD8necYckLMOZ4JjQNwk3W-bvtbGN_ZTzI-Udue1ehh7lmRczAO_RusxRVpJKZ5t/exec';
+const telegram = window.Telegram?.WebApp;
+const $ = id => document.getElementById(id);
+const labels = {
+  opening: 'Начальные остатки', guest: 'Оплата от гостя', income: 'Оплата от гостя (0.4)',
+  transfer: 'Принять под отчёт', handover: 'Сдать в кассу', cash_handover: 'Сдача в кассу (0.4)',
+  expense: 'Расход', advance: 'Аванс', extraAdvance: 'Дополнительный аванс',
+};
+const errors = {
+  AUTH_EXPIRED: 'Откройте Abram заново через Telegram.',
+  ACCESS_DENIED: 'Доступ к учёту разрешён владельцу Abram.',
+  UNKNOWN_ACTION: 'Сервер Abram 0.5 ещё недоступен.',
+  SCHEMA_REQUIRED: 'Требуется настройка базы для Abram 0.5.',
+  ACCEPTANCE_DATABASE_REQUIRED: 'Приёмочный сервер требует отдельную синтетическую таблицу Abram.',
+  BUSY: 'Сервер занят. Повторите проверку результата.',
+  INVALID_AMOUNT: 'Проверьте сумму или курс. Для суммы 2 знака после запятой, для курса — до 6. Целые разряды можно разделять пробелами.',
+  INVALID_DATES: 'Проверьте обе даты проживания и порядок заезда и выезда.',
+  INVALID_INPUT: 'Проверьте заполнение полей.',
+  INVALID_CURRENCY: 'Выберите валюту.',
+  INVALID_ITEMS: 'Проверьте суммы, валюты и названия услуг и вычетов.',
+  INVALID_REPORT_TOTAL: 'Услуги или вычеты превышают сумму платежа в этой валюте.',
+  INVALID_QUANTITY: 'Введите целое положительное количество.',
+  INVALID_PAYMENTS: 'Добавьте от одного до пяти платежей.',
+  DUPLICATE_SERVICE: 'Эту услугу можно указать один раз в операции.',
+  SERVICES_REQUIRED: 'Требуется настроить лист Services.',
+  INVALID_SERVICE_CATALOG: 'Проверьте значения в листе Services.',
+  SERVICE_UNAVAILABLE: 'Эта услуга больше недоступна. Уберите её из черновика.',
+  SERVICE_CHANGED: 'Услуга изменилась. Проверьте и подтвердите новые условия.',
+  SERVICE_UNPRICED: 'Цена не установлена.',
+  AMOUNT_OVERFLOW: 'Введённая сумма или количество слишком велики.',
+  DUPLICATE_CURRENCY: 'Объедините суммы одной валюты в одну позицию.',
+  INSUFFICIENT_FUNDS: 'Недостаточно средств в выбранной валюте и категории.',
+  ADDRESS_REQUIRED: 'Выберите адрес из результатов поиска.',
+  PURPOSE_REQUIRED: 'Укажите назначение расхода.',
+  INVALID_DOCUMENT_URL: 'Укажите действительную HTTPS-ссылку на документ.',
+  APPROVAL_REQUIRED: 'Укажите, кто согласовал аванс.',
+  REASON_REQUIRED: 'Укажите причину исправления или отмены.',
+  REPORT_LOCKED: 'Отчёт принят или истекло окно исправления.',
+  OPERATION_LOCKED: 'Эту операцию нельзя изменить.',
+  REPORT_ALREADY_SENT: 'Отправка этой редакции уже отмечена.',
+  STALE_STATE: 'Данные изменились. Обновите список и повторите просмотр.',
+  REQUEST_CONFLICT: 'У этого запроса уже сохранён другой результат. Проверьте историю.',
+  REPORT_TOO_LARGE: 'Выберите меньше операций для одного отчёта или отмены.',
+  INVALID_SELECTION: 'Проверьте выбранные операции.',
+  ALREADY_INITIALIZED: 'Начальные остатки уже установлены.',
+};
+const unknown = new Set(['NETWORK', 'REQUEST_FAILED', 'BUSY', 'AUTH_EXPIRED', 'ACCESS_DENIED', 'SCHEMA_REQUIRED', 'UNKNOWN_ACTION']);
+const symbols = { RUB: '₽', USD: '$', EUR: '€', GBP: '£' };
+const dayFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' });
+let state;
+let employee;
+let editing;
+let pending;
+let activeView = 'home';
+let detailBack = 'home';
+let busy = false;
+let selected = new Set();
+const cancellation = new Set();
+
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function button(text, handler, secondary = true) {
+  const result = node('button', text, secondary ? 'secondary' : '');
+  result.type = 'button';
+  result.disabled = Boolean(pending);
+  result.onclick = handler;
+  return result;
+}
+
+function status(text, failed) {
+  $('status').textContent = text;
+  $('status').className = failed ? 'status-error' : '';
+}
+
+function localKey(kind) {
+  return 'abram.05.' + kind + '.' + employee.id;
+}
+
+function loadLocal(kind) {
+  try { return JSON.parse(localStorage.getItem(localKey(kind))); }
+  catch { return null; }
+}
+
+function saveLocal(kind, value) {
+  try {
+    if (value) localStorage.setItem(localKey(kind), JSON.stringify(value));
+    else localStorage.removeItem(localKey(kind));
+    return true;
+  } catch {
+    status('Устройство не смогло сохранить черновик. Освободите место и повторите.', true);
+    return false;
+  }
+}
+
+async function api(action, data = {}) {
+  if (!telegram?.initData) throw new Error('Откройте Abram через меню бота в Telegram.');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  let answer;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST', credentials: 'omit', signal: controller.signal,
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ action: 'v05.' + action, data, initData: telegram.initData }),
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    answer = await response.json();
+  } catch {
+    throw Object.assign(new Error('Сервер не ответил.'), { code: 'NETWORK' });
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!answer?.ok) {
+    const code = answer?.error || 'REQUEST_FAILED';
+    const tester = telegram?.initDataUnsafe?.user?.id;
+    const setupHint = code === 'ACCESS_DENIED' && action === 'state' &&
+      document.documentElement.dataset.environment === 'acceptance' && Number.isSafeInteger(tester) && tester > 0
+      ? ' ID текущего тестового аккаунта: ' + tester + '. Укажите его в Users!B2 приёмочной таблицы.' : '';
+    throw Object.assign(new Error((errors[code] || 'Сервер не подтвердил действие.') + setupHint), { code });
+  }
+  return answer;
+}
+
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll('button').forEach(element => { element.inert = true; });
+  try { await action(); }
+  catch (error) { status(error.message, true); $('retry').hidden = false; }
+  finally {
+    busy = false;
+    document.querySelectorAll('button').forEach(element => { element.inert = false; });
+  }
+}
+
+function view(name) {
+  activeView = name;
+  for (const id of ['home', 'editor', 'history', 'reports', 'detail']) $(id).hidden = id !== name;
+  document.querySelectorAll('[data-view]').forEach(element => {
+    element.classList.toggle('secondary', element.dataset.view !== name);
+    if (element.dataset.view === name) element.setAttribute('aria-current', 'page');
+    else element.removeAttribute('aria-current');
+  });
+}
+
+function money(value, currency) {
+  const scale = state.currencyScales[currency] ?? 2;
+  const amount = BigInt(value);
+  const digits = (amount < 0n ? -amount : amount).toString().padStart(scale + 1, '0');
+  const whole = (scale ? digits.slice(0, -scale) : digits).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const fraction = scale ? digits.slice(-scale).replace(/0+$/, '') : '';
+  return (amount < 0n ? '-' : '') + whole + (fraction ? ',' + fraction : '') + ' ' + (symbols[currency] || currency);
+}
+
+function showBalances(balances) {
+  return Object.entries(balances).map(([currency, amounts]) => {
+    const section = node('section', '', 'card balance-cards');
+    section.append(node('h3', currency));
+    const row = node('div', '', 'balances');
+    for (const [fund, name] of [['cash', 'На руках'], ['accountable', 'Под отчётом']]) {
+      const card = node('div');
+      card.append(node('small', name), node('div', money(amounts[fund], currency), 'balance'));
+      row.append(card);
+    }
+    section.append(row);
+    return section;
+  });
+}
+
+function pick(label, value, callback) {
+  const row = node('label', '', 'choice');
+  const input = node('input');
+  input.type = 'checkbox';
+  input.checked = value;
+  input.disabled = Boolean(pending);
+  input.onchange = () => callback(input.checked);
+  row.append(input, node('span', label));
+  return row;
+}
+
+function toggle(set, id, checked) {
+  if (checked) set.add(id);
+  else set.delete(id);
+}
+
+function compactSummary(operation) {
+  const first = operation.text?.split('\n')[0];
+  return (labels[operation.type] || 'Операция') + (first && !first.startsWith(labels[operation.type] || '\0') ? ' · ' + first : '');
+}
+
+function summaryTotals() {
+  const totals = new Map();
+  for (const operation of state.operations.filter(item => selected.has(item.id))) {
+    for (const effect of operation.effects) {
+      const key = effect.currency + ':' + effect.fund;
+      totals.set(key, (totals.get(key) || 0n) + BigInt(effect.minor));
+    }
+  }
+  const lines = [...totals].map(([key, amount]) => {
+    const [currency, fund] = key.split(':');
+    return (fund === 'cash' ? 'На руках: ' : 'Под отчётом: ') + (amount > 0n ? '+' : '') + money(amount, currency);
+  });
+  if (selected.size > 50) lines.unshift('Выберите до 50 операций для одного отчёта.');
+  $('pendingTotals').textContent = lines.join('\n');
+  $('previewReport').disabled = Boolean(pending) || !selected.size || selected.size > 50;
+}
+
+function moscowDay(value) {
+  const parsed = new Date(value);
+  return value && Number.isFinite(parsed.getTime()) ? dayFormat.format(parsed) : '';
+}
+
+function renderHistory() {
+  const from = $('from').value;
+  const to = $('to').value;
+  const list = $('historyList');
+  list.replaceChildren();
+  for (const item of state.operations) {
+    const day = moscowDay(item.createdAt);
+    if (from && day < from || to && day > to) continue;
+    const row = node('article', '', 'item');
+    const summary = compactSummary(item);
+    const report = state.reports.find(report => report.id === item.reportId);
+    const mutable = item.status === 'posted' && item.type !== 'opening' && !item.acceptedAt &&
+      (!report || report.status === 'legacy' || report.editable);
+    const stateLabel = item.status === 'void' ? 'Отменена' :
+      item.status !== 'posted' ? 'Не проведена' : item.reportId ? 'Включена в отчёт' : 'Проведена';
+    const change = item.version > 1 && item.status === 'posted' ? ' · Исправлена' : '';
+    row.append(node('strong', summary), node('p', [day, stateLabel + change].filter(Boolean).join(' · '), 'muted'),
+      button('Детали', () => showOperation(item, mutable)));
+    if (mutable) row.append(pick('Выбрать для отмены', cancellation.has(item.id), checked => {
+      toggle(cancellation, item.id, checked);
+      $('cancelOptions').hidden = !cancellation.size;
+    }));
+    list.append(row);
+  }
+  if (!list.childElementCount) list.append(node('p', 'За выбранные даты операций нет.', 'muted'));
+  $('cancelOptions').hidden = !cancellation.size;
+}
+
+function renderReports() {
+  const statuses = { formed: 'Сформирован', sent: 'Отправка отмечена', needs_resend: 'Исправлен · ждёт повторной отправки',
+    accepted: 'Принят бухгалтерией', legacy: 'Из истории 0.4' };
+  $('reportList').replaceChildren(...state.reports.map(report => {
+    const row = node('div', '', 'item');
+    row.append(node('strong', [moscowDay(report.date), statuses[report.status]].filter(Boolean).join(' · ')),
+      button('Открыть отчёт', () => showReport(report)));
+    return row;
+  }));
+  if (!state.reports.length) $('reportList').append(node('p', 'Отчётов пока нет.', 'muted'));
+}
+
+function renderAll() {
+  $('app').hidden = false;
+  $('welcome').textContent = 'Здравствуйте, ' + employee.name;
+  $('retry').hidden = !pending;
+  $('retry').textContent = pending ? 'Проверить и повторить запрос' : 'Обновить';
+  $('opening').hidden = state.initialized;
+  $('actions').hidden = !state.initialized;
+  document.querySelectorAll('[data-start]').forEach(element => { element.disabled = Boolean(pending); });
+  $('balances').replaceChildren(...showBalances(state.balances));
+  const unreported = state.operations.filter(item => item.status === 'posted' && !item.legacy && !item.reportId && item.type !== 'opening');
+  const available = new Set(unreported.map(item => item.id));
+  selected = new Set([...selected].filter(id => available.has(id)));
+  $('pendingList').replaceChildren(...unreported.map(item => pick(compactSummary(item), selected.has(item.id), checked => {
+    toggle(selected, item.id, checked);
+    summaryTotals();
+  })));
+  if (!unreported.length) $('pendingList').append(node('p', 'Все операции уже включены в отчёты.', 'muted'));
+  summaryTotals();
+  renderHistory();
+  renderReports();
+}
+
+async function refresh(first = false) {
+  const updated = await api('state');
+  const old = state?.operations || [];
+  employee = updated.employee;
+  state = updated.result;
+  for (const item of state.operations) if (!old.some(operation => operation.id === item.id)) selected.add(item.id);
+  if (first) {
+    pending = loadLocal('request');
+    $('legacyDraft').hidden = !localStorage.getItem('abram.pending.' + employee.id);
+  }
+  renderAll();
+}
+
+function getId() {
+  return crypto.randomUUID();
+}
+
+async function submitRequest(action, data, destination) {
+  if (pending) throw new Error('Сначала проверьте предыдущий запрос.');
+  const request = { action, data: { ...data, requestId: getId() }, destination };
+  if (!saveLocal('request', request)) return;
+  pending = request;
+  renderAll();
+  return retryRequest();
+}
+
+async function retryRequest() {
+  const request = pending;
+  if (!request) return;
+  let answer;
+  try {
+    answer = await api(request.action, request.data);
+  } catch (error) {
+    if (!error.code || unknown.has(error.code)) {
+      status('Результат пока неизвестен. ' + error.message + ' Повтор использует тот же номер запроса.', true);
+      $('retry').hidden = false;
+      return;
+    }
+    pending = null;
+    saveLocal('request', null);
+    renderAll();
+    if (editing && ['SERVICE_CHANGED', 'SERVICE_UNAVAILABLE', 'SERVICE_UNPRICED',
+      'SERVICES_REQUIRED', 'INVALID_SERVICE_CATALOG'].includes(error.code)) {
+      try { await refresh(); } catch { $('retry').hidden = false; }
+      renderForm();
+    }
+    status('Запрос отклонён. ' + error.message, true);
+    return;
+  }
+  pending = null;
+  saveLocal('request', null);
+  if (request.action === 'operation.add' || request.action === 'operation.edit') {
+    saveLocal('draft', null);
+    editing = null;
+  }
+  if (request.action === 'operation.cancel') {
+    cancellation.clear();
+    $('cancelReason').value = '';
+  }
+  view(request.destination || 'home');
+  status('Сервер подтвердил сохранение.');
+  try { await refresh(); }
+  catch {
+    $('retry').hidden = false;
+    status('Сервер подтвердил сохранение. Список пока не обновился. Нажмите «Обновить».');
+    return;
+  }
+  if (request.action.startsWith('report.')) {
+    const report = state.reports.find(item => item.id === answer.result.id);
+    if (report) showReport(report);
+  }
+}
+
+function persistDraft() {
+  if (editing) saveLocal('draft', editing);
+}
+
+function field(name, record, key, options = {}) {
+  const label = node('label', name);
+  const control = node(options.select ? 'select' : options.multiline ? 'textarea' : 'input');
+  control.setAttribute('aria-label', name);
+  if (options.select) {
+    for (const [value, text] of options.select) {
+      const option = node('option', text);
+      option.value = value;
+      control.append(option);
+    }
+  } else if (!options.multiline) {
+    control.type = options.type || 'text';
+    control.inputMode = options.inputMode || 'text';
+    control.autocomplete = 'off';
+    if (control.type === 'text' || control.type === 'url') control.maxLength = options.limit || 300;
+  }
+  control.required = Boolean(options.required);
+  control.value = record[key] || '';
+  control.addEventListener('input', () => {
+    record[key] = control.value;
+    persistDraft();
+    if (options.update) options.update(control.value);
+  });
+  label.append(control);
+  return label;
+}
+
+function currencyOptions(currencies = Object.keys(state.currencyScales)) {
+  return [['', 'Выбрать'], ...currencies.map(currency => [currency, currency])];
+}
+
+const numeric = { inputMode: 'decimal', required: true, limit: 40 };
+const paymentsDefault = () => ({ currency: 'RUB', amount: '', rate: '' });
+const openingDefault = () => ({ currency: 'RUB', cash: '0', accountable: '0' });
+
+function addressField(record, required) {
+  const wrap = node('div');
+  const label = node('label', 'Адрес');
+  const input = node('input');
+  input.type = 'search';
+  input.autocomplete = 'off';
+  input.required = required;
+  input.value = record.addressLabel || state.addresses.find(address => address.id === record.addressId)?.name || '';
+  const list = node('div', '', 'address-results');
+  list.hidden = true;
+  input.setAttribute('aria-controls', 'addressResults');
+  list.id = 'addressResults';
+  function results() {
+    const query = input.value.trim().toLocaleLowerCase('ru-RU');
+    const matches = state.addresses.filter(address => address.name.toLocaleLowerCase('ru-RU').includes(query)).slice(0, 10);
+    list.replaceChildren(...matches.map(address => button(address.name, () => {
+      record.addressId = address.id;
+      record.addressLabel = input.value = address.name;
+      list.hidden = true;
+      persistDraft();
+    })));
+    if (!matches.length) list.append(node('p', 'Совпадений нет.', 'muted'));
+    list.hidden = false;
+  }
+  input.onfocus = results;
+  input.oninput = () => {
+    record.addressLabel = input.value;
+    record.addressId = '';
+    persistDraft();
+    results();
+  };
+  input.onkeydown = event => {
+    if (event.key === 'Escape') list.hidden = true;
+    if (event.key === 'ArrowDown' && !list.hidden) {
+      event.preventDefault();
+      list.querySelector('button')?.focus();
+    }
+  };
+  label.append(input);
+  wrap.append(label, list);
+  return wrap;
+}
+
+function addRow(array, row) {
+  array.push(row);
+  persistDraft();
+  renderForm();
+}
+
+function removeRow(array, index) {
+  array.splice(index, 1);
+  persistDraft();
+  renderForm();
+}
+
+function rowBox(title) {
+  const box = node('fieldset');
+  box.append(node('legend', title));
+  return box;
+}
+
+function renderGuest(fields, data) {
+  data.payments.forEach((payment, index) => {
+    const row = rowBox('Платёж ' + (index + 1));
+    row.append(field('Валюта', payment, 'currency', { select: currencyOptions(), required: true, update: renderForm }),
+      field('Сумма', payment, 'amount', numeric));
+    row.append(pick('Только услуги, без проживания', payment.serviceOnly === 'yes', checked => {
+      payment.serviceOnly = checked ? 'yes' : '';
+      persistDraft();
+    }));
+    if (payment.currency !== 'RUB') row.append(field('Курс к рублю (необязательно)', payment, 'rate', { ...numeric, required: false }));
+    if (data.payments.length > 1) row.append(button('Убрать платёж', () => removeRow(data.payments, index)));
+    fields.append(row);
+  });
+  if (data.payments.length < 5) fields.append(button('Добавить платёж в другой валюте', () => addRow(data.payments, { ...paymentsDefault(), currency: '' })));
+  fields.append(addressField(data, true));
+  const dates = rowBox('Даты проживания');
+  const dateFields = node('div', '', 'dates');
+  dateFields.append(field('Заезд', data, 'start', { type: 'date' }), field('Выезд', data, 'end', { type: 'date' }));
+  dates.append(dateFields);
+  fields.append(dates);
+  return renderServices(fields, data);
+}
+
+function servicePrice(service) {
+  if (service.priceType === 'variable') return 'Свободная сумма';
+  if (service.unitMinor === null) return 'Цена не установлена';
+  return money(service.unitMinor, 'RUB') + (service.priceType === 'per_unit' ? ' за ед.' : '');
+}
+
+function catalogFields(row, item, service) {
+  const quantity = service.quantityMode === 'manual';
+  const total = node('output', '', 'service-total muted');
+  const updateTotal = () => {
+    const count = quantity ? Number(item.quantity) : 1;
+    const cost = service.unitMinor * (service.priceType === 'per_unit' ? count : 1);
+    total.textContent = Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(cost) &&
+      (!quantity || /^\d+$/.test(item.quantity)) ? 'Итого: ' + money(cost, 'RUB') : '';
+  };
+  if (quantity) row.append(field('Количество', item, 'quantity', {
+    ...numeric, inputMode: 'numeric', update: updateTotal,
+  }));
+  if (service.priceType === 'variable') {
+    row.append(field('Общая сумма', item, 'amount', numeric));
+  } else {
+    if (item.currency === 'RUB') {
+      updateTotal();
+      row.append(total);
+    } else if (item.currency) {
+      row.append(node('p', 'Услуга будет указана как включённая в валютный платёж.', 'muted'));
+    }
+  }
+}
+
+function renderServices(fields, data) {
+  const details = node('details');
+  details.open = editing.showItems !== false;
+  details.append(node('summary', 'Дополнительные услуги и вычеты'));
+  details.ontoggle = () => { if (editing && details.isConnected) editing.showItems = details.open; };
+  const catalog = state.services || [];
+  const byId = new Map(catalog.map(service => [service.id, service]));
+  const historical = state.operations.find(operation => operation.id === editing.id)?.services || [];
+  const savedLine = item => historical.find(service => service.lineId === item.lineId && service.id === item.serviceId);
+  const currencies = [...new Set(data.payments.map(row => row.currency).filter(Boolean))];
+  const labels = { night: 'Ночной заезд · 1 500 ₽', robes: 'Халаты · 2 000 ₽ за единицу', service: 'Дополнительная услуга', deduction: 'Вычет' };
+  for (const item of data.items) {
+    if (!editing.id && (item.type === 'night' || item.type === 'robes')) {
+      Object.assign(item, { type: 'catalog', serviceId: item.type, lineId: getId(), quote: '' });
+      persistDraft();
+    }
+  }
+  const usesSingle = service => data.items.some(item => {
+    if (item.serviceId === service.id) return service.quantityMode === 'one' || savedLine(item)?.quantityMode === 'one';
+    return item.type === service.id && (item.type === 'night' || item.type === 'robes' && service.quantityMode === 'one');
+  });
+  const enabled = service => data.items.length < 30 && (service.priceType === 'variable' || service.unitMinor !== null) &&
+    !usesSingle(service);
+  const addService = service => {
+    if (!enabled(service)) return;
+    editing.showItems = true;
+    addRow(data.items, { type: 'catalog', serviceId: service.id, lineId: getId(), quote: service.quote,
+      currency: currencies[0] || '', quantity: '1' });
+  };
+  if (state.servicesError) details.append(node('p', errors[state.servicesError], 'error'));
+  const quick = node('div', '', 'services-quick');
+  for (const service of catalog.slice(0, 4)) {
+    const control = button(service.name + ' · ' + servicePrice(service), () => addService(service));
+    control.disabled = !enabled(service);
+    quick.append(control);
+  }
+  if (quick.childElementCount) details.append(quick);
+  if (catalog.length > 4) {
+    const label = node('label', 'Другие услуги');
+    const select = node('select');
+    select.add(new Option('Выбрать услугу', ''));
+    for (const service of catalog.slice(4)) {
+      const option = new Option(service.name + ' · ' + servicePrice(service), service.id);
+      option.disabled = !enabled(service);
+      select.add(option);
+    }
+    select.onchange = () => { if (select.value) addService(byId.get(select.value)); };
+    label.append(select);
+    details.append(label);
+  }
+  let valid = true;
+  data.items.forEach((item, index) => {
+    const catalogItem = item.type === 'catalog';
+    const saved = catalogItem ? savedLine(item) : null;
+    const service = catalogItem ? saved || byId.get(item.serviceId) : null;
+    const row = rowBox(service ? service.name + ' · ' + servicePrice(service) :
+      catalogItem ? 'Услуга недоступна' : labels[item.type]);
+    row.append(field('Валюта платежа', item, 'currency', { select: currencyOptions(currencies), required: true, update: renderForm }));
+    if (catalogItem) {
+      if (!service || service.priceType !== 'variable' && service.unitMinor === null) {
+        row.append(node('p', service ? errors.SERVICE_UNPRICED : errors.SERVICE_UNAVAILABLE, 'error'));
+        valid = false;
+      } else if (!saved && item.quote !== service.quote) {
+        row.append(node('p', errors.SERVICE_CHANGED, 'error'), button('Подтвердить новые условия', () => {
+          item.quote = service.quote;
+          if (service.quantityMode === 'one') item.quantity = '1';
+          persistDraft();
+          renderForm();
+        }));
+        valid = false;
+      } else {
+        catalogFields(row, item, service);
+      }
+    } else if (item.type === 'service' && !editing.id) {
+      row.append(node('p', 'Выберите эту услугу из справочника и уберите старую позицию.', 'error'));
+      valid = false;
+    } else if (item.type === 'service' || item.type === 'deduction') {
+      row.append(field('Название', item, 'name', { required: true }), field('Сумма', item, 'amount', numeric));
+    } else {
+      if (item.type === 'robes') row.append(field('Количество', item, 'quantity', { ...numeric, inputMode: 'numeric' }));
+      if (item.currency && item.currency !== 'RUB') {
+        row.append(node('p', 'Услуга будет указана как включённая в валютный платёж.', 'muted'));
+      }
+    }
+    row.append(button('Убрать позицию', () => removeRow(data.items, index)));
+    details.append(row);
+  });
+  if (data.items.length < 30) {
+    details.append(button('Добавить вычет', () => addRow(data.items, { type: 'deduction', currency: currencies[0] || '' })));
+  }
+  fields.append(details);
+  return valid;
+}
+
+function renderForm() {
+  const { operation: data } = editing;
+  let valid = true;
+  const fields = $('fields');
+  $('editorTitle').textContent = (editing.id ? 'Исправление · ' : '') + labels[data.type];
+  fields.replaceChildren();
+  if (data.type === 'opening') {
+    data.opening.forEach((opening, index) => {
+      const row = rowBox('Остатки ' + (index + 1));
+      row.append(field('Валюта', opening, 'currency', { select: currencyOptions(), required: true }),
+        field('На руках', opening, 'cash', numeric), field('Под отчётом', opening, 'accountable', numeric));
+      if (data.opening.length > 1) row.append(button('Убрать валюту', () => removeRow(data.opening, index)));
+      fields.append(row);
+    });
+    if (data.opening.length < 10) fields.append(button('Добавить валюту', () => addRow(data.opening, { ...openingDefault(), currency: '' })));
+  } else if (data.type === 'guest') {
+    valid = renderGuest(fields, data);
+  } else {
+    fields.append(field('Валюта', data, 'currency', { select: currencyOptions(), required: true }),
+      field('Сумма', data, 'amount', numeric));
+    if (data.type === 'handover') fields.append(field('Откуда сдаёте средства', data, 'fund', {
+      select: [['', 'Выбрать'], ['cash', 'На руках'], ['accountable', 'Под отчётом']], required: true,
+    }));
+    if (data.type === 'expense') {
+      fields.append(field('Назначение расхода', data, 'purpose', { required: true }), addressField(data, false));
+      const more = node('details');
+      more.open = Boolean(data.approvedBy || data.documentUrl);
+      more.append(node('summary', 'Согласование и документ'),
+        field('Кто согласовал', data, 'approvedBy'),
+        field('Ссылка на подтверждающий документ', data, 'documentUrl', { type: 'url', limit: 1000 }));
+      fields.append(more);
+    }
+    if (data.type === 'advance' || data.type === 'extraAdvance') {
+      fields.append(field('Кто согласовал', data, 'approvedBy', { required: true }));
+    }
+  }
+  if (data.type !== 'opening') fields.append(field('Комментарий (необязательно)', data, 'comment', { multiline: true }));
+  if (editing.id) fields.append(field('Причина исправления', editing, 'reason', { required: true }));
+  $('saveOperation').disabled = Boolean(pending) || !valid;
+  view('editor');
+}
+
+function begin(type, operation) {
+  if (pending) return;
+  const cached = loadLocal('draft');
+  if (cached?.operation.type === type && cached.id === operation?.id && (!operation || operation.version === cached.version)) {
+    editing = operation ? { ...cached, revision: state.revision } : cached;
+  } else {
+    if (cached && !window.confirm('Заменить незавершённый черновик?')) return;
+    editing = operation ? { operation: structuredClone(operation.draft), id: operation.id,
+      revision: state.revision, version: operation.version } : {
+      operation: { type, currency: 'RUB', fund: 'cash', payments: [paymentsDefault()], opening: [openingDefault()], items: [] },
+    };
+  }
+  persistDraft();
+  renderForm();
+}
+
+function detail(title, text, controls, back, hint = '') {
+  detailBack = back;
+  $('detailTitle').textContent = title;
+  $('detailText').textContent = text;
+  $('detailHint').textContent = hint;
+  $('detailActions').replaceChildren(...controls);
+  view('detail');
+}
+
+function showOperation(operation, mutable) {
+  const controls = [];
+  if (mutable && !operation.legacy) controls.push(button('Исправить операцию', () => begin(operation.type, operation)));
+  if (mutable) controls.push(button('Подготовить отмену', () => {
+    cancellation.clear();
+    cancellation.add(operation.id);
+    renderHistory();
+    view('history');
+    $('cancelReason').focus();
+  }));
+  const details = [operation.text,
+    ...operation.effects.map(effect => (effect.fund === 'cash' ? 'На руках: ' : 'Под отчётом: ') + money(effect.minor, effect.currency)),
+    ...((operation.parts || []).filter(part => part.equivalentRub).map(part => part.currency + ' · эквивалент ' + part.equivalentRub + ' ₽')),
+    operation.draft?.documentUrl && 'Документ: ' + operation.draft.documentUrl,
+    operation.reason && 'Причина: ' + operation.reason,
+  ].filter(Boolean);
+  detail(labels[operation.type] || 'Операция', details.join('\n'), controls, 'history');
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const textarea = node('textarea');
+    textarea.value = text;
+    textarea.readOnly = true;
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    textarea.remove();
+    if (!copied) throw new Error('Автоматическое копирование недоступно. Выделите текст отчёта вручную.');
+  }
+  status('Отчёт скопирован.');
+}
+
+async function share(text) {
+  if (navigator.share) {
+    try { await navigator.share({ text }); }
+    catch (error) {
+      if (error.name === 'AbortError') return;
+      throw new Error('Не удалось открыть «Поделиться». Можно скопировать отчёт или открыть WhatsApp.');
+    }
+  } else {
+    throw new Error('Системное меню недоступно. Используйте копирование или WhatsApp.');
+  }
+  status('Отметьте отправку отдельно, когда сообщение действительно уйдёт.');
+}
+
+function whatsapp(text) {
+  const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+  if (telegram?.openLink) telegram.openLink(url);
+  else window.open(url, '_blank', 'noopener,noreferrer');
+  status('WhatsApp открыт. Отметьте отправку после отправки сообщения.');
+}
+
+function showReport(report) {
+  const controls = [
+    button('Копировать', () => run(() => copyText(report.text)), false),
+    button('Поделиться', () => run(() => share(report.text))),
+    button('Открыть WhatsApp', () => whatsapp(report.text)),
+  ];
+  if (!report.acceptedAt && ['formed', 'needs_resend'].includes(report.status)) {
+    controls.push(button('Отметить отправку', () => {
+      if (!window.confirm('Вы уже отправили эту редакцию отчёта получателю?')) return;
+      run(() => submitRequest('report.sent', { id: report.id, version: report.version, revision: state.revision }, 'reports'));
+    }));
+  }
+  detail('Отчёт' + (report.version > 1 ? ' · редакция ' + report.version : ''), report.text, controls, 'reports',
+    report.firstSentAt ? 'Первая отправка отмечена: ' + new Date(report.firstSentAt).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) : '');
+}
+
+function balanceSummary(wallets) {
+  return Object.entries(wallets).map(([currency, wallet]) => currency + ' · на руках ' +
+    money(wallet.cash, currency) + ' · под отчётом ' + money(wallet.accountable, currency)).join('\n');
+}
+
+$('operationForm').onsubmit = event => {
+  event.preventDefault();
+  if (!editing) return;
+  const { operation, id, revision, version, reason } = editing;
+  const action = id ? 'operation.edit' : 'operation.add';
+  run(() => submitRequest(action, id ? { operation, id, revision, version, reason } : { operation }, id ? 'history' : 'home'));
+};
+$('closeForm').onclick = () => view(editing?.id ? 'history' : 'home');
+$('closeDetail').onclick = () => view(detailBack);
+$('retry').onclick = () => run(async () => {
+  if (pending) return retryRequest();
+  await refresh(!state);
+  status(pending ? 'Есть запрос с неизвестным результатом.' : 'Подключено');
+});
+$('from').oninput = $('to').oninput = renderHistory;
+$('previewReport').onclick = () => run(async () => {
+  const request = { ids: [...selected], revision: state.revision };
+  const { result } = await api('report.preview', request);
+  detail('Предпросмотр отчёта', result.text, [
+    button('Сформировать отчёт', () => run(() => submitRequest('report.create', request, 'reports')), false),
+  ], 'home');
+});
+$('previewCancel').onclick = () => run(async () => {
+  const reason = $('cancelReason').value.trim();
+  if (!reason) throw new Error(errors.REASON_REQUIRED);
+  const request = { ids: [...cancellation], reason, revision: state.revision };
+  const { result } = await api('operation.previewCancel', request);
+  request.previewToken = result.previewToken;
+  const entries = state.operations.filter(item => request.ids.includes(item.id));
+  const text = [
+    ...entries.map(compactSummary), '', 'До отмены', balanceSummary(result.before),
+    '', 'После отмены', balanceSummary(result.after), '', 'Причина: ' + reason,
+  ].join('\n');
+  detail('Предпросмотр отмены', text, [
+    button('Подтвердить отмену (' + request.ids.length + ')', () => run(() => submitRequest('operation.cancel', request, 'history')), false),
+  ], 'history', 'Исходные строки останутся в истории. Отмена изменит только остатки и состояние выбранных операций.');
+});
+document.querySelectorAll('[data-view]').forEach(element => { element.onclick = () => view(element.dataset.view); });
+document.querySelectorAll('[data-start]').forEach(element => { element.onclick = () => begin(element.dataset.start); });
+
+telegram?.ready();
+telegram?.expand();
+run(async () => {
+  await refresh(true);
+  const saved = loadLocal('draft');
+  if (saved && !pending) {
+    editing = saved;
+    renderForm();
+  }
+  status(pending ? 'Результат прошлого запроса неизвестен. Проверьте его безопасным повтором.' : 'Подключено', Boolean(pending));
+});
+</script>
+</body></html>
