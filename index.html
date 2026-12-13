@@ -4,12 +4,13 @@
 nav,.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.actions button:first-child{grid-column:span 2}
 .dates input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;padding-inline:0;text-align:center;min-height:44px;font-size:16px}
 .services-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.services-quick button{margin:0;overflow-wrap:anywhere}.service-total{display:block;margin:6px 0}
+.balance-label{display:flex;align-items:center;gap:6px;min-height:36px}.balance-edit{width:auto;min-width:36px;min-height:36px;padding:4px 8px;margin:0;font-size:17px}.adjustment-total{display:block;margin:12px 0;font-weight:650}.adjustment-positive{color:#18804a}.adjustment-negative{color:#c6443a}
 nav button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-4px}.choice{display:flex;align-items:flex-start;gap:8px}.choice input{width:auto;margin:3px 0}.choice span{flex:1}
 fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 0;min-width:0}legend{padding:0 6px}details{margin:12px 0}summary{cursor:pointer;padding:7px 0}label{min-width:0}.address-results{max-height:180px;overflow:auto}.address-results button{text-align:left;margin:2px 0}
 .balance{font-size:clamp(16px,5vw,25px)}h3{margin:12px 0 4px;font-size:16px}.balance-cards{margin-bottom:10px}.item pre{margin:8px 0}.inline-label{font-size:inherit;margin-top:0}.button-row{display:flex;gap:7px}.button-row button{min-width:0}#status{min-height:1.5em;margin:8px 0}.status-error{color:#bb4539}pre:empty{display:none}main{padding-bottom:max(40px,env(safe-area-inset-bottom))}
 </style></head><body>
 <main>
-<header><h1>Abram</h1><small>0.5</small></header>
+<header><h1>Abram</h1><small>0.5.1</small></header>
 <p id="status" role="status" aria-live="polite">Подключение…</p>
 <button id="retry" class="secondary" hidden>Обновить</button>
 <section id="app" hidden>
@@ -23,7 +24,7 @@ fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 
 <button data-start="advance">Аванс</button><button data-start="extraAdvance">Дополнительный аванс</button>
 </div>
 <button id="opening" data-start="opening" hidden>Установить начальные остатки</button>
-<section class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
+<section id="reportQueue" class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
 </section>
 <section id="editor" class="card" hidden>
 <h2 id="editorTitle"></h2>
@@ -55,10 +56,17 @@ const labels = {
   opening: 'Начальные остатки', guest: 'Оплата от гостя', income: 'Оплата от гостя (0.4)',
   transfer: 'Принять под отчёт', handover: 'Сдать в кассу', cash_handover: 'Сдача в кассу (0.4)',
   expense: 'Расход', advance: 'Аванс', extraAdvance: 'Дополнительный аванс',
+  adjustment: 'Корректировка остатка',
 };
 const errors = {
   AUTH_EXPIRED: 'Откройте Abram заново через Telegram.',
-  ACCESS_DENIED: 'Доступ к учёту разрешён владельцу Abram.',
+  ACCESS_DENIED: 'Нет доступа к учёту Abram. Проверьте свой аккаунт Telegram.',
+  PERMISSION_DENIED: 'У вас нет разрешения на это действие.',
+  PERMISSIONS_REQUIRED: 'Требуется настроить лист Permissions.',
+  INVALID_PERMISSIONS: 'Проверьте значения и дубли в листе Permissions.',
+  ZERO_ADJUSTMENT: 'Фактический и расчётный остатки совпадают.',
+  STALE_ADJUSTMENT: 'Данные об остатке изменились. Проверьте новый расчёт и подтвердите его заново.',
+  NOT_INITIALIZED: 'Сначала установите начальные остатки.',
   UNKNOWN_ACTION: 'Сервер Abram 0.5 ещё недоступен.',
   SCHEMA_REQUIRED: 'Требуется настройка базы для Abram 0.5.',
   ACCEPTANCE_DATABASE_REQUIRED: 'Приёмочный сервер требует отдельную синтетическую таблицу Abram.',
@@ -84,7 +92,7 @@ const errors = {
   PURPOSE_REQUIRED: 'Укажите назначение расхода.',
   INVALID_DOCUMENT_URL: 'Укажите действительную HTTPS-ссылку на документ.',
   APPROVAL_REQUIRED: 'Укажите, кто согласовал аванс.',
-  REASON_REQUIRED: 'Укажите причину исправления или отмены.',
+  REASON_REQUIRED: 'Укажите причину изменения.',
   REPORT_LOCKED: 'Отчёт принят или истекло окно исправления.',
   OPERATION_LOCKED: 'Эту операцию нельзя изменить.',
   REPORT_ALREADY_SENT: 'Отправка этой редакции уже отмечена.',
@@ -95,6 +103,7 @@ const errors = {
   ALREADY_INITIALIZED: 'Начальные остатки уже установлены.',
 };
 const unknown = new Set(['NETWORK', 'REQUEST_FAILED', 'BUSY', 'AUTH_EXPIRED', 'ACCESS_DENIED', 'SCHEMA_REQUIRED', 'UNKNOWN_ACTION']);
+const changedPermissions = new Set(['PERMISSION_DENIED', 'PERMISSIONS_REQUIRED', 'INVALID_PERMISSIONS']);
 const symbols = { RUB: '₽', USD: '$', EUR: '€', GBP: '£' };
 const dayFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' });
 let state;
@@ -207,6 +216,15 @@ function money(value, currency) {
   return (amount < 0n ? '-' : '') + whole + (fraction ? ',' + fraction : '') + ' ' + (symbols[currency] || currency);
 }
 
+function can(permission) {
+  return state.permissions ? state.permissions.includes(permission) :
+    ['finance.operate', 'report.manageOwn'].includes(permission);
+}
+
+function signedAdjustment(amount, currency) {
+  return (amount < 0 ? '−' : '+') + money(amount < 0 ? -amount : amount, currency);
+}
+
 function showBalances(balances) {
   return Object.entries(balances).map(([currency, amounts]) => {
     const section = node('section', '', 'card balance-cards');
@@ -214,7 +232,15 @@ function showBalances(balances) {
     const row = node('div', '', 'balances');
     for (const [fund, name] of [['cash', 'На руках'], ['accountable', 'Под отчётом']]) {
       const card = node('div');
-      card.append(node('small', name), node('div', money(amounts[fund], currency), 'balance'));
+      const label = node('div', '', 'balance-label');
+      label.append(node('small', name));
+      if (fund === 'accountable' && state.initialized && can('adjustment.applyOwn')) {
+        const edit = button('✎', () => begin('adjustment', null, currency));
+        edit.classList.add('balance-edit');
+        edit.setAttribute('aria-label', 'Корректировка остатка ' + currency);
+        label.append(edit);
+      }
+      card.append(label, node('div', money(amounts[fund], currency), 'balance'));
       row.append(card);
     }
     section.append(row);
@@ -245,16 +271,21 @@ function compactSummary(operation) {
 
 function summaryTotals() {
   const totals = new Map();
+  const adjustments = new Map();
   for (const operation of state.operations.filter(item => selected.has(item.id))) {
+    const group = operation.type === 'adjustment' ? adjustments : totals;
     for (const effect of operation.effects) {
       const key = effect.currency + ':' + effect.fund;
-      totals.set(key, (totals.get(key) || 0n) + BigInt(effect.minor));
+      group.set(key, (group.get(key) || 0n) + BigInt(effect.minor));
     }
   }
   const lines = [...totals].map(([key, amount]) => {
     const [currency, fund] = key.split(':');
     return (fund === 'cash' ? 'На руках: ' : 'Под отчётом: ') + (amount > 0n ? '+' : '') + money(amount, currency);
   });
+  for (const [key, amount] of adjustments) {
+    lines.push('Корректировки под отчётом: ' + signedAdjustment(amount, key.split(':')[0]));
+  }
   if (selected.size > 50) lines.unshift('Выберите до 50 операций для одного отчёта.');
   $('pendingTotals').textContent = lines.join('\n');
   $('previewReport').disabled = Boolean(pending) || !selected.size || selected.size > 50;
@@ -276,8 +307,10 @@ function renderHistory() {
     const row = node('article', '', 'item');
     const summary = compactSummary(item);
     const report = state.reports.find(report => report.id === item.reportId);
-    const mutable = item.status === 'posted' && item.type !== 'opening' && !item.acceptedAt &&
-      (!report || report.status === 'legacy' || report.editable);
+    const canChange = item.type === 'adjustment' ? can('adjustment.applyOwn') && can('adjustment.history') :
+      can('finance.operate');
+    const mutable = canChange && item.status === 'posted' && item.type !== 'opening' && !item.acceptedAt &&
+      (!item.reportId || report?.status === 'legacy' || report?.editable);
     const stateLabel = item.status === 'void' ? 'Отменена' :
       item.status !== 'posted' ? 'Не проведена' : item.reportId ? 'Включена в отчёт' : 'Проведена';
     const change = item.version > 1 && item.status === 'posted' ? ' · Исправлена' : '';
@@ -310,8 +343,10 @@ function renderAll() {
   $('welcome').textContent = 'Здравствуйте, ' + employee.name;
   $('retry').hidden = !pending;
   $('retry').textContent = pending ? 'Проверить и повторить запрос' : 'Обновить';
-  $('opening').hidden = state.initialized;
-  $('actions').hidden = !state.initialized;
+  $('opening').hidden = state.initialized || !can('finance.operate');
+  $('actions').hidden = !state.initialized || !can('finance.operate');
+  $('reportQueue').hidden = !can('report.manageOwn');
+  document.querySelector('[data-view="reports"]').hidden = !can('report.manageOwn');
   document.querySelectorAll('[data-start]').forEach(element => { element.disabled = Boolean(pending); });
   $('balances').replaceChildren(...showBalances(state.balances));
   const unreported = state.operations.filter(item => item.status === 'posted' && !item.legacy && !item.reportId && item.type !== 'opening');
@@ -360,7 +395,9 @@ async function retryRequest() {
   try {
     answer = await api(request.action, request.data);
   } catch (error) {
-    if (!error.code || unknown.has(error.code)) {
+    if (!error.code || unknown.has(error.code) || request.uncertain && changedPermissions.has(error.code)) {
+      request.uncertain = true;
+      saveLocal('request', request);
       status('Результат пока неизвестен. ' + error.message + ' Повтор использует тот же номер запроса.', true);
       $('retry').hidden = false;
       return;
@@ -368,6 +405,9 @@ async function retryRequest() {
     pending = null;
     saveLocal('request', null);
     renderAll();
+    if (request.action === 'adjustment.post' && error.code === 'STALE_ADJUSTMENT') {
+      try { await refreshAdjustmentDraft(); } catch { $('retry').hidden = false; }
+    }
     if (editing && ['SERVICE_CHANGED', 'SERVICE_UNAVAILABLE', 'SERVICE_UNPRICED',
       'SERVICES_REQUIRED', 'INVALID_SERVICE_CATALOG'].includes(error.code)) {
       try { await refresh(); } catch { $('retry').hidden = false; }
@@ -378,7 +418,7 @@ async function retryRequest() {
   }
   pending = null;
   saveLocal('request', null);
-  if (request.action === 'operation.add' || request.action === 'operation.edit') {
+  if (['operation.add', 'operation.edit', 'adjustment.post'].includes(request.action)) {
     saveLocal('draft', null);
     editing = null;
   }
@@ -647,12 +687,91 @@ function renderServices(fields, data) {
   return valid;
 }
 
+function enteredMinor(value, currency) {
+  if (value.length > 40) return null;
+  const scale = state.currencyScales[currency];
+  const match = /^(\d+|\d{1,3}(?: \d{3})+)(?:[.,](\d+))?$/.exec(value.trim().replace(/[\u00a0\u202f]/g, ' '));
+  if (!match || (match[2] || '').length > scale) return null;
+  const amount = Number(match[1].replace(/ /g, '') + (match[2] || '').padEnd(scale, '0'));
+  return Number.isSafeInteger(amount) ? amount : null;
+}
+
+function setAdjustmentBasis() {
+  editing.revision = state.revision;
+  editing.operation.before = state.balances[editing.operation.currency]?.accountable ?? 0;
+  persistDraft();
+}
+
+async function refreshAdjustmentDraft() {
+  await refresh();
+  editing = editing || loadLocal('draft');
+  if (editing?.operation.type === 'adjustment' && can('adjustment.applyOwn')) {
+    setAdjustmentBasis();
+    renderForm();
+  }
+}
+
+function renderAdjustment(fields, data) {
+  const total = node('output', '', 'adjustment-total');
+  total.setAttribute('aria-live', 'polite');
+  const update = () => {
+    const actual = enteredMinor(data.actual, data.currency);
+    const delta = actual === null ? null : actual - data.before;
+    const valid = delta !== null && Number.isSafeInteger(delta);
+    total.textContent = valid ? delta ? 'Корректировка: ' + signedAdjustment(delta, data.currency) :
+      errors.ZERO_ADJUSTMENT : 'Корректировка: —';
+    total.classList.toggle('adjustment-positive', valid && delta > 0);
+    total.classList.toggle('adjustment-negative', valid && delta < 0);
+    $('saveOperation').disabled = Boolean(pending) || !can('adjustment.applyOwn') || !valid || !delta || !data.reason.trim();
+  };
+  fields.append(
+    field('Валюта', data, 'currency', { select: currencyOptions().slice(1), required: true,
+      update: () => { setAdjustmentBasis(); renderForm(); } }),
+    node('p', 'Текущий остаток под отчётом: ' + money(data.before, data.currency)),
+    field('Фактический остаток', data, 'actual', { ...numeric, update }),
+    total,
+    field('Причина', data, 'reason', { multiline: true, required: true, update }),
+  );
+  fields.querySelector('textarea').maxLength = 300;
+  update();
+}
+
+async function previewAdjustment() {
+  const { currency, actual, before, reason } = editing.operation;
+  const request = { currency, actual, before, reason, revision: editing.revision };
+  let answer;
+  try { answer = await api('adjustment.preview', request); }
+  catch (error) {
+    if (error.code === 'STALE_ADJUSTMENT') await refreshAdjustmentDraft();
+    throw error;
+  }
+  const result = answer.result;
+  const text = [
+    'Текущий остаток: ' + money(result.before, currency),
+    'Корректировка: ' + signedAdjustment(result.delta, currency),
+    'Новый остаток: ' + money(result.after, currency),
+    'Причина: ' + reason,
+  ].join('\n');
+  detail('Корректировка остатка', text, [
+    button('Подтвердить корректировку', () => run(() => submitRequest('adjustment.post', {
+      ...request, previewToken: result.previewToken,
+    }, 'history')), false),
+  ], 'editor');
+}
+
 function renderForm() {
   const { operation: data } = editing;
   let valid = true;
   const fields = $('fields');
   $('editorTitle').textContent = (editing.id ? 'Исправление · ' : '') + labels[data.type];
+  $('saveOperation').textContent = data.type === 'adjustment' ? 'Проверить корректировку' : 'Сохранить операцию';
+  $('closeForm').textContent = data.type === 'adjustment' ? 'Отменить корректировку' : 'Закрыть форму';
   fields.replaceChildren();
+  if (data.type === 'adjustment') {
+    renderAdjustment(fields, data);
+    view('editor');
+    return;
+  }
   if (data.type === 'opening') {
     data.opening.forEach((opening, index) => {
       const row = rowBox('Остатки ' + (index + 1));
@@ -689,19 +808,22 @@ function renderForm() {
   view('editor');
 }
 
-function begin(type, operation) {
+function begin(type, operation, currency = 'RUB') {
   if (pending) return;
   const cached = loadLocal('draft');
-  if (cached?.operation.type === type && cached.id === operation?.id && (!operation || operation.version === cached.version)) {
+  if (cached?.operation.type === type && cached.id === operation?.id && (!operation || operation.version === cached.version) &&
+      (type !== 'adjustment' || cached.operation.currency === currency)) {
     editing = operation ? { ...cached, revision: state.revision } : cached;
   } else {
     if (cached && !window.confirm('Заменить незавершённый черновик?')) return;
-    editing = operation ? { operation: structuredClone(operation.draft), id: operation.id,
-      revision: state.revision, version: operation.version } : {
-      operation: { type, currency: 'RUB', fund: 'cash', payments: [paymentsDefault()], opening: [openingDefault()], items: [] },
-    };
+    if (type === 'adjustment') editing = { operation: { type, currency, actual: '', reason: '' } };
+    else if (operation) editing = { operation: structuredClone(operation.draft), id: operation.id,
+      revision: state.revision, version: operation.version };
+    else editing = { operation: { type, currency, fund: 'cash',
+      payments: [paymentsDefault()], opening: [openingDefault()], items: [] } };
   }
-  persistDraft();
+  if (type === 'adjustment') setAdjustmentBasis();
+  else persistDraft();
   renderForm();
 }
 
@@ -716,7 +838,9 @@ function detail(title, text, controls, back, hint = '') {
 
 function showOperation(operation, mutable) {
   const controls = [];
-  if (mutable && !operation.legacy) controls.push(button('Исправить операцию', () => begin(operation.type, operation)));
+  if (mutable && !operation.legacy && operation.type !== 'adjustment') {
+    controls.push(button('Исправить операцию', () => begin(operation.type, operation)));
+  }
   if (mutable) controls.push(button('Подготовить отмену', () => {
     cancellation.clear();
     cancellation.add(operation.id);
@@ -724,6 +848,18 @@ function showOperation(operation, mutable) {
     view('history');
     $('cancelReason').focus();
   }));
+  if (operation.adjustment) {
+    const entry = operation.adjustment;
+    const text = [
+      signedAdjustment(entry.delta, entry.currency), 'Причина: ' + entry.reason,
+      'До корректировки: ' + money(entry.before, entry.currency),
+      'После корректировки: ' + money(entry.after, entry.currency),
+      'Автор: ' + entry.initiatedByName, 'Статус: ' + (entry.status === 'cancelled' ? 'Отменена' : 'Проведена'),
+      entry.cancellation && 'Причина отмены: ' + entry.cancellation.reason,
+    ].filter(Boolean).join('\n');
+    detail('Корректировка подотчётного остатка', text, controls, 'history');
+    return;
+  }
   const details = [operation.text,
     ...operation.effects.map(effect => (effect.fund === 'cash' ? 'На руках: ' : 'Под отчётом: ') + money(effect.minor, effect.currency)),
     ...((operation.parts || []).filter(part => part.equivalentRub).map(part => part.currency + ' · эквивалент ' + part.equivalentRub + ' ₽')),
@@ -792,11 +928,18 @@ function balanceSummary(wallets) {
 $('operationForm').onsubmit = event => {
   event.preventDefault();
   if (!editing) return;
+  if (editing.operation.type === 'adjustment') return run(previewAdjustment);
   const { operation, id, revision, version, reason } = editing;
   const action = id ? 'operation.edit' : 'operation.add';
   run(() => submitRequest(action, id ? { operation, id, revision, version, reason } : { operation }, id ? 'history' : 'home'));
 };
-$('closeForm').onclick = () => view(editing?.id ? 'history' : 'home');
+$('closeForm').onclick = () => {
+  if (editing?.operation.type === 'adjustment') {
+    editing = null;
+    saveLocal('draft', null);
+  }
+  view(editing?.id ? 'history' : 'home');
+};
 $('closeDetail').onclick = () => view(detailBack);
 $('retry').onclick = () => run(async () => {
   if (pending) return retryRequest();
@@ -834,8 +977,9 @@ telegram?.expand();
 run(async () => {
   await refresh(true);
   const saved = loadLocal('draft');
-  if (saved && !pending) {
+  if (saved && !pending && (saved.operation.type !== 'adjustment' || can('adjustment.applyOwn'))) {
     editing = saved;
+    if (editing.operation.type === 'adjustment') setAdjustmentBasis();
     renderForm();
   }
   status(pending ? 'Результат прошлого запроса неизвестен. Проверьте его безопасным повтором.' : 'Подключено', Boolean(pending));
