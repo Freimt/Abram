@@ -8,14 +8,29 @@ nav,.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.d
 nav button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-4px}.choice{display:flex;align-items:flex-start;gap:8px}.choice input{width:auto;margin:3px 0}.choice span{flex:1}
 fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 0;min-width:0}legend{padding:0 6px}details{margin:12px 0}summary{cursor:pointer;padding:7px 0}label{min-width:0}.address-results{max-height:180px;overflow:auto}.address-results button{text-align:left;margin:2px 0}
 .balance{font-size:clamp(16px,5vw,25px)}h3{margin:12px 0 4px;font-size:16px}.balance-cards{margin-bottom:10px}.item pre{margin:8px 0}.inline-label{font-size:inherit;margin-top:0}.button-row{display:flex;gap:7px}.button-row button{min-width:0}#status{min-height:1.5em;margin:8px 0}.status-error{color:#bb4539}pre:empty{display:none}main{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+#accounting nav button{padding-inline:4px}#accounting h2,#accounting .item{overflow-wrap:anywhere}#accounting .balance-cards{border:1px solid #8884}.account-balance{margin:8px 0}.account-balance p{margin:3px 0}
 </style></head><body>
 <main>
-<header><h1>Abram</h1><small>0.5.1</small></header>
+<header><h1>Abram</h1><small>0.6</small></header>
 <p id="status" role="status" aria-live="polite">Подключение…</p>
 <button id="retry" class="secondary" hidden>Обновить</button>
 <section id="app" hidden>
-<nav aria-label="Разделы"><button data-view="home">Главная</button><button data-view="history">История</button><button data-view="reports">Отчёты</button></nav>
-<p id="welcome" class="muted"></p><p id="legacyDraft" class="muted" hidden>На этом устройстве остался черновик версии 0.4. Сверьте его с историей перед повторным вводом. Abram 0.5 не отправляет этот черновик автоматически.</p>
+<nav id="personalNav" aria-label="Разделы"><button data-view="home">Главная</button><button data-view="history">История</button><button data-view="reports">Отчёты</button></nav>
+<p id="accountRole" class="muted" hidden></p>
+<p id="welcome" class="muted"></p>
+<section id="accounting" hidden>
+<nav aria-label="Разделы бухгалтера"><button data-account-view="home">Главная</button><button data-account-view="operations">Операции</button><button data-account-view="reports">Отчёты</button></nav>
+<form id="accountFilters" class="card" hidden>
+<label>Сотрудник<select name="employeeId"></select></label>
+<div class="dates"><label>Начало периода<input name="from" type="date"></label><label>Конец периода<input name="to" type="date"></label></div>
+<label>Тип операции<select name="type"></select></label>
+<button type="submit">Применить фильтры</button>
+</form>
+<p id="accountStatus" role="status" aria-live="polite" hidden></p>
+<div id="accountContent"></div>
+</section>
+<div id="personalSpace">
+<p id="legacyDraft" class="muted" hidden>На этом устройстве остался черновик версии 0.4. Сверьте его с историей перед повторным вводом. Abram 0.5 не отправляет этот черновик автоматически.</p>
 <section id="home">
 <div id="balances"></div>
 <div id="actions" class="actions">
@@ -45,6 +60,7 @@ fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 
 <h2 id="detailTitle"></h2><pre id="detailText"></pre><p id="detailHint" class="muted"></p>
 <div id="detailActions"></div><button class="secondary" id="closeDetail">Назад</button>
 </section>
+</div>
 </section>
 </main>
 <script>'use strict';
@@ -218,7 +234,7 @@ function money(value, currency) {
 
 function can(permission) {
   return state.permissions ? state.permissions.includes(permission) :
-    ['finance.operate', 'report.manageOwn'].includes(permission);
+    ['balance.readOwn', 'finance.operate', 'report.manageOwn'].includes(permission);
 }
 
 function signedAdjustment(amount, currency) {
@@ -340,9 +356,17 @@ function renderReports() {
 
 function renderAll() {
   $('app').hidden = false;
+  const isAccountant = employee.role === 'accountant';
   $('welcome').textContent = 'Здравствуйте, ' + employee.name;
-  $('retry').hidden = !pending;
+  $('accountRole').textContent = isAccountant ? 'Роль: бухгалтер' :
+    employee.mode ? 'Режим владельца: ' + (employee.mode === 'Master' ? 'Master' : 'сотрудник') : '';
+  $('accountRole').hidden = !$('accountRole').textContent;
+  $('personalNav').hidden = isAccountant || !can('balance.readOwn');
+  $('personalSpace').hidden = isAccountant;
+  $('accounting').hidden = !isAccountant;
+  $('retry').hidden = false;
   $('retry').textContent = pending ? 'Проверить и повторить запрос' : 'Обновить';
+  if (isAccountant) return;
   $('opening').hidden = state.initialized || !can('finance.operate');
   $('actions').hidden = !state.initialized || !can('finance.operate');
   $('reportQueue').hidden = !can('report.manageOwn');
@@ -363,16 +387,28 @@ function renderAll() {
 }
 
 async function refresh(first = false) {
-  const updated = await api('state');
+  let updated;
+  try { updated = await api('state'); }
+  catch (error) {
+    if (employee?.role === 'accountant' && ['AUTH_EXPIRED', 'ACCESS_DENIED', 'PERMISSION_DENIED'].includes(error.code)) {
+      $('app').hidden = true;
+    }
+    throw error;
+  }
   const old = state?.operations || [];
   employee = updated.employee;
   state = updated.result;
+  if ((!can('balance.readOwn') || (editing?.operation.type === 'adjustment' && !can('adjustment.applyOwn'))) && activeView !== 'home') {
+    editing = null;
+    view('home');
+  }
   for (const item of state.operations) if (!old.some(operation => operation.id === item.id)) selected.add(item.id);
   if (first) {
-    pending = loadLocal('request');
+    pending = employee.role === 'accountant' ? null : loadLocal('request');
     $('legacyDraft').hidden = !localStorage.getItem('abram.pending.' + employee.id);
   }
   renderAll();
+  if (employee.role === 'accountant') await loadAccounting();
 }
 
 function getId() {
@@ -977,12 +1013,252 @@ telegram?.expand();
 run(async () => {
   await refresh(true);
   const saved = loadLocal('draft');
-  if (saved && !pending && (saved.operation.type !== 'adjustment' || can('adjustment.applyOwn'))) {
+  if (saved && !pending && can(saved.operation.type === 'adjustment' ? 'adjustment.applyOwn' : 'finance.operate')) {
     editing = saved;
     if (editing.operation.type === 'adjustment') setAdjustmentBasis();
     renderForm();
   }
   status(pending ? 'Результат прошлого запроса неизвестен. Проверьте его безопасным повтором.' : 'Подключено', Boolean(pending));
+});
+
+const accountingTabs = {
+  home: ['Сотрудники', 'employees.list'],
+  operations: ['Операции', 'operations.readOthers'],
+  reports: ['Отправленные отчёты', 'reports.readSubmitted'],
+};
+const accountingPageSize = 25;
+let accountingTab = 'home';
+let accountingReportEmployee = '';
+let accountingRequest = 0;
+let accountingRoster;
+let accountingPage = { entries: [], nextOffset: null };
+
+const accountForm = $('accountFilters');
+const filterField = name => accountForm.elements.namedItem(name);
+const recordDate = date => date ? moscowDay(date) : '';
+
+function showAccountingStatus(text, failed = false) {
+  const status = $('accountStatus');
+  status.hidden = !text;
+  status.className = failed ? 'error' : 'muted';
+  status.textContent = text;
+}
+
+function accountingSection(title) {
+  const section = node('section', '', 'card');
+  section.append(node('h2', title));
+  $('accountContent').replaceChildren(section);
+  return section;
+}
+
+function setAccountingOptions(control, choices) {
+  const previous = control.value;
+  control.replaceChildren(...choices.map(([value, name]) => {
+    const option = node('option', name);
+    option.value = value;
+    return option;
+  }));
+  if (choices.some(([value]) => value === previous)) control.value = previous;
+}
+
+async function loadAccountingRoster() {
+  const { result } = await api('employees.list');
+  return result.employees.filter(person => person.id !== employee.id);
+}
+
+function accountingControls() {
+  for (const control of document.querySelectorAll('[data-account-view]')) {
+    const tab = control.dataset.accountView;
+    const selected = tab === accountingTab;
+    control.hidden = !can(accountingTabs[tab][1]);
+    control.classList.toggle('secondary', !selected);
+    if (selected) control.setAttribute('aria-current', 'page');
+    else control.removeAttribute('aria-current');
+  }
+  accountForm.hidden = accountingTab !== 'operations';
+}
+
+async function loadAccounting({ append = false, refreshRoster = true } = {}) {
+  const request = ++accountingRequest;
+  if (!can(accountingTabs[accountingTab][1])) {
+    accountingTab = Object.keys(accountingTabs).find(tab => can(accountingTabs[tab][1])) || 'home';
+  }
+  accountingControls();
+  const [title, permission] = accountingTabs[accountingTab];
+  if (!can(permission)) {
+    $('accountContent').replaceChildren();
+    showAccountingStatus('Нет доступа к разделам кабинета.');
+    return;
+  }
+  if (!append) {
+    accountingPage = { entries: [], nextOffset: null };
+    accountingSection(title);
+  }
+  const more = $('accountMore');
+  if (more) more.disabled = true;
+  showAccountingStatus('Загрузка…');
+  try {
+    if (accountingTab === 'home') {
+      const roster = await loadAccountingRoster();
+      if (request !== accountingRequest) return;
+      accountingRoster = roster;
+      const staff = await loadAccountingBalances(roster);
+      if (request !== accountingRequest) return;
+      accountingPage = { entries: staff, nextOffset: null };
+    } else {
+      if (accountingTab === 'operations' && can('employees.list') && (!accountingRoster || refreshRoster && !append)) {
+        const roster = await loadAccountingRoster();
+        if (request !== accountingRequest) return;
+        accountingRoster = roster;
+      }
+      const operations = accountingTab === 'operations';
+      if (operations && accountingRoster) {
+        setAccountingOptions(filterField('employeeId'), [['', 'Все сотрудники'], ...accountingRoster.map(person => [person.id, person.name])]);
+      }
+      const criteria = append ? accountingPage.criteria :
+        operations ? Object.fromEntries(new FormData(accountForm)) : { employeeId: accountingReportEmployee };
+      if (!criteria.employeeId) delete criteria.employeeId;
+      const { result } = await api('accounting.' + accountingTab, {
+        ...criteria, limit: accountingPageSize, offset: append ? accountingPage.nextOffset : 0,
+      });
+      if (request !== accountingRequest) return;
+      const entries = result[accountingTab];
+      accountingPage = { entries: [...accountingPage.entries, ...entries], nextOffset: result.nextOffset, criteria };
+    }
+    showAccountingStatus('');
+    renderAccountingPage();
+  } catch (error) {
+    if (request !== accountingRequest) return;
+    if (['AUTH_EXPIRED', 'ACCESS_DENIED', 'PERMISSION_DENIED'].includes(error.code)) accountingSection(title);
+    const message = error.code === 'INVALID_DATES' ? 'Проверьте даты периода.' : error.message;
+    showAccountingStatus(message, true);
+    if (more) more.disabled = false;
+  }
+}
+
+async function loadAccountingBalances(roster) {
+  if (!can('balance.readOthers')) return roster.map(person => ({ ...person, balanceError: 'Просмотр остатков недоступен.' }));
+  const staff = [];
+  for (let index = 0; index < roster.length; index += 4) {
+    const batch = await Promise.all(roster.slice(index, index + 4).map(async person => {
+      try {
+        const { result } = await api('balance.read', { employeeId: person.id });
+        return { ...person, balances: result.balances, initialized: result.initialized };
+      } catch (error) {
+        return { ...person, balanceError: error.message };
+      }
+    }));
+    staff.push(...batch);
+  }
+  return staff;
+}
+
+function accountingBalances(person) {
+  if (person.balanceError) return [node('p', person.balanceError, 'error')];
+  if (!person.initialized) return [node('p', 'Начальные остатки не установлены.', 'muted')];
+  return Object.entries(person.balances).map(([currency, balances]) => {
+    const row = node('div', '', 'account-balance');
+    row.append(node('strong', currency), node('p', 'Под отчётом: ' + money(balances.accountable, currency)),
+      node('p', 'На руках: ' + money(balances.cash, currency)));
+    return row;
+  });
+}
+
+function showAccountingDetail(title) {
+  accountForm.hidden = true;
+  const section = accountingSection(title);
+  section.append(button('Назад', () => {
+    accountingControls();
+    renderAccountingPage();
+  }));
+  return section;
+}
+
+function openAccountingTab(tab, employeeId = '') {
+  accountingTab = tab;
+  accountingReportEmployee = tab === 'reports' ? employeeId : '';
+  if (tab === 'operations' && employeeId) {
+    setAccountingOptions(filterField('employeeId'), [['', 'Все сотрудники'], ...(accountingRoster || []).map(person => [person.id, person.name])]);
+    accountForm.reset();
+    filterField('employeeId').value = employeeId;
+  }
+  return loadAccounting({ refreshRoster: false });
+}
+
+function showAccountingEmployee(person) {
+  const section = showAccountingDetail(person.name);
+  section.append(...accountingBalances(person));
+  if (can('operations.readOthers')) section.append(button('Операции сотрудника', () => openAccountingTab('operations', person.id)));
+  if (can('reports.readSubmitted')) section.append(button('Отчёты сотрудника', () => openAccountingTab('reports', person.id)));
+}
+
+const accountingOperationLabel = entry => labels[entry.type] || entry.type || 'Операция';
+const accountingOperationStatus = entry => ({ posted: 'Проведена', void: 'Отменена', legacy_inactive: 'Не проведена' })[entry.status] || entry.status;
+const accountingEffect = ({ fund, currency, minor }) =>
+  (fund === 'cash' ? 'На руках' : 'Под отчётом') + ': ' + (minor > 0 ? '+' : '') + money(minor, currency);
+
+function showAccountingOperation(entry) {
+  const section = showAccountingDetail(accountingOperationLabel(entry));
+  section.append(node('p', [entry.employeeName, recordDate(entry.createdAt), accountingOperationStatus(entry)].filter(Boolean).join(' · ')),
+    node('pre', [entry.text, ...entry.effects.map(accountingEffect)].filter(Boolean).join('\n')));
+}
+
+function accountingReportInfo(report) {
+  const date = recordDate(report.lastSentAt || report.firstSentAt);
+  const status = report.acceptedAt ? 'Принят ранее' : 'Отправка отмечена';
+  return [date ? 'Отправка: ' + date : 'Дата отправки не указана', status].join(' · ');
+}
+
+function accountingReportAmounts(report) {
+  if (!report.totals) return [node('p', 'Сумма по проводкам недоступна.', 'muted')];
+  return Object.entries(report.totals).map(([currency, amounts]) => {
+    const text = [['received', 'Поступило'], ['issued', 'Выбыло'], ['transferred', 'Перемещено'], ['adjusted', 'Корректировки']]
+      .filter(([key]) => amounts[key] !== 0).map(([key, label]) => label + ': ' + money(amounts[key], currency));
+    return node('p', text.join(' · ') || money(0, currency), 'muted');
+  });
+}
+
+function showAccountingReport(report) {
+  const section = showAccountingDetail('Отчёт · ' + report.employeeName);
+  section.append(node('p', accountingReportInfo(report)), ...accountingReportAmounts(report), node('pre', report.text));
+}
+
+function renderAccountingPage() {
+  const section = accountingSection(accountingTabs[accountingTab][0]);
+  for (const entry of accountingPage.entries) {
+    const row = node('article', '', 'item');
+    if (accountingTab === 'home') {
+      row.append(node('h3', entry.name), ...accountingBalances(entry),
+        button('Открыть карточку', () => showAccountingEmployee(entry)));
+    } else if (accountingTab === 'operations') {
+      row.append(node('h3', accountingOperationLabel(entry)),
+        node('p', [entry.employeeName, recordDate(entry.createdAt), accountingOperationStatus(entry)].filter(Boolean).join(' · ')),
+        node('p', entry.effects.map(accountingEffect).join(' · '), 'muted'), button('Детали', () => showAccountingOperation(entry)));
+    } else {
+      row.append(node('h3', entry.employeeName), node('p', accountingReportInfo(entry)),
+        ...accountingReportAmounts(entry), button('Открыть отчёт', () => showAccountingReport(entry)));
+    }
+    section.append(row);
+  }
+  if (!accountingPage.entries.length) {
+    const empty = { home: 'Сотрудников пока нет.', operations: 'По выбранным условиям операций нет.', reports: 'Отправленных отчётов пока нет.' };
+    section.append(node('p', empty[accountingTab], 'muted'));
+  }
+  if (accountingPage.nextOffset !== null) {
+    const more = button('Загрузить ещё', () => loadAccounting({ append: true }));
+    more.id = 'accountMore';
+    section.append(more);
+  }
+}
+
+setAccountingOptions(filterField('employeeId'), [['', 'Все сотрудники']]);
+setAccountingOptions(filterField('type'), [['', 'Все типы'], ...Object.entries(labels)]);
+accountForm.onsubmit = event => {
+  event.preventDefault();
+  loadAccounting({ refreshRoster: false });
+};
+document.querySelectorAll('[data-account-view]').forEach(control => {
+  control.onclick = () => openAccountingTab(control.dataset.accountView);
 });
 </script>
 </body></html>
