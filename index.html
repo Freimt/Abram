@@ -9,9 +9,10 @@ nav button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-4
 fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 0;min-width:0}legend{padding:0 6px}details{margin:12px 0}summary{cursor:pointer;padding:7px 0}label{min-width:0}.address-results{max-height:180px;overflow:auto}.address-results button{text-align:left;margin:2px 0}
 .balance{font-size:clamp(16px,5vw,25px)}h3{margin:12px 0 4px;font-size:16px}.balance-cards{margin-bottom:10px}.item pre{margin:8px 0}.inline-label{font-size:inherit;margin-top:0}.button-row{display:flex;gap:7px}.button-row button{min-width:0}#status{min-height:1.5em;margin:8px 0}.status-error{color:#bb4539}pre:empty{display:none}main{padding-bottom:max(40px,env(safe-area-inset-bottom))}
 #accounting nav button{padding-inline:4px}#accounting h2,#accounting .item{overflow-wrap:anywhere}#accounting .balance-cards{border:1px solid #8884}.account-balance{margin:8px 0}.account-balance p{margin:3px 0}
+.report-status{display:inline-block;margin:4px 6px;padding:3px 7px;border:1px solid #8887;border-radius:7px;color:var(--tg-theme-hint-color,#555);font-size:13px;font-weight:600}#detailHint{white-space:pre-line}.account-report-history details{border-top:1px solid #8884;padding:8px 0}
 </style></head><body>
 <main>
-<header><h1>Abram</h1><small>0.6</small></header>
+<header><h1>Abram</h1><small>0.6.1</small></header>
 <p id="status" role="status" aria-live="polite">Подключение…</p>
 <button id="retry" class="secondary" hidden>Обновить</button>
 <section id="app" hidden>
@@ -80,6 +81,7 @@ const errors = {
   PERMISSION_DENIED: 'У вас нет разрешения на это действие.',
   PERMISSIONS_REQUIRED: 'Требуется настроить лист Permissions.',
   INVALID_PERMISSIONS: 'Проверьте значения и дубли в листе Permissions.',
+  INVALID_REPORT_WINDOW: 'Проверьте срок редактирования в листе Settings.',
   ZERO_ADJUSTMENT: 'Фактический и расчётный остатки совпадают.',
   STALE_ADJUSTMENT: 'Данные об остатке изменились. Проверьте новый расчёт и подтвердите его заново.',
   NOT_INITIALIZED: 'Сначала установите начальные остатки.',
@@ -87,7 +89,7 @@ const errors = {
   SCHEMA_REQUIRED: 'Требуется настройка базы для Abram 0.5.',
   ACCEPTANCE_DATABASE_REQUIRED: 'Приёмочный сервер требует отдельную синтетическую таблицу Abram.',
   BUSY: 'Сервер занят. Повторите проверку результата.',
-  INVALID_AMOUNT: 'Проверьте сумму или курс. Для суммы 2 знака после запятой, для курса — до 6. Целые разряды можно разделять пробелами.',
+  INVALID_AMOUNT: 'Проверьте сумму или курс. Для курса допустимо до 6 знаков после запятой. Точность суммы зависит от валюты.',
   INVALID_DATES: 'Проверьте обе даты проживания и порядок заезда и выезда.',
   INVALID_INPUT: 'Проверьте заполнение полей.',
   INVALID_CURRENCY: 'Выберите валюту.',
@@ -128,9 +130,15 @@ let editing;
 let pending;
 let activeView = 'home';
 let detailBack = 'home';
+let detailReportId;
+let detailOperationId;
+let reportDeadlineTimer;
 let busy = false;
+let lastRefreshAt = 0;
+let stateRefresh = 0;
 let selected = new Set();
 const cancellation = new Set();
+const inFlightReads = new Map();
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -142,7 +150,6 @@ function node(tag, text, className) {
 function button(text, handler, secondary = true) {
   const result = node('button', text, secondary ? 'secondary' : '');
   result.type = 'button';
-  result.disabled = Boolean(pending);
   result.onclick = handler;
   return result;
 }
@@ -172,7 +179,16 @@ function saveLocal(kind, value) {
   }
 }
 
-async function api(action, data = {}) {
+function api(action, data = {}) {
+  if (data.requestId) return sendApi(action, data);
+  const key = JSON.stringify([telegram?.initData, action, data]);
+  if (!inFlightReads.has(key)) {
+    inFlightReads.set(key, sendApi(action, data).finally(() => inFlightReads.delete(key)));
+  }
+  return inFlightReads.get(key);
+}
+
+async function sendApi(action, data) {
   if (!telegram?.initData) throw new Error('Откройте Abram через меню бота в Telegram.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
@@ -204,18 +220,22 @@ async function api(action, data = {}) {
 async function run(action) {
   if (busy) return;
   busy = true;
-  document.querySelectorAll('button').forEach(element => { element.inert = true; });
   try { await action(); }
   catch (error) { status(error.message, true); $('retry').hidden = false; }
   finally {
     busy = false;
-    document.querySelectorAll('button').forEach(element => { element.inert = false; });
   }
+}
+
+async function runLocal(action) {
+  try { await action(); } catch (error) { status(error.message, true); }
 }
 
 function view(name) {
   activeView = name;
   for (const id of ['home', 'editor', 'history', 'reports', 'detail']) $(id).hidden = id !== name;
+  if (name === 'history' && state) renderHistory();
+  if (name === 'reports' && state) renderReports();
   document.querySelectorAll('[data-view]').forEach(element => {
     element.classList.toggle('secondary', element.dataset.view !== name);
     if (element.dataset.view === name) element.setAttribute('aria-current', 'page');
@@ -312,26 +332,56 @@ function moscowDay(value) {
   return value && Number.isFinite(parsed.getTime()) ? dayFormat.format(parsed) : '';
 }
 
+const moscowDateTime = value => new Date(value).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
+const editableReport = report => Boolean(report?.editable && (!report.editableUntil || Date.parse(report.editableUntil) > Date.now()));
+
+function mutableOperation(item, report = state.reports.find(candidate => candidate.id === item.reportId)) {
+  const canChange = item.type === 'adjustment' ? can('adjustment.applyOwn') && can('adjustment.history') : can('finance.operate');
+  return canChange && item.status === 'posted' && item.type !== 'opening' && !item.acceptedAt &&
+    (!item.reportId || report?.status === 'legacy' && !report.firstSentAt && !report.acceptedAt || editableReport(report));
+}
+
+function scheduleReportDeadline() {
+  clearTimeout(reportDeadlineTimer);
+  const now = Date.now();
+  const times = state.reports.filter(editableReport).map(report => Date.parse(report.editableUntil)).filter(time => time > now);
+  if (!times.length) return;
+  reportDeadlineTimer = setTimeout(() => {
+    if (activeView === 'history') renderHistory();
+    else if (activeView === 'reports') renderReports();
+    else if (activeView === 'detail' && detailReportId) {
+      const report = state.reports.find(item => item.id === detailReportId);
+      if (report) showReport(report);
+    } else if (activeView === 'detail' && detailOperationId) {
+      const operation = state.operations.find(item => item.id === detailOperationId);
+      if (operation) showOperation(operation, mutableOperation(operation));
+    } else if (activeView === 'editor' && editing?.id && !editableDraft()) {
+      $('saveOperation').disabled = true;
+      status('Срок редактирования отчёта истёк.', true);
+    }
+    scheduleReportDeadline();
+  }, Math.min(...times) - now + 5);
+}
+
 function renderHistory() {
   const from = $('from').value;
   const to = $('to').value;
   const list = $('historyList');
   list.replaceChildren();
+  const reports = new Map(state.reports.map(report => [report.id, report]));
   for (const item of state.operations) {
     const day = moscowDay(item.createdAt);
     if (from && day < from || to && day > to) continue;
     const row = node('article', '', 'item');
     const summary = compactSummary(item);
-    const report = state.reports.find(report => report.id === item.reportId);
-    const canChange = item.type === 'adjustment' ? can('adjustment.applyOwn') && can('adjustment.history') :
-      can('finance.operate');
-    const mutable = canChange && item.status === 'posted' && item.type !== 'opening' && !item.acceptedAt &&
-      (!item.reportId || report?.status === 'legacy' || report?.editable);
+    const report = reports.get(item.reportId) || null;
+    const mutable = mutableOperation(item, report);
+    if (!mutable) cancellation.delete(item.id);
     const stateLabel = item.status === 'void' ? 'Отменена' :
       item.status !== 'posted' ? 'Не проведена' : item.reportId ? 'Включена в отчёт' : 'Проведена';
     const change = item.version > 1 && item.status === 'posted' ? ' · Исправлена' : '';
     row.append(node('strong', summary), node('p', [day, stateLabel + change].filter(Boolean).join(' · '), 'muted'),
-      button('Детали', () => showOperation(item, mutable)));
+      button('Детали', () => showOperation(item, mutableOperation(item))));
     if (mutable) row.append(pick('Выбрать для отмены', cancellation.has(item.id), checked => {
       toggle(cancellation, item.id, checked);
       $('cancelOptions').hidden = !cancellation.size;
@@ -343,12 +393,13 @@ function renderHistory() {
 }
 
 function renderReports() {
-  const statuses = { formed: 'Сформирован', sent: 'Отправка отмечена', needs_resend: 'Исправлен · ждёт повторной отправки',
+  const statuses = { formed: 'Сформирован', sent: 'Отправлен', needs_resend: 'Исправлен · ждёт повторной отправки',
     accepted: 'Принят бухгалтерией', legacy: 'Из истории 0.4' };
   $('reportList').replaceChildren(...state.reports.map(report => {
     const row = node('div', '', 'item');
-    row.append(node('strong', [moscowDay(report.date), statuses[report.status]].filter(Boolean).join(' · ')),
-      button('Открыть отчёт', () => showReport(report)));
+    row.append(node('strong', moscowDay(report.date)), node('span', statuses[report.status], 'report-status'));
+    if (report.editableUntil) row.append(node('p', reportDeadlineText(report), 'muted'));
+    row.append(button('Открыть отчёт', () => showReport(report)));
     return row;
   }));
   if (!state.reports.length) $('reportList').append(node('p', 'Отчётов пока нет.', 'muted'));
@@ -382,33 +433,53 @@ function renderAll() {
   })));
   if (!unreported.length) $('pendingList').append(node('p', 'Все операции уже включены в отчёты.', 'muted'));
   summaryTotals();
-  renderHistory();
-  renderReports();
+  if (activeView === 'history') renderHistory();
+  if (activeView === 'reports') renderReports();
+  if (activeView === 'detail' && detailReportId) {
+    const report = state.reports.find(item => item.id === detailReportId);
+    if (report) showReport(report);
+  }
+  scheduleReportDeadline();
 }
 
-async function refresh(first = false) {
+async function refresh(first = false, reloadTab = true) {
+  const request = ++stateRefresh;
   let updated;
-  try { updated = await api('state'); }
+  try { updated = await api('state', { ui: '0.6.1', tag: state?.tag, home: first || accountingTab === 'home' }); }
   catch (error) {
+    if (request !== stateRefresh) return;
     if (employee?.role === 'accountant' && ['AUTH_EXPIRED', 'ACCESS_DENIED', 'PERMISSION_DENIED'].includes(error.code)) {
+      clearAccountingCache();
       $('app').hidden = true;
     }
     throw error;
   }
+  if (request !== stateRefresh) return;
   const old = state?.operations || [];
+  const oldSession = accountingSessionKey();
   employee = updated.employee;
-  state = updated.result;
+  const changed = !updated.result.unchanged;
+  if (changed) state = updated.result;
+  lastRefreshAt = Date.now();
   if ((!can('balance.readOwn') || (editing?.operation.type === 'adjustment' && !can('adjustment.applyOwn'))) && activeView !== 'home') {
     editing = null;
     view('home');
   }
-  for (const item of state.operations) if (!old.some(operation => operation.id === item.id)) selected.add(item.id);
+  if (changed) {
+    const known = new Set(old.map(item => item.id));
+    for (const item of state.operations) if (!known.has(item.id)) selected.add(item.id);
+  }
   if (first) {
     pending = employee.role === 'accountant' ? null : loadLocal('request');
     $('legacyDraft').hidden = !localStorage.getItem('abram.pending.' + employee.id);
   }
-  renderAll();
-  if (employee.role === 'accountant') await loadAccounting();
+  if (changed || first || $('app').hidden) renderAll();
+  const changedSession = oldSession !== accountingSessionKey();
+  if (changedSession) clearAccountingCache();
+  if (employee.role === 'accountant') {
+    if (accountingTab === 'home' && state.accountingHome) useAccountingHome(state.accountingHome);
+    if (reloadTab || changedSession) await loadAccounting({ force: !first && accountingTab !== 'home' });
+  }
 }
 
 function getId() {
@@ -454,6 +525,7 @@ async function retryRequest() {
   }
   pending = null;
   saveLocal('request', null);
+  clearAccountingCache();
   if (['operation.add', 'operation.edit', 'adjustment.post'].includes(request.action)) {
     saveLocal('draft', null);
     editing = null;
@@ -464,16 +536,16 @@ async function retryRequest() {
   }
   view(request.destination || 'home');
   status('Сервер подтвердил сохранение.');
-  try { await refresh(); }
-  catch {
+  renderAll();
+  refresh().then(() => {
+    if (request.action.startsWith('report.') && activeView === request.destination && !pending) {
+      const report = state.reports.find(item => item.id === answer.result.id);
+      if (report) showReport(report);
+    }
+  }).catch(() => {
     $('retry').hidden = false;
     status('Сервер подтвердил сохранение. Список пока не обновился. Нажмите «Обновить».');
-    return;
-  }
-  if (request.action.startsWith('report.')) {
-    const report = state.reports.find(item => item.id === answer.result.id);
-    if (report) showReport(report);
-  }
+  });
 }
 
 function persistDraft() {
@@ -507,8 +579,74 @@ function field(name, record, key, options = {}) {
   return label;
 }
 
-function currencyOptions(currencies = Object.keys(state.currencyScales)) {
-  return [['', 'Выбрать'], ...currencies.map(currency => [currency, currency])];
+const commonCurrencies = ['RUB', 'USD', 'EUR'];
+const customCurrencyRecords = new WeakSet();
+
+function currencyField(record, { name = 'Валюта', allowed, changed, inputChanged } = {}) {
+  const wrap = node('div');
+  const choice = node('label', name);
+  const select = node('select');
+  select.setAttribute('aria-label', name);
+  for (const code of commonCurrencies) {
+    const option = new Option(code, code);
+    option.disabled = Boolean(allowed && !allowed.includes(code));
+    select.add(option);
+  }
+  select.add(new Option('Другая валюта', 'other'));
+  choice.append(select);
+  const manual = node('label', 'Код валюты');
+  const input = node('input');
+  input.setAttribute('aria-label', 'Код валюты');
+  input.type = 'text';
+  input.maxLength = 3;
+  input.autocapitalize = 'characters';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.pattern = '[A-Z]{3}';
+  manual.append(input);
+  wrap.append(choice, manual);
+  const standard = commonCurrencies.includes(record.currency);
+  const other = customCurrencyRecords.has(record) || (record.currency ? !standard : Boolean(allowed && !allowed.includes('RUB')));
+  select.value = other ? 'other' : record.currency || 'RUB';
+  if (!other && !record.currency) record.currency = select.value;
+  input.value = other ? record.currency || '' : '';
+  const validate = () => {
+    const custom = select.value === 'other';
+    const code = record.currency;
+    const accepted = !allowed || allowed.includes(code);
+    manual.hidden = !custom;
+    input.disabled = !custom;
+    input.required = custom;
+    select.setCustomValidity(!custom && !accepted ? 'Выберите валюту платежа.' : '');
+    input.setCustomValidity(!custom || !code || !/^[A-Z]{3}$/.test(code) ? '' :
+      !Object.prototype.hasOwnProperty.call(state.currencyScales, code) ? 'Неизвестный код валюты ISO 4217.' :
+        !accepted ? 'Укажите валюту одного из платежей.' : '');
+  };
+  select.onchange = () => {
+    if (select.value === 'other') {
+      customCurrencyRecords.add(record);
+      record.currency = input.value;
+    } else {
+      customCurrencyRecords.delete(record);
+      record.currency = select.value;
+    }
+    persistDraft();
+    validate();
+    if (select.value === 'other') {
+      input.focus();
+      if (inputChanged) inputChanged();
+    } else if (changed) changed();
+  };
+  input.oninput = () => {
+    input.value = input.value.replace(/[a-z]/g, letter => letter.toUpperCase());
+    record.currency = input.value;
+    persistDraft();
+    validate();
+    if (inputChanged) inputChanged();
+  };
+  input.onchange = () => { if (input.validity.valid && changed) changed(); };
+  validate();
+  return wrap;
 }
 
 const numeric = { inputMode: 'decimal', required: true, limit: 40 };
@@ -579,7 +717,7 @@ function rowBox(title) {
 function renderGuest(fields, data) {
   data.payments.forEach((payment, index) => {
     const row = rowBox('Платёж ' + (index + 1));
-    row.append(field('Валюта', payment, 'currency', { select: currencyOptions(), required: true, update: renderForm }),
+    row.append(currencyField(payment, { changed: renderForm }),
       field('Сумма', payment, 'amount', numeric));
     row.append(pick('Только услуги, без проживания', payment.serviceOnly === 'yes', checked => {
       payment.serviceOnly = checked ? 'yes' : '';
@@ -686,7 +824,7 @@ function renderServices(fields, data) {
     const service = catalogItem ? saved || byId.get(item.serviceId) : null;
     const row = rowBox(service ? service.name + ' · ' + servicePrice(service) :
       catalogItem ? 'Услуга недоступна' : labels[item.type]);
-    row.append(field('Валюта платежа', item, 'currency', { select: currencyOptions(currencies), required: true, update: renderForm }));
+    row.append(currencyField(item, { name: 'Валюта платежа', allowed: currencies, changed: renderForm }));
     if (catalogItem) {
       if (!service || service.priceType !== 'variable' && service.unitMinor === null) {
         row.append(node('p', service ? errors.SERVICE_UNPRICED : errors.SERVICE_UNAVAILABLE, 'error'));
@@ -726,6 +864,7 @@ function renderServices(fields, data) {
 function enteredMinor(value, currency) {
   if (value.length > 40) return null;
   const scale = state.currencyScales[currency];
+  if (!Number.isInteger(scale)) return null;
   const match = /^(\d+|\d{1,3}(?: \d{3})+)(?:[.,](\d+))?$/.exec(value.trim().replace(/[\u00a0\u202f]/g, ' '));
   if (!match || (match[2] || '').length > scale) return null;
   const amount = Number(match[1].replace(/ /g, '') + (match[2] || '').padEnd(scale, '0'));
@@ -749,6 +888,7 @@ async function refreshAdjustmentDraft() {
 
 function renderAdjustment(fields, data) {
   const total = node('output', '', 'adjustment-total');
+  const basis = node('p');
   total.setAttribute('aria-live', 'polite');
   const update = () => {
     const actual = enteredMinor(data.actual, data.currency);
@@ -760,16 +900,20 @@ function renderAdjustment(fields, data) {
     total.classList.toggle('adjustment-negative', valid && delta < 0);
     $('saveOperation').disabled = Boolean(pending) || !can('adjustment.applyOwn') || !valid || !delta || !data.reason.trim();
   };
+  const updateBasis = () => {
+    setAdjustmentBasis();
+    basis.textContent = Object.prototype.hasOwnProperty.call(state.currencyScales, data.currency) ?
+      'Текущий остаток под отчётом: ' + money(data.before, data.currency) : '';
+    update();
+  };
   fields.append(
-    field('Валюта', data, 'currency', { select: currencyOptions().slice(1), required: true,
-      update: () => { setAdjustmentBasis(); renderForm(); } }),
-    node('p', 'Текущий остаток под отчётом: ' + money(data.before, data.currency)),
+    currencyField(data, { changed: updateBasis, inputChanged: updateBasis }), basis,
     field('Фактический остаток', data, 'actual', { ...numeric, update }),
     total,
     field('Причина', data, 'reason', { multiline: true, required: true, update }),
   );
   fields.querySelector('textarea').maxLength = 300;
-  update();
+  updateBasis();
 }
 
 async function previewAdjustment() {
@@ -811,7 +955,7 @@ function renderForm() {
   if (data.type === 'opening') {
     data.opening.forEach((opening, index) => {
       const row = rowBox('Остатки ' + (index + 1));
-      row.append(field('Валюта', opening, 'currency', { select: currencyOptions(), required: true }),
+      row.append(currencyField(opening),
         field('На руках', opening, 'cash', numeric), field('Под отчётом', opening, 'accountable', numeric));
       if (data.opening.length > 1) row.append(button('Убрать валюту', () => removeRow(data.opening, index)));
       fields.append(row);
@@ -820,7 +964,7 @@ function renderForm() {
   } else if (data.type === 'guest') {
     valid = renderGuest(fields, data);
   } else {
-    fields.append(field('Валюта', data, 'currency', { select: currencyOptions(), required: true }),
+    fields.append(currencyField(data),
       field('Сумма', data, 'amount', numeric));
     if (data.type === 'handover') fields.append(field('Откуда сдаёте средства', data, 'fund', {
       select: [['', 'Выбрать'], ['cash', 'На руках'], ['accountable', 'Под отчётом']], required: true,
@@ -840,8 +984,14 @@ function renderForm() {
   }
   if (data.type !== 'opening') fields.append(field('Комментарий (необязательно)', data, 'comment', { multiline: true }));
   if (editing.id) fields.append(field('Причина исправления', editing, 'reason', { required: true }));
-  $('saveOperation').disabled = Boolean(pending) || !valid;
+  $('saveOperation').disabled = Boolean(pending) || !valid || !editableDraft();
   view('editor');
+}
+
+function editableDraft() {
+  if (!editing?.id) return true;
+  const operation = state.operations.find(item => item.id === editing.id);
+  return Boolean(operation && mutableOperation(operation));
 }
 
 function begin(type, operation, currency = 'RUB') {
@@ -864,6 +1014,8 @@ function begin(type, operation, currency = 'RUB') {
 }
 
 function detail(title, text, controls, back, hint = '') {
+  detailReportId = undefined;
+  detailOperationId = undefined;
   detailBack = back;
   $('detailTitle').textContent = title;
   $('detailText').textContent = text;
@@ -894,6 +1046,7 @@ function showOperation(operation, mutable) {
       entry.cancellation && 'Причина отмены: ' + entry.cancellation.reason,
     ].filter(Boolean).join('\n');
     detail('Корректировка подотчётного остатка', text, controls, 'history');
+    detailOperationId = operation.id;
     return;
   }
   const details = [operation.text,
@@ -903,6 +1056,7 @@ function showOperation(operation, mutable) {
     operation.reason && 'Причина: ' + operation.reason,
   ].filter(Boolean);
   detail(labels[operation.type] || 'Операция', details.join('\n'), controls, 'history');
+  detailOperationId = operation.id;
 }
 
 async function copyText(text) {
@@ -940,20 +1094,31 @@ function whatsapp(text) {
   status('WhatsApp открыт. Отметьте отправку после отправки сообщения.');
 }
 
+function reportDeadlineText(report) {
+  if (!report.editableUntil) return '';
+  if (report.acceptedAt) return 'Редактирование закрыто.';
+  return (editableReport(report) ? 'Редактирование до ' : 'Срок редактирования истёк ') +
+    moscowDateTime(report.editableUntil) + ' МСК';
+}
+
 function showReport(report) {
   const controls = [
-    button('Копировать', () => run(() => copyText(report.text)), false),
-    button('Поделиться', () => run(() => share(report.text))),
+    button('Копировать', () => runLocal(() => copyText(report.text)), false),
+    button('Поделиться', () => runLocal(() => share(report.text))),
     button('Открыть WhatsApp', () => whatsapp(report.text)),
   ];
-  if (!report.acceptedAt && ['formed', 'needs_resend'].includes(report.status)) {
+  if (!report.acceptedAt && (report.status === 'formed' || report.status === 'needs_resend' && editableReport(report))) {
     controls.push(button('Отметить отправку', () => {
+      const current = state.reports.find(item => item.id === report.id);
+      if (!current || current.firstSentAt && !editableReport(current)) return status('Срок редактирования отчёта истёк.', true);
       if (!window.confirm('Вы уже отправили эту редакцию отчёта получателю?')) return;
       run(() => submitRequest('report.sent', { id: report.id, version: report.version, revision: state.revision }, 'reports'));
     }));
   }
   detail('Отчёт' + (report.version > 1 ? ' · редакция ' + report.version : ''), report.text, controls, 'reports',
-    report.firstSentAt ? 'Первая отправка отмечена: ' + new Date(report.firstSentAt).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) : '');
+    [report.firstSentAt && 'Первая отправка отмечена: ' + moscowDateTime(report.firstSentAt), reportDeadlineText(report)].filter(Boolean).join('\n'));
+  if (report.status === 'sent') $('detailHint').prepend(node('span', 'Отправлен', 'report-status'), document.createElement('br'));
+  detailReportId = report.id;
 }
 
 function balanceSummary(wallets) {
@@ -964,6 +1129,7 @@ function balanceSummary(wallets) {
 $('operationForm').onsubmit = event => {
   event.preventDefault();
   if (!editing) return;
+  if (!editableDraft()) return status('Срок редактирования отчёта истёк.', true);
   if (editing.operation.type === 'adjustment') return run(previewAdjustment);
   const { operation, id, revision, version, reason } = editing;
   const action = id ? 'operation.edit' : 'operation.add';
@@ -977,8 +1143,7 @@ $('closeForm').onclick = () => {
   view(editing?.id ? 'history' : 'home');
 };
 $('closeDetail').onclick = () => view(detailBack);
-$('retry').onclick = () => run(async () => {
-  if (pending) return retryRequest();
+$('retry').onclick = () => pending ? run(retryRequest) : runLocal(async () => {
   await refresh(!state);
   status(pending ? 'Есть запрос с неизвестным результатом.' : 'Подключено');
 });
@@ -1007,6 +1172,9 @@ $('previewCancel').onclick = () => run(async () => {
 });
 document.querySelectorAll('[data-view]').forEach(element => { element.onclick = () => view(element.dataset.view); });
 document.querySelectorAll('[data-start]').forEach(element => { element.onclick = () => begin(element.dataset.start); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state && !pending && Date.now() - lastRefreshAt >= 30000) runLocal(() => refresh(false, false));
+});
 
 telegram?.ready();
 telegram?.expand();
@@ -1027,11 +1195,13 @@ const accountingTabs = {
   reports: ['Отправленные отчёты', 'reports.readSubmitted'],
 };
 const accountingPageSize = 25;
+const accountingCacheAge = 20000;
 let accountingTab = 'home';
 let accountingReportEmployee = '';
 let accountingRequest = 0;
 let accountingRoster;
 let accountingPage = { entries: [], nextOffset: null };
+const accountingCache = new Map();
 
 const accountForm = $('accountFilters');
 const filterField = name => accountForm.elements.namedItem(name);
@@ -1061,9 +1231,33 @@ function setAccountingOptions(control, choices) {
   if (choices.some(([value]) => value === previous)) control.value = previous;
 }
 
-async function loadAccountingRoster() {
-  const { result } = await api('employees.list');
-  return result.employees.filter(person => person.id !== employee.id);
+function accountingSessionKey() {
+  return JSON.stringify([employee?.id, employee?.role, employee?.mode, state?.permissions]);
+}
+
+function clearAccountingCache() {
+  accountingRequest += 1;
+  accountingCache.clear();
+  accountingRoster = undefined;
+  accountingPage = { entries: [], nextOffset: null };
+  accountingReportEmployee = '';
+  accountForm.reset();
+  setAccountingOptions(filterField('employeeId'), [['', 'Все сотрудники']]);
+  if (employee?.role === 'accountant') $('accountContent').replaceChildren();
+}
+
+function rememberAccounting(key, page) {
+  if (accountingCache.size >= 24) accountingCache.delete(accountingCache.keys().next().value);
+  accountingCache.set(key, { page, at: Date.now() });
+}
+
+function accountingKey(tab, criteria) {
+  return JSON.stringify([tab, criteria]);
+}
+
+function useAccountingHome(staff) {
+  accountingRoster = staff;
+  rememberAccounting(accountingKey('home', {}), { entries: staff, nextOffset: null });
 }
 
 function accountingControls() {
@@ -1078,7 +1272,7 @@ function accountingControls() {
   accountForm.hidden = accountingTab !== 'operations';
 }
 
-async function loadAccounting({ append = false, refreshRoster = true } = {}) {
+async function loadAccounting({ append = false, force = false } = {}) {
   const request = ++accountingRequest;
   if (!can(accountingTabs[accountingTab][1])) {
     accountingTab = Object.keys(accountingTabs).find(tab => can(accountingTabs[tab][1])) || 'home';
@@ -1090,67 +1284,54 @@ async function loadAccounting({ append = false, refreshRoster = true } = {}) {
     showAccountingStatus('Нет доступа к разделам кабинета.');
     return;
   }
-  if (!append) {
+  const operations = accountingTab === 'operations';
+  if (operations && accountingRoster) {
+    setAccountingOptions(filterField('employeeId'), [['', 'Все сотрудники'], ...accountingRoster.map(person => [person.id, person.name])]);
+  }
+  const criteria = append ? accountingPage.criteria : operations ? Object.fromEntries(new FormData(accountForm)) :
+    accountingTab === 'reports' ? { employeeId: accountingReportEmployee } : {};
+  if (!criteria.employeeId) delete criteria.employeeId;
+  const key = accountingKey(accountingTab, criteria);
+  const saved = accountingCache.get(key);
+  if (!append && saved) {
+    accountingPage = saved.page;
+    renderAccountingPage();
+    if (!force && Date.now() - saved.at < accountingCacheAge) {
+      showAccountingStatus('');
+      return;
+    }
+  } else if (!append) {
     accountingPage = { entries: [], nextOffset: null };
     accountingSection(title);
   }
   const more = $('accountMore');
   if (more) more.disabled = true;
-  showAccountingStatus('Загрузка…');
+  showAccountingStatus(saved && !append ? 'Обновление…' : 'Загрузка…');
   try {
+    const { result } = await api('accounting.' + accountingTab, accountingTab === 'home' ? {} : {
+      ...criteria, limit: accountingPageSize, offset: append ? accountingPage.nextOffset : 0,
+    });
+    if (request !== accountingRequest) return;
     if (accountingTab === 'home') {
-      const roster = await loadAccountingRoster();
-      if (request !== accountingRequest) return;
-      accountingRoster = roster;
-      const staff = await loadAccountingBalances(roster);
-      if (request !== accountingRequest) return;
-      accountingPage = { entries: staff, nextOffset: null };
+      useAccountingHome(result.employees);
+      accountingPage = accountingCache.get(key).page;
     } else {
-      if (accountingTab === 'operations' && can('employees.list') && (!accountingRoster || refreshRoster && !append)) {
-        const roster = await loadAccountingRoster();
-        if (request !== accountingRequest) return;
-        accountingRoster = roster;
-      }
-      const operations = accountingTab === 'operations';
-      if (operations && accountingRoster) {
-        setAccountingOptions(filterField('employeeId'), [['', 'Все сотрудники'], ...accountingRoster.map(person => [person.id, person.name])]);
-      }
-      const criteria = append ? accountingPage.criteria :
-        operations ? Object.fromEntries(new FormData(accountForm)) : { employeeId: accountingReportEmployee };
-      if (!criteria.employeeId) delete criteria.employeeId;
-      const { result } = await api('accounting.' + accountingTab, {
-        ...criteria, limit: accountingPageSize, offset: append ? accountingPage.nextOffset : 0,
-      });
-      if (request !== accountingRequest) return;
       const entries = result[accountingTab];
-      accountingPage = { entries: [...accountingPage.entries, ...entries], nextOffset: result.nextOffset, criteria };
+      accountingPage = { entries: append ? [...accountingPage.entries, ...entries] : entries, nextOffset: result.nextOffset, criteria };
+      rememberAccounting(key, accountingPage);
     }
     showAccountingStatus('');
     renderAccountingPage();
   } catch (error) {
     if (request !== accountingRequest) return;
-    if (['AUTH_EXPIRED', 'ACCESS_DENIED', 'PERMISSION_DENIED'].includes(error.code)) accountingSection(title);
+    if (['AUTH_EXPIRED', 'ACCESS_DENIED', 'PERMISSION_DENIED'].includes(error.code)) {
+      clearAccountingCache();
+      accountingSection(title);
+    }
     const message = error.code === 'INVALID_DATES' ? 'Проверьте даты периода.' : error.message;
     showAccountingStatus(message, true);
     if (more) more.disabled = false;
   }
-}
-
-async function loadAccountingBalances(roster) {
-  if (!can('balance.readOthers')) return roster.map(person => ({ ...person, balanceError: 'Просмотр остатков недоступен.' }));
-  const staff = [];
-  for (let index = 0; index < roster.length; index += 4) {
-    const batch = await Promise.all(roster.slice(index, index + 4).map(async person => {
-      try {
-        const { result } = await api('balance.read', { employeeId: person.id });
-        return { ...person, balances: result.balances, initialized: result.initialized };
-      } catch (error) {
-        return { ...person, balanceError: error.message };
-      }
-    }));
-    staff.push(...batch);
-  }
-  return staff;
 }
 
 function accountingBalances(person) {
@@ -1165,6 +1346,8 @@ function accountingBalances(person) {
 }
 
 function showAccountingDetail(title) {
+  accountingRequest += 1;
+  showAccountingStatus('');
   accountForm.hidden = true;
   const section = accountingSection(title);
   section.append(button('Назад', () => {
@@ -1182,7 +1365,7 @@ function openAccountingTab(tab, employeeId = '') {
     accountForm.reset();
     filterField('employeeId').value = employeeId;
   }
-  return loadAccounting({ refreshRoster: false });
+  return loadAccounting();
 }
 
 function showAccountingEmployee(person) {
@@ -1205,7 +1388,7 @@ function showAccountingOperation(entry) {
 
 function accountingReportInfo(report) {
   const date = recordDate(report.lastSentAt || report.firstSentAt);
-  const status = report.acceptedAt ? 'Принят ранее' : 'Отправка отмечена';
+  const status = report.acceptedAt ? 'Принят ранее' : report.status === 'needs_resend' ? 'Ждёт повторной отправки' : 'Отправлен';
   return [date ? 'Отправка: ' + date : 'Дата отправки не указана', status].join(' · ');
 }
 
@@ -1220,7 +1403,42 @@ function accountingReportAmounts(report) {
 
 function showAccountingReport(report) {
   const section = showAccountingDetail('Отчёт · ' + report.employeeName);
-  section.append(node('p', accountingReportInfo(report)), ...accountingReportAmounts(report), node('pre', report.text));
+  section.append(node('p', accountingReportInfo(report)), ...accountingReportAmounts(report), node('pre', report.text),
+    button('История изменений', () => showAccountingReportHistory(report, section)));
+}
+
+async function showAccountingReportHistory(report, section) {
+  let history = section.querySelector('.account-report-history');
+  if (history) return;
+  history = node('section', '', 'account-report-history');
+  history.append(node('p', 'Загрузка…', 'muted'));
+  section.append(history);
+  const key = accountingKey('reportHistory', [report.employeeId, report.id, report.version]);
+  try {
+    const saved = accountingCache.get(key);
+    const { versions } = saved && Date.now() - saved.at < accountingCacheAge ? saved.page :
+      (await api('accounting.reportHistory', { employeeId: report.employeeId, reportId: report.id })).result;
+    if (!section.isConnected) return;
+    rememberAccounting(key, { versions });
+    history.replaceChildren(node('h3', 'История изменений'));
+    versions.forEach((version, index) => {
+      const detail = node('details');
+      detail.open = index === versions.length - 1;
+      const title = index === 0 ? 'Первоначальная отправка · версия ' : 'Версия ';
+      detail.append(node('summary', title + version.version),
+        node('p', version.date ? moscowDateTime(version.date) : 'Время не указано', 'muted'),
+        node('p', 'Автор: ' + (version.actorName || version.actor || 'не указан'), 'muted'));
+      if (index) detail.append(node('p', 'Предыдущие суммы'), ...accountingReportAmounts(versions[index - 1]));
+      detail.append(node('p', index ? 'Новые суммы' : 'Первоначальные суммы'), ...accountingReportAmounts(version), node('pre', version.text));
+      history.append(detail);
+    });
+  } catch (error) {
+    if (['AUTH_EXPIRED', 'ACCESS_DENIED', 'PERMISSION_DENIED'].includes(error.code)) clearAccountingCache();
+    history.replaceChildren(node('p', error.message, 'error'), button('Повторить', () => {
+      history.remove();
+      showAccountingReportHistory(report, section);
+    }));
+  }
 }
 
 function renderAccountingPage() {
@@ -1235,7 +1453,9 @@ function renderAccountingPage() {
         node('p', [entry.employeeName, recordDate(entry.createdAt), accountingOperationStatus(entry)].filter(Boolean).join(' · ')),
         node('p', entry.effects.map(accountingEffect).join(' · '), 'muted'), button('Детали', () => showAccountingOperation(entry)));
     } else {
-      row.append(node('h3', entry.employeeName), node('p', accountingReportInfo(entry)),
+      row.append(node('h3', entry.employeeName));
+      if (entry.changed) row.append(node('span', 'Изменён', 'report-status'));
+      row.append(node('p', accountingReportInfo(entry)),
         ...accountingReportAmounts(entry), button('Открыть отчёт', () => showAccountingReport(entry)));
     }
     section.append(row);
@@ -1255,7 +1475,7 @@ setAccountingOptions(filterField('employeeId'), [['', 'Все сотрудник
 setAccountingOptions(filterField('type'), [['', 'Все типы'], ...Object.entries(labels)]);
 accountForm.onsubmit = event => {
   event.preventDefault();
-  loadAccounting({ refreshRoster: false });
+  loadAccounting();
 };
 document.querySelectorAll('[data-account-view]').forEach(control => {
   control.onclick = () => openAccountingTab(control.dataset.accountView);
