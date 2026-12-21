@@ -1,22 +1,272 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
-*{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;border-radius:18px;margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;border-radius:12px;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button:first-child{grid-column:span 2}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+*{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;border-radius:18px;margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;border-radius:12px;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
 
-nav,.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.actions button:first-child{grid-column:span 2}
+nav,.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dates input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;padding-inline:0;text-align:center;min-height:44px;font-size:16px}
 .services-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.services-quick button{margin:0;overflow-wrap:anywhere}.service-total{display:block;margin:6px 0}
-.balance-label{display:flex;align-items:center;gap:6px;min-height:36px}.balance-edit{width:auto;min-width:36px;min-height:36px;padding:4px 8px;margin:0;font-size:17px}.adjustment-total{display:block;margin:12px 0;font-weight:650}.adjustment-positive{color:#18804a}.adjustment-negative{color:#c6443a}
+.adjustment-total{display:block;margin:12px 0;font-weight:650}.adjustment-positive{color:#18804a}.adjustment-negative{color:#c6443a}
 nav button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-4px}.choice{display:flex;align-items:flex-start;gap:8px}.choice input{width:auto;margin:3px 0}.choice span{flex:1}
 fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 0;min-width:0}legend{padding:0 6px}details{margin:12px 0}summary{cursor:pointer;padding:7px 0}label{min-width:0}.address-results{max-height:180px;overflow:auto}.address-results button{text-align:left;margin:2px 0}
 .balance{font-size:clamp(16px,5vw,25px)}h3{margin:12px 0 4px;font-size:16px}.balance-cards{margin-bottom:10px}.item pre{margin:8px 0}.inline-label{font-size:inherit;margin-top:0}.button-row{display:flex;gap:7px}.button-row button{min-width:0}#status{min-height:1.5em;margin:8px 0}.status-error{color:#bb4539}pre:empty{display:none}main{padding-bottom:max(40px,env(safe-area-inset-bottom))}
 #accounting nav button{padding-inline:4px}#accounting h2,#accounting .item{overflow-wrap:anywhere}#accounting .balance-cards{border:1px solid #8884}.account-balance{margin:8px 0}.account-balance p{margin:3px 0}
 .report-status{display:inline-block;margin:4px 6px;padding:3px 7px;border:1px solid #8887;border-radius:7px;color:var(--tg-theme-hint-color,#555);font-size:13px;font-weight:600}#detailHint{white-space:pre-line}.account-report-history details{border-top:1px solid #8884;padding:8px 0}
-</style></head><body>
+.more-operations>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 12px;border:1px solid #8886;border-radius:12px;list-style:none}
+.more-operations>summary::-webkit-details-marker{display:none}.more-operations>summary::after{content:'';flex:none;width:7px;height:7px;margin:0 4px 4px 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.more-operations[open]>summary::after{margin-bottom:0;transform:rotate(225deg)}.other-action-list{margin-top:5px}
+</style><style>:root {
+  --abram-bg: #121110;
+  --abram-panel: #242222;
+  --abram-text: #f7f6f5;
+  --abram-muted: #a7a3a0;
+  --abram-blue: #79b4ff;
+  --abram-blue-fill: #286de3;
+  --abram-line: #ffffff19;
+  --abram-danger: #ffa795;
+  --abram-positive: #7fdab0;
+  --abram-font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --abram-body: 16px;
+  --abram-small: 13px;
+  --abram-gutter: 20px;
+  --abram-section: 26px;
+  --abram-radius: 16px;
+  --abram-row: 52px;
+  --abram-nav: 62px;
+  --abram-page: 560px;
+  --abram-top: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+  --abram-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+  --abram-left: max(env(safe-area-inset-left, 0px), calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px)));
+  --abram-right: max(env(safe-area-inset-right, 0px), calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px)));
+}
+
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 23px; height: 23px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+
+body.personal {
+  color-scheme: dark;
+  --tg-theme-bg-color: var(--abram-bg);
+  --tg-theme-secondary-bg-color: var(--abram-panel);
+  --tg-theme-text-color: var(--abram-text);
+  --tg-theme-hint-color: var(--abram-muted);
+  --tg-theme-button-color: var(--abram-blue-fill);
+  --tg-theme-button-text-color: #fff;
+  font: var(--abram-body) var(--abram-font);
+}
+.personal main {
+  max-width: var(--abram-page);
+  min-height: 100dvh;
+  padding: 0 calc(var(--abram-gutter) + var(--abram-right)) calc(var(--abram-nav) + var(--abram-bottom) + 82px) calc(var(--abram-gutter) + var(--abram-left));
+}
+.personal #appHeader { display: none; }
+.personal[data-view="editor"] #editor, .personal[data-view="detail"] #detail, .personal[data-view="reports"] #reports,
+.personal[data-view="more"] #more { margin-top: calc(var(--abram-top) + 12px); }
+.personal #feedback { position: sticky; top: var(--abram-top); z-index: 4; }
+.personal #status { margin: 8px 0 0; padding: 9px 12px; min-height: auto; border-radius: 10px; background: var(--abram-panel); color: var(--abram-text); font-size: var(--abram-small); }
+.personal #status.status-error { color: var(--abram-danger); }
+.personal[data-view="more"] #recover { display: none; }
+.personal .adjustment-positive { color: #80d5a5; }
+.personal .adjustment-negative { color: var(--abram-danger); }
+.personal .report-status { color: var(--abram-muted); }
+.personal :focus-visible { outline: 2px solid var(--abram-blue); outline-offset: 3px; }
+
+.screen-band {
+  margin: 0 calc(-1 * (var(--abram-gutter) + var(--abram-right))) 0 calc(-1 * (var(--abram-gutter) + var(--abram-left)));
+  padding: calc(12px + var(--abram-top)) calc(var(--abram-gutter) + var(--abram-right)) 13px calc(var(--abram-gutter) + var(--abram-left));
+  background: var(--abram-panel);
+}
+.balance-overview { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.balance-overview h2 { margin: 0 0 2px; font-size: 19px; letter-spacing: -.02em; }
+.balance-overview span { font-size: var(--abram-small); color: var(--abram-muted); }
+.balance-overview p { margin: 0; font-size: clamp(24px, 7vw, 35px); line-height: 1.1; font-weight: 685; letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: end; }
+.account-section { margin-top: 16px; }
+.currency-group + .currency-group { margin-top: 18px; }
+.currency-group h3 { margin: 0 0 3px; color: var(--abram-muted); font-size: 12px; font-weight: 650; letter-spacing: .06em; }
+.account-section h2, .profile h2 { margin: 0 0 13px; font-size: 20px; letter-spacing: -.02em; }
+.account-row {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr) minmax(0, auto) 13px;
+  align-items: center;
+  gap: 9px;
+  min-height: var(--abram-row);
+  padding: 6px 0;
+  margin: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--abram-text);
+  text-align: start;
+}
+.account-row .account-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: var(--abram-panel); color: var(--abram-blue); }
+.account-icon .icon { width: 19px; height: 19px; }
+.account-row small { display: block; margin-top: 2px; }
+.account-row .account-name { font-size: 15px; line-height: 1.16; }
+.account-row .account-amount { font-size: 15px; font-weight: 630; font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+.account-row > .icon { width: 13px; height: 13px; color: var(--abram-muted); }
+#zeroAccounts summary { color: var(--abram-blue); font-size: 14px; }
+
+#personalNav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  padding: 0 var(--abram-right) var(--abram-bottom) var(--abram-left);
+  border-top: 1px solid var(--abram-line);
+  background: var(--abram-panel);
+}
+#personalNav button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  max-width: 140px;
+  height: var(--abram-nav);
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--abram-muted);
+  font-size: 11px;
+  font-weight: 570;
+}
+#personalNav button[aria-current="page"] { color: var(--abram-blue); outline: none; }
+#personalNav button:focus-visible { outline: 2px solid var(--abram-blue); outline-offset: -4px; }
+#addOperation {
+  position: fixed;
+  right: max(calc(var(--abram-gutter) + var(--abram-right)), calc((100% - var(--abram-page)) / 2 + var(--abram-gutter)));
+  bottom: calc(var(--abram-nav) + var(--abram-bottom) + 15px);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--abram-blue-fill);
+  box-shadow: 0 5px 16px #0006;
+}
+#addOperation .icon { width: 27px; height: 27px; stroke-width: 1.9; }
+#operationMenu {
+  position: fixed;
+  inset: auto max(calc(var(--abram-gutter) + var(--abram-right)), calc((100% - var(--abram-page)) / 2 + var(--abram-gutter))) calc(var(--abram-bottom) + var(--abram-nav) + 14px) auto;
+  width: min(320px, calc(100% - 2 * var(--abram-gutter) - var(--abram-left) - var(--abram-right)));
+  max-height: calc(100dvh - var(--abram-bottom) - var(--abram-nav) - var(--abram-top) - 30px);
+  margin: 0;
+  padding: 10px 15px 13px;
+  border: 1px solid var(--abram-line);
+  border-radius: var(--abram-radius);
+  background: var(--abram-panel);
+  color: var(--abram-text);
+  box-shadow: 0 10px 35px #0007;
+  overscroll-behavior: contain;
+}
+#operationMenu::backdrop { background: #0007; }
+.menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.menu-heading h2 { margin: 0; font-size: 16px; }
+#operationMenu .menu-heading button { width: 44px; margin: 0 -7px 0 0; text-align: center; font-size: 22px; }
+#operationMenu button, #operationMenu summary {
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font-size: 15px;
+}
+#operationMenu [data-start], #adjustmentActions button, #operationMenu summary { border-top: 1px solid var(--abram-line); }
+@media (hover: hover) {
+  .account-row:hover { background: var(--abram-line); }
+  #operationMenu button:hover, #operationMenu summary:hover { color: var(--abram-blue); }
+}
+#operationMenu details, #operationMenu .other-action-list { margin: 0; }
+.profile { padding-top: var(--abram-section); }
+.profile dl { margin: 8px 0 15px; }
+.profile dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--abram-line); }
+.profile dt, .profile dd { min-width: 0; overflow-wrap: anywhere; }
+.profile dt { color: var(--abram-muted); }
+.profile dd { margin: 0; text-align: end; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.toolbar-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.toolbar-title h2 { margin: 0; font-size: 19px; }
+.toolbar-title span { font-size: 14px; color: var(--abram-muted); text-align: end; overflow-wrap: anywhere; }
+.feed-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; margin-top: 9px; }
+.feed-search, .filter-toggle { display: flex; align-items: center; gap: 6px; min-height: 42px; margin: 0; padding: 0 8px; border-radius: 9px; }
+.feed-search { background: var(--abram-bg); color: var(--abram-muted); }
+.feed-search input { min-width: 0; margin: 0; padding: 6px 0; border: 0; background: transparent; font-size: 16px; }
+.feed-search .icon, .filter-toggle .icon { width: 17px; height: 17px; }
+.filter-toggle { width: auto; border: 1px solid var(--abram-line); background: transparent; font-size: 13px; }
+.filter-toggle.has-filters { color: var(--abram-blue); border-color: #79b4ff55; }
+#activeFilters { margin: 9px 0 0; color: var(--abram-blue); font-size: 13px; overflow-wrap: anywhere; }
+.feed-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.feed-tools p { flex: 1; }
+#selectHistory { width: auto; margin: 0; padding: 8px 0 0; background: transparent; color: var(--abram-muted); font-size: 12px; }
+#selectHistory[aria-pressed="true"] { color: var(--abram-blue); }
+.filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.filter-fields label:last-child { grid-column: 1 / -1; }
+#feedFilters select { min-width: 0; padding-inline: 8px; }
+.feed-day { margin-top: 19px; }
+.feed-day h3 { color: var(--abram-muted); margin: 0 0 4px; font-size: 13px; }
+.feed-row { padding: 0; border-color: var(--abram-line); }
+.movement-open {
+  display: grid; grid-template-columns: 35px minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 9px;
+  width: 100%; margin: 0; padding: 8px 0; min-height: 54px;
+  border: 0; background: transparent; color: var(--abram-text); text-align: start;
+}
+.movement-icon, .account-badge { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: var(--abram-panel); color: var(--abram-blue); }
+.movement-icon .icon { width: 19px; height: 19px; }
+.movement-text { min-width: 0; overflow-wrap: anywhere; }
+.movement-text strong { font-size: 15px; font-weight: 590; line-height: 1.16; }
+.movement-text small, .movement-amounts small { display: block; margin-top: 3px; font-size: 12px; }
+.movement-amounts { font-size: 14px; font-weight: 650; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.movement-amounts > span { display: block; }
+.movement-amounts small { font-weight: 450; }
+.movement-in, #monthIncoming { color: var(--abram-positive); }
+.movement-void { color: var(--abram-muted); text-decoration: line-through; }
+.feed-row > .choice { margin: 0 0 7px 44px; font-size: 11px; color: var(--abram-muted); }
+.list-message { margin: 15px 0; }
+.account-toolbar { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; }
+.icon-control { width: 38px; min-height: 40px; margin: 0; padding: 0; display: grid; place-items: center; background: transparent; }
+.account-heading { display: flex; align-items: center; gap: 9px; }
+.account-heading h2 { margin: 0; font-size: 18px; }
+.account-toolbar p { grid-column: 2; margin: 2px 0 0; font-size: clamp(25px, 8vw, 38px); font-weight: 690; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.account-badge { background: var(--abram-bg); }
+.month-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.month-controls h3 { margin: 0; font-size: 15px; }
+.month-controls .previous { transform: rotate(180deg); }
+.month-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 3px 0 0; border-bottom: 1px solid var(--abram-line); padding-bottom: 13px; }
+.month-totals > div { background: var(--abram-panel); border-radius: 10px; padding: 10px 11px; min-width: 0; }
+.month-totals dt { color: var(--abram-muted); font-size: 12px; }
+.month-totals dd { margin: 4px 0 0; font-size: 17px; font-weight: 630; overflow-wrap: anywhere; }
+</style></head><body data-view="home">
+<svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-5a2 2 0 0 0 0 4h5m-4-2h.01"/></symbol>
+<symbol id="icon-operations" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></symbol>
+<symbol id="icon-reports" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="icon-menu" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></symbol>
+<symbol id="icon-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12a18 18 0 0 0 18 0m-9 0v3"/></symbol>
+<symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="icon-in" viewBox="0 0 24 24"><path d="M7 6l10 10M8 16h9V7"/></symbol>
+<symbol id="icon-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+<symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+<symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+<symbol id="icon-back" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7m-7-7h16"/></symbol>
+<symbol id="icon-undo" viewBox="0 0 24 24"><path d="M5 9h9a5 5 0 1 1 0 10h-3M5 9l4-4M5 9l4 4"/></symbol>
+</defs></svg>
 <main>
-<header><h1>Abram</h1><small>0.6.1</small></header>
+<header id="appHeader"><h1>Abram</h1><small id="appVersion">0.7.1</small></header>
+<div id="feedback">
 <p id="status" role="status" aria-live="polite">Подключение…</p>
+<button id="recover" class="secondary" hidden>Проверить и повторить запрос</button>
+</div>
+<div id="sessionControls">
 <button id="retry" class="secondary" hidden>Обновить</button>
+</div>
 <section id="app" hidden>
-<nav id="personalNav" aria-label="Разделы"><button data-view="home">Главная</button><button data-view="history">История</button><button data-view="reports">Отчёты</button></nav>
 <p id="accountRole" class="muted" hidden></p>
 <p id="welcome" class="muted"></p>
 <section id="accounting" hidden>
@@ -33,15 +283,28 @@ fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 
 <div id="personalSpace">
 <p id="legacyDraft" class="muted" hidden>На этом устройстве остался черновик версии 0.4. Сверьте его с историей перед повторным вводом. Abram 0.5 не отправляет этот черновик автоматически.</p>
 <section id="home">
+<section class="balance-overview screen-band" aria-labelledby="balanceTitle"><div><h2 id="balanceTitle">Счета</h2><span>Баланс</span></div><p id="totalBalance"></p></section>
+<section class="account-section" aria-labelledby="accountsTitle">
+<h2 id="accountsTitle" class="sr-only">Счета по валютам</h2>
 <div id="balances"></div>
-<div id="actions" class="actions">
+<details id="zeroAccounts" hidden><summary>Счета с нулевым остатком</summary><div id="zeroBalanceList"></div></details>
+</section>
+</section>
+<button id="addOperation" type="button" aria-label="Добавить операцию" aria-haspopup="dialog" aria-controls="operationMenu" hidden><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+<dialog id="operationMenu" aria-labelledby="operationMenuTitle">
+<div class="menu-heading"><h2 id="operationMenuTitle">Добавить операцию</h2><button id="closeOperationMenu" type="button" aria-label="Закрыть меню">×</button></div>
+<div id="actions">
 <button data-start="guest">Получить от гостя</button><button data-start="transfer">Принять под отчёт</button>
 <button data-start="handover">Сдать в кассу</button><button data-start="expense">Расход</button>
 <button data-start="advance">Аванс</button><button data-start="extraAdvance">Дополнительный аванс</button>
 </div>
+<details id="otherOperations" class="more-operations" hidden>
+<summary>Другие операции</summary>
+<div id="otherActionList" class="other-action-list"></div>
+</details>
 <button id="opening" data-start="opening" hidden>Установить начальные остатки</button>
-<section id="reportQueue" class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
-</section>
+<div id="adjustmentActions" class="other-action-list" hidden><button id="adjustmentStart" type="button">Корректировка остатка</button></div>
+</dialog>
 <section id="editor" class="card" hidden>
 <h2 id="editorTitle"></h2>
 <form id="operationForm">
@@ -50,17 +313,58 @@ fieldset{border:1px solid #8885;border-radius:12px;padding:8px 12px;margin:12px 
 <button type="button" class="secondary" id="closeForm">Закрыть форму</button>
 </form>
 </section>
-<section id="history" class="card" hidden>
-<h2>История операций</h2>
+<section id="history" hidden>
+<div class="screen-band feed-toolbar">
+<div class="toolbar-title"><h2>Операции</h2><span id="feedBalance" aria-label="Общий рублёвый баланс"></span></div>
+<div class="feed-controls">
+<label class="feed-search"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="operationSearch" type="search" aria-label="Поиск операций" placeholder="Поиск по операциям" maxlength="160"></label>
+<button id="toggleFilters" class="filter-toggle" type="button" aria-controls="feedFilters" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"/></svg><span>Фильтры</span></button>
+</div>
+<div class="feed-tools"><p id="activeFilters" hidden></p><button id="selectHistory" type="button" aria-pressed="false" hidden>Выбрать для отмены</button></div>
+<form id="feedFilters" hidden>
+<div class="filter-fields"><label>Счёт<select id="filterFund"><option value="">Все счета</option><option value="cash">На руках</option><option value="accountable">Под отчётом</option></select></label>
+<label>Валюта<select id="filterCurrency"></select></label><label>Тип операции<select id="filterType"></select></label></div>
 <div class="dates"><label>С<input id="from" type="date"></label><label>По<input id="to" type="date"></label></div>
+<div class="button-row"><button type="submit">Применить</button><button type="button" class="secondary" id="clearFilters">Сбросить</button></div>
+</form>
+</div>
+<p id="feedStatus" class="muted list-message" role="status" hidden></p>
 <div id="historyList"></div>
+<button id="moreHistory" class="secondary" type="button" hidden>Показать ещё</button>
 <div id="cancelOptions" hidden><label>Причина отмены<input id="cancelReason" maxlength="300"></label><button id="previewCancel">Предпросмотр отмены</button></div>
 </section>
-<section id="reports" class="card" hidden><h2>Отчёты</h2><div id="reportList"></div></section>
+<section id="account" hidden>
+<div class="screen-band account-toolbar">
+<button id="closeAccount" class="icon-control" type="button" aria-label="К счетам"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+<div class="account-heading"><span id="accountBadge" class="account-badge"></span><div><h2 id="accountTitle"></h2><span id="accountCurrency" class="muted"></span></div></div>
+<p id="accountBalance"></p>
+</div>
+<div class="month-controls"><button id="previousMonth" class="icon-control" type="button" aria-label="Предыдущий месяц"><svg class="icon previous" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+<h3 id="accountMonth"></h3><button id="nextMonth" class="icon-control" type="button" aria-label="Следующий месяц"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></div>
+<dl class="month-totals"><div><dt>Поступления</dt><dd id="monthIncoming">—</dd></div><div><dt>Выбытия</dt><dd id="monthOutgoing">—</dd></div></dl>
+<p id="accountStatus071" class="muted list-message" role="status" hidden></p>
+<div id="accountHistoryList"></div>
+<button id="moreAccountHistory" class="secondary" type="button" hidden>Показать ещё</button>
+</section>
+<section id="reports" hidden>
+<section id="reportQueue" class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
+<section class="card"><h2>Отчёты</h2><div id="reportList"></div></section>
+</section>
+<section id="more" class="profile" hidden>
+<h2>Ещё</h2><dl><div><dt>Пользователь</dt><dd id="profileName"></dd></div><div><dt>Роль</dt><dd id="profileRole"></dd></div>
+<div id="profileModeRow" hidden><dt>Режим владельца</dt><dd id="profileMode"></dd></div>
+<div><dt>Версия приложения</dt><dd id="profileVersion"></dd></div></dl><div id="profileControls"></div>
+</section>
 <section id="detail" class="card" hidden>
 <h2 id="detailTitle"></h2><pre id="detailText"></pre><p id="detailHint" class="muted"></p>
 <div id="detailActions"></div><button class="secondary" id="closeDetail">Назад</button>
 </section>
+<nav id="personalNav" aria-label="Разделы" hidden>
+<button type="button" data-view="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg>Счета</button>
+<button type="button" data-view="history"><svg class="icon" aria-hidden="true"><use href="#icon-operations"/></svg>Операции</button>
+<button type="button" data-view="reports"><svg class="icon" aria-hidden="true"><use href="#icon-reports"/></svg>Отчёты</button>
+<button type="button" data-view="more"><svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg>Ещё</button>
+</nav>
 </div>
 </section>
 </main>
@@ -129,6 +433,9 @@ let employee;
 let editing;
 let pending;
 let activeView = 'home';
+let formBack = 'home';
+let accountFilter;
+let statusTimer;
 let detailBack = 'home';
 let detailReportId;
 let detailOperationId;
@@ -155,8 +462,16 @@ function button(text, handler, secondary = true) {
 }
 
 function status(text, failed) {
+  clearTimeout(statusTimer);
+  const personal = document.body.classList.contains('personal');
+  if (personal && text === 'Подключено') text = '';
   $('status').textContent = text;
+  $('status').hidden = !text;
   $('status').className = failed ? 'status-error' : '';
+  $('recover').hidden = !(personal && pending && failed);
+  if (personal && !failed && text === 'Сервер подтвердил сохранение.') {
+    statusTimer = setTimeout(() => status(''), 5500);
+  }
 }
 
 function localKey(kind) {
@@ -232,13 +547,19 @@ async function runLocal(action) {
 }
 
 function view(name) {
+  if ($('operationMenu').open) $('operationMenu').close();
   activeView = name;
-  for (const id of ['home', 'editor', 'history', 'reports', 'detail']) $(id).hidden = id !== name;
+  document.body.dataset.view = name;
+  for (const id of ['home', 'editor', 'history', 'account', 'reports', 'more', 'detail']) $(id).hidden = id !== name;
+  if (state) updateAddOperation();
   if (name === 'history' && state) renderHistory();
+  if (name === 'account' && state) renderAccount071();
   if (name === 'reports' && state) renderReports();
+  const screen = name === 'detail' ? detailBack : name;
+  const origin = screen === 'editor' ? formBack : screen;
+  const tab = origin === 'account' ? 'home' : origin;
   document.querySelectorAll('[data-view]').forEach(element => {
-    element.classList.toggle('secondary', element.dataset.view !== name);
-    if (element.dataset.view === name) element.setAttribute('aria-current', 'page');
+    if (element.dataset.view === tab) element.setAttribute('aria-current', 'page');
     else element.removeAttribute('aria-current');
   });
 }
@@ -261,27 +582,65 @@ function signedAdjustment(amount, currency) {
   return (amount < 0 ? '−' : '+') + money(amount < 0 ? -amount : amount, currency);
 }
 
-function showBalances(balances) {
-  return Object.entries(balances).map(([currency, amounts]) => {
-    const section = node('section', '', 'card balance-cards');
-    section.append(node('h3', currency));
-    const row = node('div', '', 'balances');
-    for (const [fund, name] of [['cash', 'На руках'], ['accountable', 'Под отчётом']]) {
-      const card = node('div');
-      const label = node('div', '', 'balance-label');
-      label.append(node('small', name));
-      if (fund === 'accountable' && state.initialized && can('adjustment.applyOwn')) {
-        const edit = button('✎', () => begin('adjustment', null, currency));
-        edit.classList.add('balance-edit');
-        edit.setAttribute('aria-label', 'Корректировка остатка ' + currency);
-        label.append(edit);
-      }
-      card.append(label, node('div', money(amounts[fund], currency), 'balance'));
-      row.append(card);
+const fundNames = { cash: 'На руках', accountable: 'Под отчётом' };
+
+function icon(name) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace, 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(namespace, 'use');
+  use.setAttribute('href', '#icon-' + name);
+  svg.append(use);
+  return svg;
+}
+
+function accountRow(currency, fund, minor) {
+  const row = button('', () => accountHistory({ currency, fund }), false);
+  row.className = 'account-row';
+  const badge = node('span', '', 'account-icon');
+  badge.append(icon(fund === 'cash' ? 'wallet' : 'briefcase'));
+  const label = node('span', fundNames[fund], 'account-name');
+  row.setAttribute('aria-label', fundNames[fund] + ' ' + currency + ', ' + money(minor, currency));
+  row.append(badge, label, node('span', money(minor, currency), 'account-amount'), icon('chevron'));
+  return row;
+}
+
+function accountCurrencies071() {
+  const preferred = ['RUB', 'USD', 'EUR'];
+  const currencies = Object.keys(state.balances);
+  return ['RUB', ...preferred.slice(1).filter(code => currencies.includes(code)),
+    ...currencies.filter(code => !preferred.includes(code)).sort()];
+}
+
+function renderBalances() {
+  const { balances, operations } = state;
+  const rubles = balances.RUB || {};
+  const total = money(BigInt(rubles.cash ?? 0) + BigInt(rubles.accountable ?? 0), 'RUB');
+  $('totalBalance').textContent = total;
+  $('feedBalance').textContent = total;
+  const history = new Set(state.accountKeys || operations.flatMap(operation => operation.effects
+    .map(effect => effect.currency + ':' + effect.fund)));
+  const groups = [];
+  const zeroGroups = [];
+  for (const currency of accountCurrencies071()) {
+    const group = node('section', '', 'currency-group');
+    const zero = node('section', '', 'currency-group');
+    for (const fund of Object.keys(fundNames)) {
+      const minor = balances[currency]?.[fund] ?? 0;
+      if (currency === 'RUB' || minor !== 0) group.append(accountRow(currency, fund, minor));
+      else if (history.has(currency + ':' + fund)) zero.append(accountRow(currency, fund, minor));
     }
-    section.append(row);
-    return section;
-  });
+    for (const [section, list] of [[group, groups], [zero, zeroGroups]]) {
+      if (!section.childElementCount) continue;
+      section.prepend(node('h3', currency));
+      list.push(section);
+    }
+  }
+  $('balances').replaceChildren(...groups);
+  $('zeroBalanceList').replaceChildren(...zeroGroups);
+  $('zeroAccounts').hidden = !zeroGroups.length;
+  updateHistoryOptions071();
 }
 
 function pick(label, value, callback) {
@@ -348,13 +707,14 @@ function scheduleReportDeadline() {
   if (!times.length) return;
   reportDeadlineTimer = setTimeout(() => {
     if (activeView === 'history') renderHistory();
+    else if (activeView === 'account') renderAccount071();
     else if (activeView === 'reports') renderReports();
     else if (activeView === 'detail' && detailReportId) {
       const report = state.reports.find(item => item.id === detailReportId);
       if (report) showReport(report);
     } else if (activeView === 'detail' && detailOperationId) {
-      const operation = state.operations.find(item => item.id === detailOperationId);
-      if (operation) showOperation(operation, mutableOperation(operation));
+      const operation = findOperation071(detailOperationId);
+      if (operation) showOperation(operation, mutableOperation(operation), detailBack);
     } else if (activeView === 'editor' && editing?.id && !editableDraft()) {
       $('saveOperation').disabled = true;
       status('Срок редактирования отчёта истёк.', true);
@@ -364,32 +724,7 @@ function scheduleReportDeadline() {
 }
 
 function renderHistory() {
-  const from = $('from').value;
-  const to = $('to').value;
-  const list = $('historyList');
-  list.replaceChildren();
-  const reports = new Map(state.reports.map(report => [report.id, report]));
-  for (const item of state.operations) {
-    const day = moscowDay(item.createdAt);
-    if (from && day < from || to && day > to) continue;
-    const row = node('article', '', 'item');
-    const summary = compactSummary(item);
-    const report = reports.get(item.reportId) || null;
-    const mutable = mutableOperation(item, report);
-    if (!mutable) cancellation.delete(item.id);
-    const stateLabel = item.status === 'void' ? 'Отменена' :
-      item.status !== 'posted' ? 'Не проведена' : item.reportId ? 'Включена в отчёт' : 'Проведена';
-    const change = item.version > 1 && item.status === 'posted' ? ' · Исправлена' : '';
-    row.append(node('strong', summary), node('p', [day, stateLabel + change].filter(Boolean).join(' · '), 'muted'),
-      button('Детали', () => showOperation(item, mutableOperation(item))));
-    if (mutable) row.append(pick('Выбрать для отмены', cancellation.has(item.id), checked => {
-      toggle(cancellation, item.id, checked);
-      $('cancelOptions').hidden = !cancellation.size;
-    }));
-    list.append(row);
-  }
-  if (!list.childElementCount) list.append(node('p', 'За выбранные даты операций нет.', 'muted'));
-  $('cancelOptions').hidden = !cancellation.size;
+  renderHistory071(false);
 }
 
 function renderReports() {
@@ -405,25 +740,68 @@ function renderReports() {
   if (!state.reports.length) $('reportList').append(node('p', 'Отчётов пока нет.', 'muted'));
 }
 
+const operationButtons = [...$('actions').querySelectorAll('[data-start]')];
+
+function updateAddOperation() {
+  const allowed = employee.role !== 'accountant' && (can('finance.operate') || state.initialized && can('adjustment.applyOwn'));
+  $('addOperation').hidden = !allowed || !['home', 'account', 'history', 'reports'].includes(activeView);
+  $('addOperation').disabled = Boolean(pending);
+  if (!allowed && $('operationMenu').open) $('operationMenu').close();
+}
+
+function renderOperationButtons() {
+  const actions = $('actions');
+  const more = $('otherOperations');
+  const employeeLayout = employee.mode === 'Employee' || employee.role === 'employee';
+  const allowed = state.initialized && can('finance.operate');
+  if (employeeLayout !== (actions.dataset.grouped === 'true')) {
+    actions.dataset.grouped = String(employeeLayout);
+    if (employeeLayout) {
+      $('otherActionList').append(...operationButtons.filter(button => !['guest', 'handover'].includes(button.dataset.start)));
+    } else {
+      actions.append(...operationButtons);
+    }
+    more.open = false;
+  }
+  actions.hidden = !allowed;
+  more.hidden = !allowed || !employeeLayout;
+  if (more.hidden) more.open = false;
+  $('opening').hidden = state.initialized || !can('finance.operate');
+  for (const button of [...operationButtons, $('opening')]) button.disabled = Boolean(pending);
+  const adjustments = $('adjustmentActions');
+  adjustments.hidden = !state.initialized || !can('adjustment.applyOwn');
+  $('adjustmentStart').disabled = Boolean(pending);
+  updateAddOperation();
+}
+
 function renderAll() {
   $('app').hidden = false;
   const isAccountant = employee.role === 'accountant';
+  document.body.classList.toggle('personal', !isAccountant);
   $('welcome').textContent = 'Здравствуйте, ' + employee.name;
   $('accountRole').textContent = isAccountant ? 'Роль: бухгалтер' :
     employee.mode ? 'Режим владельца: ' + (employee.mode === 'Master' ? 'Master' : 'сотрудник') : '';
-  $('accountRole').hidden = !$('accountRole').textContent;
+  $('accountRole').hidden = !isAccountant;
+  $('welcome').hidden = !isAccountant;
   $('personalNav').hidden = isAccountant || !can('balance.readOwn');
   $('personalSpace').hidden = isAccountant;
   $('accounting').hidden = !isAccountant;
   $('retry').hidden = false;
   $('retry').textContent = pending ? 'Проверить и повторить запрос' : 'Обновить';
+  const controls = $(isAccountant ? 'sessionControls' : 'profileControls');
+  if ($('retry').parentElement !== controls) controls.append($('retry'));
+  if (isAccountant && $('operationMenu').open) $('operationMenu').close();
   if (isAccountant) return;
-  $('opening').hidden = state.initialized || !can('finance.operate');
-  $('actions').hidden = !state.initialized || !can('finance.operate');
+  $('profileName').textContent = employee.name;
+  $('profileRole').textContent = employee.role === 'master' ? 'Master' : employee.role === 'employee' ? 'Сотрудник' : employee.role;
+  $('profileModeRow').hidden = !employee.mode;
+  $('profileMode').textContent = employee.mode === 'Employee' ? 'Employee · сотрудник' : employee.mode || '';
+  $('profileVersion').textContent = $('appVersion').textContent;
+  renderOperationButtons();
   $('reportQueue').hidden = !can('report.manageOwn');
   document.querySelector('[data-view="reports"]').hidden = !can('report.manageOwn');
-  document.querySelectorAll('[data-start]').forEach(element => { element.disabled = Boolean(pending); });
-  $('balances').replaceChildren(...showBalances(state.balances));
+  renderBalances();
+  if (activeView === 'account') renderAccount071();
   const unreported = state.operations.filter(item => item.status === 'posted' && !item.legacy && !item.reportId && item.type !== 'opening');
   const available = new Set(unreported.map(item => item.id));
   selected = new Set([...selected].filter(id => available.has(id)));
@@ -445,7 +823,7 @@ function renderAll() {
 async function refresh(first = false, reloadTab = true) {
   const request = ++stateRefresh;
   let updated;
-  try { updated = await api('state', { ui: '0.6.1', tag: state?.tag, home: first || accountingTab === 'home' }); }
+  try { updated = await api('state', { ui: '0.6.1', history: 'paged', tag: state?.tag, home: first || accountingTab === 'home' }); }
   catch (error) {
     if (request !== stateRefresh) return;
     if (employee?.role === 'accountant' && ['AUTH_EXPIRED', 'ACCESS_DENIED', 'PERMISSION_DENIED'].includes(error.code)) {
@@ -459,9 +837,20 @@ async function refresh(first = false, reloadTab = true) {
   const oldSession = accountingSessionKey();
   employee = updated.employee;
   const changed = !updated.result.unchanged;
-  if (changed) state = updated.result;
+  if (changed) {
+    if (state?.historyVersion !== updated.result.historyVersion || oldSession !== accountingSessionKey()) clearHistory071();
+    state = updated.result;
+    if (editing?.id) {
+      try { await restoreHistoryOperation071(editing.id); } catch { /* The server still checks versions and permissions. */ }
+      if (request !== stateRefresh) return;
+    }
+  }
   lastRefreshAt = Date.now();
-  if ((!can('balance.readOwn') || (editing?.operation.type === 'adjustment' && !can('adjustment.applyOwn'))) && activeView !== 'home') {
+  const adjustmentRevoked = editing?.operation.type === 'adjustment' && !can('adjustment.applyOwn');
+  if (adjustmentRevoked) editing = null;
+  if ((!can('balance.readOwn') && !['home', 'more'].includes(activeView)) ||
+      (adjustmentRevoked && ['editor', 'detail'].includes(activeView)) ||
+      (!can('report.manageOwn') && (activeView === 'reports' || activeView === 'detail' && detailReportId))) {
     editing = null;
     view('home');
   }
@@ -531,7 +920,7 @@ async function retryRequest() {
     editing = null;
   }
   if (request.action === 'operation.cancel') {
-    cancellation.clear();
+    setHistorySelection071(false);
     $('cancelReason').value = '';
   }
   view(request.destination || 'home');
@@ -544,7 +933,7 @@ async function retryRequest() {
     }
   }).catch(() => {
     $('retry').hidden = false;
-    status('Сервер подтвердил сохранение. Список пока не обновился. Нажмите «Обновить».');
+    status('Сервер подтвердил сохранение. Список пока не обновился. Нажмите «Обновить» в разделе «Ещё».');
   });
 }
 
@@ -557,6 +946,7 @@ function field(name, record, key, options = {}) {
   const control = node(options.select ? 'select' : options.multiline ? 'textarea' : 'input');
   control.setAttribute('aria-label', name);
   if (options.select) {
+    control.name = key;
     for (const [value, text] of options.select) {
       const option = node('option', text);
       option.value = value;
@@ -570,7 +960,7 @@ function field(name, record, key, options = {}) {
   }
   control.required = Boolean(options.required);
   control.value = record[key] || '';
-  control.addEventListener('input', () => {
+  control.addEventListener(options.select ? 'change' : 'input', () => {
     record[key] = control.value;
     persistDraft();
     if (options.update) options.update(control.value);
@@ -774,7 +1164,7 @@ function renderServices(fields, data) {
   details.ontoggle = () => { if (editing && details.isConnected) editing.showItems = details.open; };
   const catalog = state.services || [];
   const byId = new Map(catalog.map(service => [service.id, service]));
-  const historical = state.operations.find(operation => operation.id === editing.id)?.services || [];
+  const historical = findOperation071(editing.id)?.services || [];
   const savedLine = item => historical.find(service => service.lineId === item.lineId && service.id === item.serviceId);
   const currencies = [...new Set(data.payments.map(row => row.currency).filter(Boolean))];
   const labels = { night: 'Ночной заезд · 1 500 ₽', robes: 'Халаты · 2 000 ₽ за единицу', service: 'Дополнительная услуга', deduction: 'Вычет' };
@@ -990,7 +1380,7 @@ function renderForm() {
 
 function editableDraft() {
   if (!editing?.id) return true;
-  const operation = state.operations.find(item => item.id === editing.id);
+  const operation = findOperation071(editing.id);
   return Boolean(operation && mutableOperation(operation));
 }
 
@@ -1010,6 +1400,7 @@ function begin(type, operation, currency = 'RUB') {
   }
   if (type === 'adjustment') setAdjustmentBasis();
   else persistDraft();
+  formBack = activeView === 'detail' ? detailBack : activeView;
   renderForm();
 }
 
@@ -1024,7 +1415,7 @@ function detail(title, text, controls, back, hint = '') {
   view('detail');
 }
 
-function showOperation(operation, mutable) {
+function showOperation(operation, mutable, back = 'history') {
   const controls = [];
   if (mutable && !operation.legacy && operation.type !== 'adjustment') {
     controls.push(button('Исправить операцию', () => begin(operation.type, operation)));
@@ -1032,7 +1423,16 @@ function showOperation(operation, mutable) {
   if (mutable) controls.push(button('Подготовить отмену', () => {
     cancellation.clear();
     cancellation.add(operation.id);
-    renderHistory();
+    setHistorySelection071(true);
+    if (back === 'account') {
+      $('filterCurrency').value = accountFilter.currency;
+      $('filterFund').value = accountFilter.fund;
+      $('filterType').value = '';
+      $('operationSearch').value = '';
+      $('from').value = $('to').value = '';
+      applyFeedFilters071();
+      cancellation.add(operation.id);
+    }
     view('history');
     $('cancelReason').focus();
   }));
@@ -1045,7 +1445,7 @@ function showOperation(operation, mutable) {
       'Автор: ' + entry.initiatedByName, 'Статус: ' + (entry.status === 'cancelled' ? 'Отменена' : 'Проведена'),
       entry.cancellation && 'Причина отмены: ' + entry.cancellation.reason,
     ].filter(Boolean).join('\n');
-    detail('Корректировка подотчётного остатка', text, controls, 'history');
+    detail('Корректировка подотчётного остатка', text, controls, back);
     detailOperationId = operation.id;
     return;
   }
@@ -1055,7 +1455,7 @@ function showOperation(operation, mutable) {
     operation.draft?.documentUrl && 'Документ: ' + operation.draft.documentUrl,
     operation.reason && 'Причина: ' + operation.reason,
   ].filter(Boolean);
-  detail(labels[operation.type] || 'Операция', details.join('\n'), controls, 'history');
+  detail(labels[operation.type] || 'Операция', details.join('\n'), controls, back);
   detailOperationId = operation.id;
 }
 
@@ -1132,28 +1532,42 @@ $('operationForm').onsubmit = event => {
   if (!editableDraft()) return status('Срок редактирования отчёта истёк.', true);
   if (editing.operation.type === 'adjustment') return run(previewAdjustment);
   const { operation, id, revision, version, reason } = editing;
+  if (operation.type === 'handover') {
+    const fund = event.currentTarget.elements.namedItem('fund').value;
+    if (operation.fund !== fund) {
+      operation.fund = fund;
+      persistDraft();
+    }
+  }
   const action = id ? 'operation.edit' : 'operation.add';
-  run(() => submitRequest(action, id ? { operation, id, revision, version, reason } : { operation }, id ? 'history' : 'home'));
+  run(() => submitRequest(action, id ? { operation, id, revision, version, reason } : { operation }, id ? formBack : 'home'));
 };
 $('closeForm').onclick = () => {
   if (editing?.operation.type === 'adjustment') {
     editing = null;
     saveLocal('draft', null);
   }
-  view(editing?.id ? 'history' : 'home');
+  view(formBack);
 };
 $('closeDetail').onclick = () => view(detailBack);
 $('retry').onclick = () => pending ? run(retryRequest) : runLocal(async () => {
+  if (document.body.classList.contains('personal')) status('Обновление…');
   await refresh(!state);
   status(pending ? 'Есть запрос с неизвестным результатом.' : 'Подключено');
 });
-$('from').oninput = $('to').oninput = renderHistory;
+$('recover').onclick = () => $('retry').onclick();
+$('addOperation').onclick = () => {
+  $('otherOperations').open = false;
+  $('operationMenu').showModal();
+};
+$('closeOperationMenu').onclick = () => $('operationMenu').close();
+$('adjustmentStart').onclick = () => begin('adjustment', null, accountFilter && activeView === 'account' ? accountFilter.currency : 'RUB');
 $('previewReport').onclick = () => run(async () => {
   const request = { ids: [...selected], revision: state.revision };
   const { result } = await api('report.preview', request);
   detail('Предпросмотр отчёта', result.text, [
     button('Сформировать отчёт', () => run(() => submitRequest('report.create', request, 'reports')), false),
-  ], 'home');
+  ], 'reports');
 });
 $('previewCancel').onclick = () => run(async () => {
   const reason = $('cancelReason').value.trim();
@@ -1161,7 +1575,7 @@ $('previewCancel').onclick = () => run(async () => {
   const request = { ids: [...cancellation], reason, revision: state.revision };
   const { result } = await api('operation.previewCancel', request);
   request.previewToken = result.previewToken;
-  const entries = state.operations.filter(item => request.ids.includes(item.id));
+  const entries = request.ids.map(findOperation071).filter(Boolean);
   const text = [
     ...entries.map(compactSummary), '', 'До отмены', balanceSummary(result.before),
     '', 'После отмены', balanceSummary(result.after), '', 'Причина: ' + reason,
@@ -1170,7 +1584,13 @@ $('previewCancel').onclick = () => run(async () => {
     button('Подтвердить отмену (' + request.ids.length + ')', () => run(() => submitRequest('operation.cancel', request, 'history')), false),
   ], 'history', 'Исходные строки останутся в истории. Отмена изменит только остатки и состояние выбранных операций.');
 });
-document.querySelectorAll('[data-view]').forEach(element => { element.onclick = () => view(element.dataset.view); });
+document.querySelectorAll('#personalNav button').forEach(element => {
+  element.onclick = () => {
+    if (element.dataset.view === 'history') return accountHistory();
+    view(element.dataset.view);
+    window.scrollTo(0, 0);
+  };
+});
 document.querySelectorAll('[data-start]').forEach(element => { element.onclick = () => begin(element.dataset.start); });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state && !pending && Date.now() - lastRefreshAt >= 30000) runLocal(() => refresh(false, false));
@@ -1182,6 +1602,10 @@ run(async () => {
   await refresh(true);
   const saved = loadLocal('draft');
   if (saved && !pending && can(saved.operation.type === 'adjustment' ? 'adjustment.applyOwn' : 'finance.operate')) {
+    if (saved.id) {
+      await restoreHistoryOperation071(saved.id);
+      formBack = 'history';
+    }
     editing = saved;
     if (editing.operation.type === 'adjustment') setAdjustmentBasis();
     renderForm();
@@ -1480,5 +1904,315 @@ accountForm.onsubmit = event => {
 document.querySelectorAll('[data-account-view]').forEach(control => {
   control.onclick = () => openAccountingTab(control.dataset.accountView);
 });
+
+const feedHistory071 = new Map();
+const knownHistory071 = new Map();
+const monthFormat071 = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const feedDate071 = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const operationIcons071 = { guest: 'in', income: 'in', advance: 'in', extraAdvance: 'in', expense: 'out',
+  handover: 'out', cash_handover: 'out', opening: 'wallet', transfer: 'operations', adjustment: 'sliders' };
+const writeLabels071 = { 'operation.edit': 'Исправление операции', 'operation.cancel': 'Отмена операции' };
+let accountMonth071;
+let feedFilter071 = {};
+let searchTimer071;
+let selectingHistory071 = false;
+
+function findOperation071(id) {
+  return state.operations.find(item => item.id === id) || knownHistory071.get(id);
+}
+
+async function restoreHistoryOperation071(id) {
+  if (!id || findOperation071(id)) return;
+  const { result } = await api('history.detail', { id });
+  knownHistory071.set(id, result.operation);
+}
+
+function accountHistory(filter) {
+  accountFilter = filter;
+  if (filter) accountMonth071 = moscowDay(new Date()).slice(0, 7);
+  view(filter ? 'account' : 'history');
+  window.scrollTo(0, 0);
+}
+
+function shiftAccountMonth071(offset) {
+  const date = new Date(accountMonth071 + '-01T12:00:00Z');
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  const month = date.toISOString().slice(0, 7);
+  if (month > moscowDay(new Date()).slice(0, 7)) return;
+  accountMonth071 = month;
+  renderAccount071();
+}
+
+function renderAccount071() {
+  const { currency, fund } = accountFilter;
+  $('accountTitle').textContent = fundNames[fund];
+  $('accountBadge').replaceChildren(icon(fund === 'cash' ? 'wallet' : 'briefcase'));
+  $('accountCurrency').textContent = currency;
+  $('accountBalance').textContent = money(state.balances[currency]?.[fund] ?? 0, currency);
+  const monthLabel = monthFormat071.format(new Date(accountMonth071 + '-01T12:00:00Z'));
+  $('accountMonth').textContent = monthLabel[0].toLocaleUpperCase() + monthLabel.slice(1);
+  $('nextMonth').disabled = accountMonth071 === moscowDay(new Date()).slice(0, 7);
+  renderHistory071(true);
+}
+
+function selectOptions071(element, options) {
+  const selected = element.value;
+  element.replaceChildren(...options.map(([value, name]) => new Option(name, value)));
+  if (options.some(([value]) => value === selected)) element.value = selected;
+}
+
+function updateHistoryOptions071() {
+  selectOptions071($('filterCurrency'), [['', 'Все валюты'], ...accountCurrencies071().map(code => [code, code])]);
+  if (!$('filterType').options.length) selectOptions071($('filterType'),
+    [['', 'Все типы'], ...Object.entries(labels)]);
+}
+
+function applyFeedFilters071() {
+  const filters = {
+    fund: $('filterFund').value, currency: $('filterCurrency').value, type: $('filterType').value,
+    from: $('from').value, to: $('to').value,
+  };
+  if (filters.from && filters.to && filters.from > filters.to) {
+    $('to').setCustomValidity('Дата окончания должна быть не раньше начала периода.');
+    $('to').reportValidity();
+    return;
+  }
+  cancellation.clear();
+  feedFilter071 = filters;
+  const date = [filters.from, filters.to].filter(Boolean).join(' — ');
+  const text = [fundNames[filters.fund], filters.currency, labels[filters.type], date].filter(Boolean).join(' · ');
+  $('activeFilters').textContent = text;
+  $('activeFilters').hidden = !text;
+  $('toggleFilters').classList.toggle('has-filters', Boolean(text));
+  renderHistory();
+}
+
+function feedQuery071(account) {
+  return account ? { ...accountFilter, month: accountMonth071 } :
+    { ...feedFilter071, q: $('operationSearch').value.trim().toLocaleLowerCase() };
+}
+
+function feedKey071(account) {
+  return JSON.stringify([employee.id, state.historyVersion, account, feedQuery071(account)]);
+}
+
+function listControls071(account) {
+  return account ? { list: $('accountHistoryList'), status: $('accountStatus071'), more: $('moreAccountHistory') } :
+    { list: $('historyList'), status: $('feedStatus'), more: $('moreHistory') };
+}
+
+function clearHistory071() {
+  feedHistory071.clear();
+  knownHistory071.clear();
+}
+
+function renderHistory071(account, next = false) {
+  const query = feedQuery071(account);
+  const key = feedKey071(account);
+  let page = feedHistory071.get(key);
+  if (!page) {
+    if (feedHistory071.size >= 12) feedHistory071.delete(feedHistory071.keys().next().value);
+    page = { rows: [], offset: 0 };
+    feedHistory071.set(key, page);
+  }
+  if (!state.historyVersion) {
+    page.error = 'Обновление сервера требуется для просмотра истории.';
+    drawHistory071(account, key, page);
+    return;
+  }
+  if (!page.loading && (!page.ready || next && page.offset !== null)) {
+    page.loading = true;
+    page.error = '';
+    const request = { ...query, version: state.historyVersion, offset: page.offset };
+    api('history.page', request).then(({ result }) => {
+      if (feedHistory071.get(key) !== page) return;
+      page.rows.push(...result.rows);
+      page.offset = result.nextOffset;
+      page.totals = result.totals;
+      page.partial = result.partial;
+      page.ready = true;
+      for (const { operation } of result.rows) if (operation) knownHistory071.set(operation.id, operation);
+    }).catch(error => {
+      page.error = error.message;
+      if (error.code === 'STALE_STATE') page.needsRefresh = true;
+    }).finally(() => {
+      page.loading = false;
+      if (activeView === (account ? 'account' : 'history') && feedHistory071.get(key) === page && key === feedKey071(account)) {
+        drawHistory071(account, key, page);
+      }
+    });
+  }
+  drawHistory071(account, key, page);
+}
+
+function feedDayLabel071(day, today, yesterday) {
+  if (!day) return 'Дата неизвестна';
+  if (day === today) return 'Сегодня';
+  if (day === yesterday) return 'Вчера';
+  return feedDate071.format(new Date(day + 'T12:00:00Z'));
+}
+
+function drawHistory071(account, key, page) {
+  const { list, status: notice, more } = listControls071(account);
+  const today = moscowDay(new Date());
+  const previous = new Date(today + 'T12:00:00Z');
+  previous.setUTCDate(previous.getUTCDate() - 1);
+  const yesterday = previous.toISOString().slice(0, 10);
+  const renderKey = key + ':' + today;
+  if (list.dataset.key !== renderKey) {
+    list.replaceChildren();
+    list.dataset.key = renderKey;
+    list.dataset.count = '0';
+  }
+  const reports = new Map(state.reports.map(report => [report.id, report]));
+  for (const row of page.rows.slice(Number(list.dataset.count))) {
+    let group = list.lastElementChild;
+    if (!group || group.dataset.day !== row.day) {
+      group = node('section', '', 'feed-day');
+      group.dataset.day = row.day;
+      group.append(node('h3', feedDayLabel071(row.day, today, yesterday)));
+      list.append(group);
+    }
+    group.append(feedRow071(row, account, reports));
+  }
+  list.dataset.count = String(page.rows.length);
+  if (!account) {
+    $('selectHistory').hidden = !can('finance.operate') && !can('adjustment.applyOwn');
+    for (const input of list.querySelectorAll('input[data-operation-id]')) {
+      const operation = findOperation071(input.dataset.operationId);
+      const allowed = operation && mutableOperation(operation, reports.get(operation.reportId));
+      input.disabled = Boolean(pending) || !allowed;
+      input.closest('label').hidden = !allowed || !selectingHistory071;
+      if (!allowed) cancellation.delete(input.dataset.operationId);
+      input.checked = cancellation.has(input.dataset.operationId);
+    }
+    $('cancelOptions').hidden = !cancellation.size;
+  } else {
+    for (const [id, field] of [['monthIncoming', 'incoming'], ['monthOutgoing', 'outgoing']]) {
+      $(id).textContent = page.totals ? money(page.totals[field], accountFilter.currency) : '—';
+    }
+  }
+  notice.textContent = page.error || (page.loading && !page.rows.length ? 'Загрузка операций…' :
+    page.partial ? 'Для части истории остатки или обороты недоступны.' :
+      page.ready && !page.rows.length ? (account ? 'За этот месяц операций нет.' : 'За выбранные даты операций нет.') : '');
+  notice.hidden = !notice.textContent;
+  more.hidden = !(page.error && state.historyVersion || page.ready && page.offset !== null);
+  more.disabled = page.loading;
+  more.textContent = page.error ? 'Повторить загрузку' : page.loading ? 'Загрузка…' : 'Показать ещё';
+}
+
+function feedAmounts071(operation) {
+  const byCurrency = new Map();
+  for (const effect of operation.effects) {
+    if (feedFilter071.currency && effect.currency !== feedFilter071.currency ||
+        feedFilter071.fund && effect.fund !== feedFilter071.fund) continue;
+    const amount = BigInt(effect.minor);
+    const shown = operation.type !== 'transfer' ? amount : amount > 0n ? amount : feedFilter071.fund ? -amount : 0n;
+    byCurrency.set(effect.currency, (byCurrency.get(effect.currency) || 0n) + shown);
+  }
+  return byCurrency;
+}
+
+function feedRow071(row, account, reports) {
+  const { operation, info } = row;
+  const movement = writeLabels071[row.type];
+  const title = movement || (operation && (info.purpose || labels[operation.type])) || 'Операция';
+  const details = [];
+  if (!account && operation) {
+    details.push(operation.type === 'transfer' ? 'На руках → Под отчётом' :
+      fundNames[feedFilter071.fund] ||
+      [...new Set(operation.effects.map(effect => fundNames[effect.fund]))].filter(Boolean).join(', ') || fundNames[operation.fund]);
+  }
+  if (operation) details.push(info.address, info.comment, !account && operation.status === 'void' ? 'Отменена' :
+    !account && operation.status === 'legacy_inactive' ? 'Не проведена' : '');
+  const item = node('article', '', 'item feed-row');
+  const badge = node('span', '', 'movement-icon');
+  badge.append(icon(movement ? 'undo' : operationIcons071[operation?.type] || 'reports'));
+  const description = node('div', '', 'movement-text');
+  description.append(node('strong', title));
+  if (details.filter(Boolean).length) description.append(node('small', details.filter(Boolean).join(' · ')));
+  const amounts = node('div', '', 'movement-amounts');
+  const drawAmount = (currency, minor, transfer) => {
+    const positive = BigInt(minor) > 0n;
+    const voided = !account && operation.status !== 'posted';
+    const opening = account ? row.opening : operation.type === 'opening';
+    amounts.append(node('span', (transfer ? '↔ ' : positive && !opening ? '+' : '') + money(minor, currency).replace(/^-/, '−'),
+      voided ? 'movement-void' : positive && !transfer && !opening ? 'movement-in' : ''));
+  };
+  if (account) {
+    drawAmount(accountFilter.currency, row.delta, false);
+    if (row.after !== null) amounts.append(node('small', money(row.after, accountFilter.currency), 'after-balance'));
+  } else for (const [currency, minor] of feedAmounts071(operation)) drawAmount(currency, minor, operation.type === 'transfer');
+  if (operation) {
+    const open = button('', () => {
+      const current = findOperation071(operation.id) || operation;
+      showOperation(current, mutableOperation(current), account ? 'account' : 'history');
+    }, false);
+    open.className = 'movement-open';
+    open.setAttribute('aria-label', 'Детали');
+    open.append(badge, description, amounts);
+    item.append(open);
+    if (!account && mutableOperation(operation, reports.get(operation.reportId))) {
+      const choice = pick('Выбрать для отмены', cancellation.has(operation.id), checked => {
+        toggle(cancellation, operation.id, checked);
+        $('cancelOptions').hidden = !cancellation.size;
+      });
+      choice.querySelector('input').dataset.operationId = operation.id;
+      choice.hidden = !selectingHistory071;
+      item.append(choice);
+    }
+  } else {
+    const line = node('div', '', 'movement-open');
+    line.append(badge, description, amounts);
+    item.append(line);
+  }
+  return item;
+}
+
+function setHistorySelection071(enabled) {
+  selectingHistory071 = enabled;
+  $('selectHistory').setAttribute('aria-pressed', String(enabled));
+  $('selectHistory').textContent = enabled ? 'Завершить выбор' : 'Выбрать для отмены';
+  if (!enabled) cancellation.clear();
+}
+
+$('selectHistory').onclick = () => {
+  setHistorySelection071(!selectingHistory071);
+  renderHistory();
+};
+$('toggleFilters').onclick = () => {
+  const panel = $('feedFilters');
+  panel.hidden = !panel.hidden;
+  $('toggleFilters').setAttribute('aria-expanded', String(!panel.hidden));
+};
+$('operationSearch').oninput = () => {
+  clearTimeout(searchTimer071);
+  searchTimer071 = setTimeout(() => {
+    if (activeView === 'history') {
+      cancellation.clear();
+      renderHistory();
+    }
+  }, 240);
+};
+$('to').oninput = $('from').oninput = () => $('to').setCustomValidity('');
+$('feedFilters').onsubmit = event => {
+  event.preventDefault();
+  applyFeedFilters071();
+};
+$('clearFilters').onclick = () => {
+  $('feedFilters').reset();
+  $('to').setCustomValidity('');
+  applyFeedFilters071();
+};
+$('closeAccount').onclick = () => { view('home'); window.scrollTo(0, 0); };
+$('previousMonth').onclick = () => shiftAccountMonth071(-1);
+$('nextMonth').onclick = () => shiftAccountMonth071(1);
+for (const [id, account] of [['moreHistory', false], ['moreAccountHistory', true]]) {
+  $(id).onclick = () => {
+    const page = feedHistory071.get(feedKey071(account));
+    if (page?.needsRefresh) return runLocal(() => refresh());
+    renderHistory071(account, true);
+  };
+}
 </script>
 </body></html>
