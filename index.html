@@ -59,7 +59,9 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
   --abram-handover: #79ad91;
   --abram-expense: #c47e7e;
   --abram-system: #77b4f5;
-  --abram-operation: var(--abram-system);
+  --abram-account-cash: var(--abram-expense);
+  --abram-account-accountable: var(--abram-guest);
+  --abram-semantic-color: var(--abram-system);
   --abram-wash-core: 21%;
   --abram-wash-edge: 9%;
   --abram-wash-bloom: 8%;
@@ -71,8 +73,12 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
   --abram-motion-enter: cubic-bezier(.2, .75, .3, 1);
   --abram-motion-settle: 180ms;
   --abram-radius: 16px;
-  --abram-row: 52px;
+  --abram-account-height: calc(var(--abram-space-8) + var(--abram-space-5));
   --abram-nav: 62px;
+  --abram-nav-glow-width: var(--abram-space-8);
+  --abram-nav-glow-height: var(--abram-space-5);
+  --abram-nav-glow-core: 21%;
+  --abram-nav-glow-edge: 9%;
   --abram-page: 560px;
   --abram-top: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
   --abram-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
@@ -82,16 +88,18 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
 
 .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
 .icon { width: 23px; height: 23px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-[data-operation-tone="guest"] { --abram-operation: var(--abram-guest); }
-[data-operation-tone="handover"] { --abram-operation: var(--abram-handover); }
-[data-operation-tone="expense"] { --abram-operation: var(--abram-expense); }
-[data-operation-tone] {
+[data-operation-tone="guest"] { --abram-semantic-color: var(--abram-guest); }
+[data-operation-tone="handover"] { --abram-semantic-color: var(--abram-handover); }
+[data-operation-tone="expense"] { --abram-semantic-color: var(--abram-expense); }
+[data-account-fund="cash"] { --abram-semantic-color: var(--abram-account-cash); }
+[data-account-fund="accountable"] { --abram-semantic-color: var(--abram-account-accountable); }
+[data-operation-tone], [data-account-fund] {
   --abram-wash:
     radial-gradient(ellipse 42% 119% at 12% 25%,
-      color-mix(in srgb, var(--abram-operation) var(--abram-wash-core), transparent),
-      color-mix(in srgb, var(--abram-operation) var(--abram-wash-edge), transparent) 48%, transparent 100%),
+      color-mix(in srgb, var(--abram-semantic-color) var(--abram-wash-core), transparent),
+      color-mix(in srgb, var(--abram-semantic-color) var(--abram-wash-edge), transparent) 48%, transparent 100%),
     radial-gradient(ellipse 45% 88% at 28% 80%,
-      color-mix(in srgb, var(--abram-operation) var(--abram-wash-bloom), transparent), transparent 100%);
+      color-mix(in srgb, var(--abram-semantic-color) var(--abram-wash-bloom), transparent), transparent 100%);
 }
 
 body {
@@ -139,30 +147,33 @@ body {
 }
 .balance-overview h2 { margin: 0 0 2px; font-size: 19px; letter-spacing: -.02em; }
 .balance-overview span { font-size: var(--abram-small); color: var(--abram-muted); }
-.balance-overview p { margin: 0; font-size: clamp(24px, 7vw, 35px); line-height: 1.1; font-weight: 685; letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: end; }
-.account-section { margin-top: 16px; }
-.currency-group + .currency-group { margin-top: 18px; }
-.currency-group h3 { margin: 0 0 3px; color: var(--abram-muted); font-size: 12px; font-weight: 650; letter-spacing: .06em; }
+.balance-overview p { margin: 0; font-size: clamp(32px, 9.5vw, 46px); line-height: 1.1; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: end; }
+.account-section { margin-top: var(--abram-space-2); }
+.currency-group + .currency-group { margin-top: var(--abram-space-3); }
+.currency-group h3 { margin: 0 0 var(--abram-space-1); color: var(--abram-muted); font-size: 12px; font-weight: 650; letter-spacing: .06em; }
 .account-section h2, .profile h2 { margin: 0 0 13px; font-size: 20px; letter-spacing: -.02em; }
 .account-row {
   display: grid;
-  grid-template-columns: 35px minmax(0, 1fr) minmax(0, auto) 13px;
+  grid-template-columns: var(--abram-space-7) minmax(0, 1fr) var(--abram-space-2);
   align-items: center;
-  gap: 9px;
-  min-height: var(--abram-row);
-  padding: 6px 0;
+  gap: var(--abram-space-2);
+  min-height: var(--abram-account-height);
+  padding: var(--abram-space-2);
   margin: 0;
-  --abram-radius-base: var(--abram-radius-row);
-  background: transparent;
+  --abram-radius-base: var(--abram-radius-card);
+  background-color: var(--abram-bg);
+  background-image: var(--abram-wash);
   color: var(--abram-text);
   text-align: start;
 }
-.account-row .account-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: var(--abram-panel); color: var(--abram-blue); }
-.account-icon .icon { width: 19px; height: 19px; }
-.account-row small { display: block; margin-top: 2px; }
-.account-row .account-name { font-size: 15px; line-height: 1.16; }
-.account-row .account-amount { font-size: 15px; font-weight: 630; font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
-.account-row > .icon { width: 13px; height: 13px; color: var(--abram-muted); }
+.account-row + .account-row { margin-top: var(--abram-space-1); }
+.account-row .account-icon { display: grid; place-items: center; width: var(--abram-space-7); height: var(--abram-space-7); background: var(--abram-panel); color: var(--abram-semantic-color); }
+.account-icon .icon { width: var(--abram-space-4); height: var(--abram-space-4); }
+.account-value { display: grid; min-width: 0; gap: var(--abram-space-05); }
+.account-row .account-name { font-size: 18px; font-weight: 600; line-height: 1.2; }
+.account-row .account-amount { font-size: clamp(26px, 8vw, 32px); line-height: 1.1; font-weight: 690; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.account-row > .icon { width: var(--abram-space-2); height: var(--abram-space-2); color: var(--abram-muted); }
+#resumeDraft { width: auto; margin: var(--abram-space-2) 0 0; padding-inline: var(--abram-space-2); }
 #zeroAccounts summary { color: var(--abram-blue); font-size: 14px; }
 
 #personalNav {
@@ -175,8 +186,22 @@ body {
   padding: 0 var(--abram-right) var(--abram-bottom) var(--abram-left);
   border-top: 1px solid var(--abram-line);
   background: var(--abram-panel);
+  overflow: hidden;
+}
+#personalNavGlow {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--abram-bottom) + var(--abram-space-05));
+  width: var(--abram-nav-glow-width);
+  height: var(--abram-nav-glow-height);
+  margin-left: calc(-.5 * var(--abram-nav-glow-width));
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side at 50% 56%,
+    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-core), var(--abram-panel)),
+    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-edge), var(--abram-panel)) 46%, var(--abram-panel) 100%);
 }
 #personalNav button {
+  position: relative;
   display: grid;
   place-content: center;
   justify-items: center;
@@ -194,6 +219,7 @@ body {
   font-weight: 570;
 }
 #personalNav button[aria-current="page"] { color: var(--abram-blue); outline: none; }
+#personalNav[data-glow-ready] button { color: color-mix(in srgb, var(--abram-blue) var(--abram-nav-tone, 0%), var(--abram-muted)); }
 #personalNav button:focus-visible { outline: 2px solid var(--abram-blue); outline-offset: -4px; }
 #addOperation {
   position: fixed;
@@ -255,14 +281,14 @@ body {
   font-size: 15px;
 }
 #operationMenuPanel [data-operation-tone] { background-image: var(--abram-wash), var(--abram-menu-surface); }
-#operationMenuPanel button .icon { width: 18px; height: 18px; color: var(--abram-operation); }
+#operationMenuPanel button .icon { width: 18px; height: 18px; color: var(--abram-semantic-color); }
 #operationMenu summary { list-style: none; }
 #operationMenu summary::-webkit-details-marker { display: none; }
 #operationMenu summary::after { color: var(--abram-blue); }
 #operationMenu button:disabled { opacity: .48; cursor: default; }
 @media (hover: hover) {
-  .account-row:hover { background: var(--abram-line); }
-  #operationMenuPanel button:enabled:hover, #operationMenuPanel summary:hover { color: var(--abram-operation); }
+  .account-row:hover { background-color: var(--abram-panel); }
+  #operationMenuPanel button:enabled:hover, #operationMenuPanel summary:hover { color: var(--abram-semantic-color); }
 }
 #operationMenu details, #operationMenu .other-action-list { margin: 0; }
 .profile { padding-top: var(--abram-section); }
@@ -292,7 +318,8 @@ body {
 #feedFilters select { min-width: 0; padding-inline: 8px; }
 .feed-day { margin-top: 19px; }
 .feed-day h3 { color: var(--abram-muted); margin: 0 0 4px; font-size: 13px; }
-.feed-row { padding: 0; border-color: var(--abram-line); }
+.feed-row { padding: 0; border: 0; }
+.feed-row + .feed-row { margin-top: var(--abram-space-05); }
 .movement-open {
   display: grid; grid-template-columns: 35px minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 9px;
   width: 100%; margin: 0; padding: 8px 0; min-height: 54px;
@@ -300,16 +327,18 @@ body {
 }
 .movement-icon, .account-badge { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: var(--abram-panel); color: var(--abram-blue); }
 .movement-icon .icon { width: 19px; height: 19px; }
-.movement-icon { color: var(--abram-operation); }
+.movement-icon { color: var(--abram-semantic-color); }
 .movement-text { min-width: 0; overflow-wrap: anywhere; }
 .movement-text strong { font-size: 15px; font-weight: 590; line-height: 1.16; }
 .movement-text small, .movement-amounts small { display: block; margin-top: 3px; font-size: 12px; }
 .movement-amounts { font-size: 16px; font-weight: 650; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .operation-title { display: flex; align-items: center; gap: var(--abram-space-1); }
-.operation-title .icon { color: var(--abram-operation); }
+.operation-title .icon { color: var(--abram-semantic-color); }
 .movement-gesture { position: relative; overflow: clip; }
 .movement-gesture .movement-open { position: relative; touch-action: pan-y; background-color: var(--abram-bg); transform: translateX(var(--abram-drag, 0px)); transition: transform var(--abram-motion-settle) var(--abram-motion-enter); }
 .movement-open[data-operation-tone], #accounting .item[data-operation-tone] { background-image: var(--abram-wash); }
+#accounting .item[data-operation-tone] { border-bottom: 0; }
+#accounting .item[data-operation-tone] + .item[data-operation-tone] { margin-top: var(--abram-space-05); }
 #detail[data-operation-tone], #accounting .card[data-operation-tone] {
   --abram-wash-core: var(--abram-wash-detail-core);
   --abram-wash-edge: var(--abram-wash-detail-edge);
@@ -333,11 +362,12 @@ body {
 .feed-row > .choice { margin: 0 0 7px 44px; font-size: 11px; color: var(--abram-muted); }
 .list-message { margin: 15px 0; }
 .account-toolbar { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; }
+.account-toolbar[data-account-fund] { background-image: var(--abram-wash); }
 .icon-control { width: 38px; min-height: 40px; margin: 0; padding: 0; display: grid; place-items: center; background: transparent; }
 .account-heading { display: flex; align-items: center; gap: 9px; }
 .account-heading h2 { margin: 0; font-size: 18px; }
 .account-toolbar p { grid-column: 2; margin: 2px 0 0; font-size: clamp(25px, 8vw, 38px); font-weight: 690; letter-spacing: -.04em; overflow-wrap: anywhere; }
-.account-badge { background: var(--abram-bg); }
+.account-badge { background: var(--abram-bg); color: var(--abram-semantic-color); }
 .month-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .month-controls h3 { margin: 0; font-size: 15px; }
 .month-controls .previous { transform: rotate(180deg); }
@@ -480,6 +510,7 @@ body {
 <h2 id="accountsTitle" class="sr-only">Счета по валютам</h2>
 <div id="balances"></div>
 <details id="zeroAccounts" hidden><summary>Счета с нулевым остатком</summary><div id="zeroBalanceList"></div></details>
+<button id="resumeDraft" class="secondary" type="button" hidden>Продолжить черновик</button>
 <section class="cash-due" data-radius-surface aria-labelledby="cashDueTitle"><h3 id="cashDueTitle">К сдаче в кассу</h3><div id="cashDue"></div></section>
 </section>
 </section>
@@ -516,7 +547,7 @@ body {
 <div id="cancelOptions" hidden><label>Причина отмены<input id="cancelReason" maxlength="300"></label><button id="previewCancel">Предпросмотр отмены</button></div>
 </section>
 <section id="account" hidden>
-<div class="screen-band account-toolbar">
+<div id="accountToolbar" class="screen-band account-toolbar">
 <button id="closeAccount" class="icon-control" type="button" aria-label="К счетам"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
 <div class="account-heading"><span id="accountBadge" class="account-badge"></span><div><h2 id="accountTitle"></h2><span id="accountCurrency" class="muted"></span></div></div>
 <p id="accountBalance"></p>
@@ -542,6 +573,7 @@ body {
 <div id="detailActions" data-radius-surface="group"></div><button class="secondary" id="closeDetail">Назад</button>
 </section>
 <nav id="personalNav" data-radius-independent aria-label="Разделы" hidden>
+<span id="personalNavGlow" aria-hidden="true" hidden></span>
 <button type="button" data-view="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg>Счета</button>
 <button type="button" data-view="history"><svg class="icon" aria-hidden="true"><use href="#icon-operations"/></svg>Операции</button>
 <button type="button" data-view="reports"><svg class="icon" aria-hidden="true"><use href="#icon-reports"/></svg>Отчёты</button>
@@ -754,16 +786,18 @@ function view(name) {
   document.body.dataset.view = name;
   for (const id of ['home', 'editor', 'history', 'account', 'reports', 'more', 'detail']) $(id).hidden = id !== name;
   if (state) updateAddOperation();
+  if (name === 'home' && state) showDraftShortcut();
   if (name === 'history' && state) renderHistory();
   if (name === 'account' && state) renderAccount071();
   if (name === 'reports' && state) renderReports();
   const screen = name === 'detail' ? detailBack : name;
   const origin = screen === 'editor' ? formBack : screen;
   const tab = origin === 'account' ? 'home' : origin;
-  document.querySelectorAll('[data-view]').forEach(element => {
+  document.querySelectorAll('#personalNav button').forEach(element => {
     if (element.dataset.view === tab) element.setAttribute('aria-current', 'page');
     else element.removeAttribute('aria-current');
   });
+  updateNavigationGlow(true);
 }
 
 function money(value, currency) {
@@ -800,11 +834,16 @@ function icon(name) {
 function accountRow(currency, fund, minor) {
   const row = button('', () => accountHistory({ currency, fund }), false);
   row.className = 'account-row';
+  row.dataset.accountFund = fund;
+  row.dataset.radiusSurface = '';
   const badge = node('span', '', 'account-icon');
+  badge.dataset.radiusSurface = '';
   badge.append(icon(fund === 'cash' ? 'wallet' : 'briefcase'));
   const label = node('span', fundNames[fund], 'account-name');
+  const value = node('span', '', 'account-value');
+  value.append(label, node('span', money(minor, currency), 'account-amount'));
   row.setAttribute('aria-label', fundNames[fund] + ' ' + currency + ', ' + money(minor, currency));
-  row.append(badge, label, node('span', money(minor, currency), 'account-amount'), icon('chevron'));
+  row.append(badge, value, icon('chevron'));
   return row;
 }
 
@@ -1026,7 +1065,9 @@ function renderAll() {
   renderOperationButtons();
   $('reportQueue').hidden = !can('report.manageOwn');
   document.querySelector('[data-view="reports"]').hidden = !can('report.manageOwn');
+  updateNavigationGlow();
   renderBalances();
+  showDraftShortcut();
   if (activeView === 'account') renderAccount071();
   const unreported = state.operations.filter(item => item.status === 'posted' && !item.legacy && !item.reportId && item.type !== 'opening');
   const available = new Set(unreported.map(item => item.id));
@@ -1169,6 +1210,16 @@ async function retryRequest() {
 
 function persistDraft() {
   if (editing) saveLocal('draft', editing);
+}
+
+function resumableDraft() {
+  if (pending || employee.role === 'accountant') return null;
+  const saved = loadLocal('draft');
+  return saved?.operation && can(saved.operation.type === 'adjustment' ? 'adjustment.applyOwn' : 'finance.operate') ? saved : null;
+}
+
+function showDraftShortcut() {
+  $('resumeDraft').hidden = !resumableDraft();
 }
 
 function localizedDate072(control) {
@@ -1947,6 +1998,15 @@ $('closeForm').onclick = () => {
   }
   view(formBack);
 };
+$('resumeDraft').onclick = () => run(async () => {
+  const saved = resumableDraft();
+  if (!saved) return showDraftShortcut();
+  if (saved.id) await restoreHistoryOperation071(saved.id);
+  formBack = saved.id ? 'history' : 'home';
+  editing = saved;
+  if (editing.operation.type === 'adjustment') setAdjustmentBasis();
+  renderForm();
+});
 $('closeDetail').onclick = () => {
   const operation = detailOperationId;
   view(detailBack);
@@ -2035,16 +2095,6 @@ telegram?.ready();
 telegram?.expand();
 run(async () => {
   await refresh(true);
-  const saved = loadLocal('draft');
-  if (saved && !pending && can(saved.operation.type === 'adjustment' ? 'adjustment.applyOwn' : 'finance.operate')) {
-    if (saved.id) {
-      await restoreHistoryOperation071(saved.id);
-      formBack = 'history';
-    }
-    editing = saved;
-    if (editing.operation.type === 'adjustment') setAdjustmentBasis();
-    renderForm();
-  }
   status(pending ? 'Результат прошлого запроса неизвестен. Проверьте его безопасным повтором.' : 'Подключено', Boolean(pending));
 });
 
@@ -2467,6 +2517,7 @@ function shiftAccountMonth071(offset) {
 
 function renderAccount071() {
   const { currency, fund } = accountFilter;
+  $('accountToolbar').dataset.accountFund = fund;
   $('accountTitle').textContent = fundNames[fund];
   $('accountBadge').replaceChildren(icon(fund === 'cash' ? 'wallet' : 'briefcase'));
   $('accountCurrency').textContent = currency;
@@ -2809,9 +2860,73 @@ for (const [id, account] of [['moreHistory', false], ['moreAccountHistory', true
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const motion = Object.freeze({
   fab: 600, enter: 475, enterStagger: 56, exit: 288, exitStagger: 38,
-  panel: 220, balance: 320, detail: 200,
+  panel: 220, balance: 320, detail: 200, navigation: 320,
   ease: 'cubic-bezier(.2, .75, .3, 1)',
 });
+
+const personalNavigation = $('personalNav');
+const navigationGlow = $('personalNavGlow');
+const navigationButtons = [...personalNavigation.querySelectorAll('button')];
+let navigationFrame;
+let renderedNavigation;
+let navigationTarget;
+
+function paintNavigation(position, stretch, tones) {
+  renderedNavigation = { position, stretch, tones };
+  navigationGlow.style.transform = 'translate3d(' + position + 'px, 0, 0) scaleX(' + stretch + ')';
+  navigationButtons.forEach((button, index) => button.style.setProperty('--abram-nav-tone', (tones[index] * 100) + '%'));
+  navigationGlow.hidden = false;
+  personalNavigation.dataset.glowReady = '';
+}
+
+function updateNavigationGlow(animate = false) {
+  const active = personalNavigation.querySelector('[aria-current="page"]');
+  if (!active?.offsetWidth) {
+    cancelAnimationFrame(navigationFrame);
+    navigationFrame = undefined;
+    renderedNavigation = undefined;
+    navigationTarget = undefined;
+    navigationGlow.hidden = true;
+    delete personalNavigation.dataset.glowReady;
+    return;
+  }
+  const button = active.getBoundingClientRect();
+  const center = button.left + button.width / 2 - personalNavigation.getBoundingClientRect().left;
+  if (center === navigationTarget?.center && active === navigationTarget.active &&
+      (!reducedMotion.matches || navigationFrame === undefined)) return;
+  navigationTarget = { center, active };
+  const tones = navigationButtons.map(tab => Number(tab === active));
+  const start = renderedNavigation;
+  cancelAnimationFrame(navigationFrame);
+  navigationFrame = undefined;
+  if (!animate || reducedMotion.matches || !start) {
+    paintNavigation(center, 1, tones);
+    return;
+  }
+
+  const distance = center - start.position;
+  const duration = motion.navigation * Math.min(1, Math.max(.45, Math.abs(distance) / button.width));
+  const extraStretch = Math.min(.24, Math.abs(distance) / 420) * (1 - (start.stretch - 1) / .24);
+  const started = performance.now();
+  const tick = time => {
+    const progress = Math.min(1, Math.max(0, (time - started) / duration));
+    const ease = progress * progress * (3 - 2 * progress);
+    if (progress === 1) {
+      paintNavigation(center, 1, tones);
+      navigationFrame = undefined;
+      return;
+    }
+    paintNavigation(start.position + distance * ease,
+      1 + (start.stretch - 1) * (1 - ease) + extraStretch * Math.sin(Math.PI * progress),
+      tones.map((tone, index) => start.tones[index] + (tone - start.tones[index]) * ease));
+    navigationFrame = requestAnimationFrame(tick);
+  };
+  navigationFrame = requestAnimationFrame(tick);
+}
+
+const navigationLayout = new ResizeObserver(() => updateNavigationGlow());
+[personalNavigation, ...navigationButtons].forEach(element => navigationLayout.observe(element));
+reducedMotion.addEventListener('change', () => updateNavigationGlow());
 
 const operationDialog = $('operationMenu');
 const operationPanel = $('operationMenuPanel');
