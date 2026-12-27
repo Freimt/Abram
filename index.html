@@ -1,4 +1,6 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
+<meta name="abram-build" content="0e10d8da130c">
+<title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;--abram-radius-base:var(--abram-radius-card);margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
 
 nav,.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -693,6 +695,7 @@ body {
 
 const endpoint = 'https://script.google.com/macros/s/AKfycbwbZD8necYckLMOZ4JjQNwk3W-bvtbGN_ZTzI-Udue1ehh7lmRczAO_RusxRVpJKZ5t/exec';
 const telegram = window.Telegram?.WebApp;
+const buildId = document.querySelector('meta[name="abram-build"]')?.content;
 const $ = id => document.getElementById(id);
 const labels = {
   opening: 'Начальные остатки', guest: 'Оплата от гостя', income: 'Оплата от гостя (0.4)',
@@ -868,6 +871,30 @@ async function run(action) {
 
 async function runLocal(action) {
   try { await action(); } catch (error) { status(error.message, true); }
+}
+
+async function checkClientUpdate() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('_abram_update', String(Date.now()));
+  const launchHash = url.hash;
+  url.hash = '';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch(url, {
+      cache: 'no-store', credentials: 'omit', redirect: 'error', signal: controller.signal,
+    });
+    if (!response.ok || !response.headers.get('Content-Type')?.startsWith('text/html')) return null;
+    const [head] = (await response.text()).split('</head>', 1);
+    const published = head.match(/<meta name="abram-build" content="([a-f0-9]{12})">/)?.[1];
+    if (!published || !buildId) return null;
+    url.hash = launchHash;
+    return { available: published !== buildId, url };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function view(name) {
@@ -1164,7 +1191,7 @@ function renderAll() {
   $('profileRole').textContent = employee.role === 'master' ? 'Master' : employee.role === 'employee' ? 'Сотрудник' : employee.role;
   $('profileModeRow').hidden = !employee.mode;
   $('profileMode').textContent = employee.mode === 'Employee' ? 'Employee · сотрудник' : employee.mode || '';
-  $('profileVersion').textContent = $('appVersion').textContent;
+  $('profileVersion').textContent = [$('appVersion').textContent, buildId?.slice(0, 7)].filter(Boolean).join(' · ');
   renderOperationButtons();
   $('reportQueue').hidden = !can('report.manageOwn');
   document.querySelector('[data-view="reports"]').hidden = !can('report.manageOwn');
@@ -2118,10 +2145,26 @@ $('closeDetail').onclick = () => {
     transitionOperationDetail($(detailBack), false);
   }
 };
-$('retry').onclick = () => pending ? run(retryRequest) : runLocal(async () => {
-  if (document.body.classList.contains('personal')) status('Обновление…');
-  await refresh(!state);
-  status(pending ? 'Есть запрос с неизвестным результатом.' : 'Подключено');
+$('retry').onclick = () => run(async () => {
+  if (pending) return retryRequest();
+  $('retry').disabled = true;
+  try {
+    status('Проверяем обновления…');
+    const update = await checkClientUpdate();
+    if (update?.available && (!editing || saveLocal('draft', editing))) {
+      status('Загружаем новую версию…');
+      window.location.replace(update.url);
+      return;
+    }
+    await refresh(!state);
+    if (update?.available) {
+      status('Новая версия доступна. Сохраните черновик, чтобы обновить приложение.', true);
+    } else {
+      status(update ? 'Данные обновлены. Версия актуальна.' : 'Данные обновлены. Версию приложения проверить не удалось.');
+    }
+  } finally {
+    $('retry').disabled = false;
+  }
 });
 $('recover').onclick = () => $('retry').onclick();
 $('adjustmentStart').onclick = () => begin('adjustment', null, accountFilter && activeView === 'account' ? accountFilter.currency : 'RUB');
