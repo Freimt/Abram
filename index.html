@@ -73,17 +73,22 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
   --abram-motion-enter: cubic-bezier(.2, .75, .3, 1);
   --abram-motion-settle: 180ms;
   --abram-radius: 16px;
-  --abram-account-height: calc(var(--abram-space-8) + var(--abram-space-5));
+  --abram-account-height: calc(var(--abram-space-8) + var(--abram-space-2));
   --abram-nav: 62px;
-  --abram-nav-glow-width: var(--abram-space-8);
-  --abram-nav-glow-height: var(--abram-space-5);
-  --abram-nav-glow-core: 21%;
-  --abram-nav-glow-edge: 9%;
+  --abram-nav-border: 1px;
+  --abram-nav-glow-size: var(--abram-space-7);
+  --abram-nav-glow-core: 26%;
+  --abram-nav-glow-mid: 16%;
+  --abram-nav-glow-edge: 7%;
+  --abram-fab-size: var(--abram-space-7);
+  --abram-fab-gap: var(--abram-space-2);
+  --abram-fab-clearance: calc(var(--abram-fab-size) + var(--abram-fab-gap) + var(--abram-space-1));
   --abram-page: 560px;
   --abram-top: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
   --abram-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
   --abram-left: max(env(safe-area-inset-left, 0px), calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px)));
   --abram-right: max(env(safe-area-inset-right, 0px), calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px)));
+  --abram-nav-inset: calc(var(--abram-nav) + var(--abram-nav-border) + var(--abram-bottom));
 }
 
 .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -115,14 +120,14 @@ body {
 .personal main {
   max-width: var(--abram-page);
   min-height: 100dvh;
-  padding: 0 calc(var(--abram-gutter) + var(--abram-right)) calc(var(--abram-nav) + var(--abram-bottom) + var(--abram-space-8)) calc(var(--abram-gutter) + var(--abram-left));
+  padding: 0 calc(var(--abram-gutter) + var(--abram-right)) calc(var(--abram-nav-inset) + var(--abram-fab-clearance)) calc(var(--abram-gutter) + var(--abram-left));
 }
 .personal:is([data-view="history"], [data-view="account"]) main {
-  height: calc(100dvh - var(--abram-nav) - var(--abram-bottom) - var(--abram-space-8));
+  height: calc(100dvh - var(--abram-nav-inset));
   min-height: 0;
   overflow: auto;
-  padding-bottom: var(--abram-space-1);
-  scroll-padding-bottom: var(--abram-space-1);
+  padding-bottom: var(--abram-fab-clearance);
+  scroll-padding-bottom: var(--abram-fab-clearance);
 }
 .personal[data-view="detail"] #detail, .personal[data-view="reports"] #reports,
 .personal[data-view="more"] #more { margin-top: calc(var(--abram-top) + 12px); }
@@ -158,7 +163,7 @@ body {
   align-items: center;
   gap: var(--abram-space-2);
   min-height: var(--abram-account-height);
-  padding: var(--abram-space-2);
+  padding: var(--abram-space-1) var(--abram-space-2);
   margin: 0;
   --abram-radius-base: var(--abram-radius-card);
   background-color: var(--abram-bg);
@@ -179,26 +184,27 @@ body {
 #personalNav {
   position: fixed;
   inset: auto 0 0;
-  z-index: 5;
+  z-index: 6;
   display: flex;
   justify-content: center;
   gap: 0;
   padding: 0 var(--abram-right) var(--abram-bottom) var(--abram-left);
-  border-top: 1px solid var(--abram-line);
+  border-top: var(--abram-nav-border) solid var(--abram-line);
   background: var(--abram-panel);
   overflow: hidden;
 }
 #personalNavGlow {
   position: absolute;
   left: 0;
-  bottom: calc(var(--abram-bottom) + var(--abram-space-05));
-  width: var(--abram-nav-glow-width);
-  height: var(--abram-nav-glow-height);
-  margin-left: calc(-.5 * var(--abram-nav-glow-width));
+  top: 0;
+  width: var(--abram-nav-glow-size);
+  height: var(--abram-nav-glow-size);
+  margin: calc(-.5 * var(--abram-nav-glow-size)) 0 0 calc(-.5 * var(--abram-nav-glow-size));
   pointer-events: none;
-  background: radial-gradient(ellipse closest-side at 50% 56%,
+  background: radial-gradient(circle closest-side,
     color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-core), var(--abram-panel)),
-    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-edge), var(--abram-panel)) 46%, var(--abram-panel) 100%);
+    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-mid), var(--abram-panel)) 32%,
+    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-edge), var(--abram-panel)) 62%, var(--abram-panel) 100%);
 }
 #personalNav button {
   position: relative;
@@ -224,17 +230,17 @@ body {
 #addOperation {
   position: fixed;
   right: max(calc(var(--abram-gutter) + var(--abram-right)), calc((100% - var(--abram-page)) / 2 + var(--abram-gutter)));
-  bottom: calc(var(--abram-nav) + var(--abram-bottom) + var(--abram-space-05));
+  bottom: calc(var(--abram-nav-inset) + var(--abram-fab-gap));
   z-index: 5;
   display: grid;
   place-items: center;
-  width: var(--abram-space-7);
-  height: var(--abram-space-7);
+  width: var(--abram-fab-size);
+  height: var(--abram-fab-size);
   margin: 0;
   padding: 0;
   border-radius: 50%;
   background: var(--abram-blue-fill);
-  box-shadow: 0 5px 16px #0006;
+  box-shadow: 0 3px 8px #0007, 0 1px 3px #0005;
 }
 #addOperation .icon { width: 27px; height: 27px; stroke-width: 1.9; }
 #operationMenu {
@@ -255,10 +261,11 @@ body {
 #operationMenu::backdrop { background: transparent; }
 #operationMenuPanel {
   --abram-radius-base: 0px;
+  --abram-menu-inset: calc(var(--abram-nav-inset) + var(--abram-fab-gap) + var(--abram-fab-size) + var(--abram-space-05));
   position: absolute;
-  inset: auto max(calc(var(--abram-space-1) + var(--abram-right)), calc((100% - var(--abram-page)) / 2 + var(--abram-space-1))) calc(var(--abram-bottom) + var(--abram-nav) + var(--abram-space-8)) auto;
+  inset: auto max(calc(var(--abram-space-1) + var(--abram-right)), calc((100% - var(--abram-page)) / 2 + var(--abram-space-1))) var(--abram-menu-inset) auto;
   width: min(288px, calc(100% - var(--abram-space-2) - var(--abram-left) - var(--abram-right)));
-  max-height: calc(100dvh - var(--abram-bottom) - var(--abram-nav) - var(--abram-top) - var(--abram-space-8) - var(--abram-space-1));
+  max-height: calc(100dvh - var(--abram-top) - var(--abram-menu-inset) - var(--abram-space-1));
   padding: var(--abram-space-1);
   overflow: auto;
   overscroll-behavior: contain;
@@ -2860,7 +2867,7 @@ for (const [id, account] of [['moreHistory', false], ['moreAccountHistory', true
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const motion = Object.freeze({
   fab: 600, enter: 475, enterStagger: 56, exit: 288, exitStagger: 38,
-  panel: 220, balance: 320, detail: 200, navigation: 320,
+  panel: 220, balance: 320, detail: 200, navigation: 320, navigationStretch: .16,
   ease: 'cubic-bezier(.2, .75, .3, 1)',
 });
 
@@ -2873,7 +2880,7 @@ let navigationTarget;
 
 function paintNavigation(position, stretch, tones) {
   renderedNavigation = { position, stretch, tones };
-  navigationGlow.style.transform = 'translate3d(' + position + 'px, 0, 0) scaleX(' + stretch + ')';
+  navigationGlow.style.transform = 'translate3d(' + position.x + 'px, ' + position.y + 'px, 0) scaleX(' + stretch + ')';
   navigationButtons.forEach((button, index) => button.style.setProperty('--abram-nav-tone', (tones[index] * 100) + '%'));
   navigationGlow.hidden = false;
   personalNavigation.dataset.glowReady = '';
@@ -2891,8 +2898,13 @@ function updateNavigationGlow(animate = false) {
     return;
   }
   const button = active.getBoundingClientRect();
-  const center = button.left + button.width / 2 - personalNavigation.getBoundingClientRect().left;
-  if (center === navigationTarget?.center && active === navigationTarget.active &&
+  const icon = active.querySelector('.icon').getBoundingClientRect();
+  const panel = personalNavigation.getBoundingClientRect();
+  const center = {
+    x: icon.left + icon.width / 2 - panel.left - personalNavigation.clientLeft,
+    y: icon.top + icon.height / 2 - panel.top - personalNavigation.clientTop,
+  };
+  if (center.x === navigationTarget?.center.x && center.y === navigationTarget.center.y && active === navigationTarget.active &&
       (!reducedMotion.matches || navigationFrame === undefined)) return;
   navigationTarget = { center, active };
   const tones = navigationButtons.map(tab => Number(tab === active));
@@ -2904,9 +2916,11 @@ function updateNavigationGlow(animate = false) {
     return;
   }
 
-  const distance = center - start.position;
-  const duration = motion.navigation * Math.min(1, Math.max(.45, Math.abs(distance) / button.width));
-  const extraStretch = Math.min(.24, Math.abs(distance) / 420) * (1 - (start.stretch - 1) / .24);
+  const dx = center.x - start.position.x;
+  const dy = center.y - start.position.y;
+  const duration = motion.navigation * Math.min(1, Math.max(.45, Math.hypot(dx, dy) / button.width));
+  const extraStretch = Math.min(motion.navigationStretch, Math.abs(dx) / 520) *
+    (1 - (start.stretch - 1) / motion.navigationStretch);
   const started = performance.now();
   const tick = time => {
     const progress = Math.min(1, Math.max(0, (time - started) / duration));
@@ -2916,7 +2930,7 @@ function updateNavigationGlow(animate = false) {
       navigationFrame = undefined;
       return;
     }
-    paintNavigation(start.position + distance * ease,
+    paintNavigation({ x: start.position.x + dx * ease, y: start.position.y + dy * ease },
       1 + (start.stretch - 1) * (1 - ease) + extraStretch * Math.sin(Math.PI * progress),
       tones.map((tone, index) => start.tones[index] + (tone - start.tones[index]) * ease));
     navigationFrame = requestAnimationFrame(tick);
@@ -2926,6 +2940,7 @@ function updateNavigationGlow(animate = false) {
 
 const navigationLayout = new ResizeObserver(() => updateNavigationGlow());
 [personalNavigation, ...navigationButtons].forEach(element => navigationLayout.observe(element));
+window.addEventListener('resize', () => updateNavigationGlow());
 reducedMotion.addEventListener('change', () => updateNavigationGlow());
 
 const operationDialog = $('operationMenu');
