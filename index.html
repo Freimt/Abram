@@ -68,18 +68,12 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
   --abram-wash-detail-core: 14%;
   --abram-wash-detail-edge: 6%;
   --abram-wash-detail-bloom: 5%;
-  --abram-menu-surface: linear-gradient(160deg, #332f2e, var(--abram-panel) 84%);
-  --abram-menu-shadow: 0 3px 8px #0007, 0 1px 2px #0006;
   --abram-motion-enter: cubic-bezier(.2, .75, .3, 1);
   --abram-motion-settle: 180ms;
   --abram-radius: 16px;
   --abram-account-height: calc(var(--abram-space-8) + var(--abram-space-2));
-  --abram-nav: 62px;
+  --abram-nav: calc(var(--abram-space-8) + var(--abram-space-2));
   --abram-nav-border: 1px;
-  --abram-nav-glow-size: var(--abram-space-7);
-  --abram-nav-glow-core: 26%;
-  --abram-nav-glow-mid: 16%;
-  --abram-nav-glow-edge: 7%;
   --abram-fab-size: var(--abram-space-7);
   --abram-fab-gap: var(--abram-space-2);
   --abram-fab-clearance: calc(var(--abram-fab-size) + var(--abram-fab-gap) + var(--abram-space-1));
@@ -159,9 +153,10 @@ body {
 .account-section h2, .profile h2 { margin: 0 0 13px; font-size: 20px; letter-spacing: -.02em; }
 .account-row {
   display: grid;
-  grid-template-columns: var(--abram-space-7) minmax(0, 1fr) var(--abram-space-2);
+  grid-template-columns: var(--abram-space-4) minmax(calc(var(--abram-space-8) + var(--abram-space-2)), 1fr)
+    minmax(0, max-content) var(--abram-space-2);
   align-items: center;
-  gap: var(--abram-space-2);
+  gap: var(--abram-space-1);
   min-height: var(--abram-account-height);
   padding: var(--abram-space-1) var(--abram-space-2);
   margin: 0;
@@ -172,12 +167,10 @@ body {
   text-align: start;
 }
 .account-row + .account-row { margin-top: var(--abram-space-1); }
-.account-row .account-icon { display: grid; place-items: center; width: var(--abram-space-7); height: var(--abram-space-7); background: var(--abram-panel); color: var(--abram-semantic-color); }
-.account-icon .icon { width: var(--abram-space-4); height: var(--abram-space-4); }
-.account-value { display: grid; min-width: 0; gap: var(--abram-space-05); }
-.account-row .account-name { font-size: 18px; font-weight: 600; line-height: 1.2; }
-.account-row .account-amount { font-size: clamp(26px, 8vw, 32px); line-height: 1.1; font-weight: 690; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.account-row > .icon { width: var(--abram-space-2); height: var(--abram-space-2); color: var(--abram-muted); }
+.account-row > .account-icon { width: var(--abram-space-4); height: var(--abram-space-4); color: var(--abram-semantic-color); }
+.account-row .account-name { font-size: clamp(15px, 4.4vw, 17px); font-weight: 600; line-height: 1.2; }
+.account-row .account-amount { font-size: clamp(23px, 7.3vw, 32px); line-height: 1.1; font-weight: 690; font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+.account-row > .icon:not(.account-icon) { width: var(--abram-space-2); height: var(--abram-space-2); color: var(--abram-muted); }
 #resumeDraft { width: auto; margin: var(--abram-space-2) 0 0; padding-inline: var(--abram-space-2); }
 #zeroAccounts summary { color: var(--abram-blue); font-size: 14px; }
 
@@ -192,26 +185,14 @@ body {
   border-top: var(--abram-nav-border) solid var(--abram-line);
   background: var(--abram-panel);
   overflow: hidden;
-}
-#personalNavGlow {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--abram-nav-glow-size);
-  height: var(--abram-nav-glow-size);
-  margin: calc(-.5 * var(--abram-nav-glow-size)) 0 0 calc(-.5 * var(--abram-nav-glow-size));
-  pointer-events: none;
-  background: radial-gradient(circle closest-side,
-    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-core), var(--abram-panel)),
-    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-mid), var(--abram-panel)) 32%,
-    color-mix(in srgb, var(--abram-blue) var(--abram-nav-glow-edge), var(--abram-panel)) 62%, var(--abram-panel) 100%);
+  touch-action: pan-y;
 }
 #personalNav button {
   position: relative;
   display: grid;
+  grid-template-rows: 1fr 1fr;
   place-content: center;
   justify-items: center;
-  gap: 4px;
   flex: 1;
   min-width: 0;
   max-width: 140px;
@@ -224,8 +205,9 @@ body {
   font-size: 11px;
   font-weight: 570;
 }
-#personalNav button[aria-current="page"] { color: var(--abram-blue); outline: none; }
-#personalNav[data-glow-ready] button { color: color-mix(in srgb, var(--abram-blue) var(--abram-nav-tone, 0%), var(--abram-muted)); }
+#personalNav button .icon { align-self: end; margin-bottom: 2px; }
+#personalNav button .nav-label { align-self: start; margin-top: 2px; }
+#personalNav button[aria-current="page"] { outline: none; }
 #personalNav button:focus-visible { outline: 2px solid var(--abram-blue); outline-offset: -4px; }
 #addOperation {
   position: fixed;
@@ -261,12 +243,15 @@ body {
 #operationMenu::backdrop { background: transparent; }
 #operationMenuPanel {
   --abram-radius-base: 0px;
-  --abram-menu-inset: calc(var(--abram-nav-inset) + var(--abram-fab-gap) + var(--abram-fab-size) + var(--abram-space-05));
+  --abram-menu-inset: var(--abram-nav-inset);
   position: absolute;
+  display: grid;
+  align-content: start;
+  gap: var(--abram-pigment-capsule-gap);
   inset: auto max(calc(var(--abram-space-1) + var(--abram-right)), calc((100% - var(--abram-page)) / 2 + var(--abram-space-1))) var(--abram-menu-inset) auto;
   width: min(288px, calc(100% - var(--abram-space-2) - var(--abram-left) - var(--abram-right)));
   max-height: calc(100dvh - var(--abram-top) - var(--abram-menu-inset) - var(--abram-space-1));
-  padding: var(--abram-space-1);
+  padding: var(--abram-space-1) var(--abram-space-1) var(--abram-fab-clearance);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -274,29 +259,17 @@ body {
   display: flex;
   align-items: center;
   justify-self: end;
-  gap: var(--abram-space-1);
   width: fit-content;
-  min-height: var(--abram-space-6);
-  margin: 0 0 var(--abram-space-1) auto;
-  padding: var(--abram-space-1) var(--abram-space-2);
+  margin: 0 0 0 auto;
   border: 0;
-  background-color: var(--abram-panel);
-  background-image: var(--abram-menu-surface);
-  box-shadow: var(--abram-menu-shadow);
-  color: inherit;
   text-align: start;
-  font-size: 15px;
 }
-#operationMenuPanel [data-operation-tone] { background-image: var(--abram-wash), var(--abram-menu-surface); }
-#operationMenuPanel button .icon { width: 18px; height: 18px; color: var(--abram-semantic-color); }
+#actions, #operationMenuPanel .other-action-list { display: grid; gap: var(--abram-pigment-capsule-gap); }
+#operationMenuPanel #otherActionList { margin-top: var(--abram-pigment-capsule-gap); }
+#operationMenuPanel .more-operations > summary::after { content: none; }
 #operationMenu summary { list-style: none; }
 #operationMenu summary::-webkit-details-marker { display: none; }
-#operationMenu summary::after { color: var(--abram-blue); }
 #operationMenu button:disabled { opacity: .48; cursor: default; }
-@media (hover: hover) {
-  .account-row:hover { background-color: var(--abram-panel); }
-  #operationMenuPanel button:enabled:hover, #operationMenuPanel summary:hover { color: var(--abram-semantic-color); }
-}
 #operationMenu details, #operationMenu .other-action-list { margin: 0; }
 .profile { padding-top: var(--abram-section); }
 .profile dl { margin: 8px 0 15px; }
@@ -470,6 +443,109 @@ body {
   font-variant-numeric: tabular-nums; color: var(--abram-text); pointer-events: none; }
 .personal #detailActions button.secondary, .personal #closeDetail, #accountContent .card button.secondary { background: #353232; }
 .personal #closeDetail { width: auto; min-height: 44px; }
+
+:root {
+  --abram-pigment-blue-light: #435c73;
+  --abram-pigment-blue-upper: #3b5064;
+  --abram-pigment-blue-middle: #30404f;
+  --abram-pigment-blue-lower: #2c3742;
+  --abram-pigment-blue-edge: #2b333c;
+  --abram-pigment-optical: rgba(155, 196, 230, .16);
+  --abram-pigment-meniscus: rgba(161, 206, 255, .13);
+  --abram-pigment-nav-text: #a1ceff;
+  --abram-pigment-nav-diameter: clamp(40px, calc((100vw - var(--abram-left) - var(--abram-right)) / 4 - var(--abram-space-1)), 70px);
+  --abram-pigment-capsule-radius: 30px;
+  --abram-pigment-capsule-padding: 15px 20px;
+  --abram-pigment-capsule-gap: 12px;
+  --abram-pigment-capsule-shadow: 0 3px 8px #0006;
+  --abram-pigment-center: #394e65;
+  --abram-pigment-edge: #283441;
+  --abram-pigment-label-color: #b3cde9;
+}
+
+.pigment-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--abram-pigment-nav-diameter);
+  height: var(--abram-pigment-nav-diameter);
+  margin: calc(-.5 * var(--abram-pigment-nav-diameter)) 0 0 calc(-.5 * var(--abram-pigment-nav-diameter));
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 38% 30%, var(--abram-pigment-optical), transparent 66%),
+    linear-gradient(155deg, var(--abram-pigment-blue-light), var(--abram-pigment-blue-upper) 29%,
+      var(--abram-pigment-blue-middle) 57%, var(--abram-pigment-blue-lower) 79%, var(--abram-pigment-blue-edge));
+  box-shadow: inset 0 1px 2px var(--abram-pigment-meniscus), inset 0 -2px 3px #151b2440;
+}
+
+#personalNav button[aria-current="page"] { color: var(--abram-pigment-nav-text); }
+#personalNav[data-pigment-ready] button {
+  color: color-mix(in srgb, var(--abram-pigment-nav-text) var(--abram-nav-tone, 0%), var(--abram-muted));
+}
+
+#operationMenuPanel .pigment-capsule {
+  --abram-radius-base: var(--abram-pigment-capsule-radius);
+  position: relative;
+  min-height: var(--abram-space-6);
+  padding: var(--abram-pigment-capsule-padding);
+  background: transparent;
+  color: var(--abram-pigment-label-color);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.pigment-capsule[data-operation-tone="guest"] {
+  --abram-pigment-center: #594d32;
+  --abram-pigment-edge: #332d22;
+  --abram-pigment-label-color: #dfc58b;
+}
+.pigment-capsule[data-operation-tone="handover"] {
+  --abram-pigment-center: #365646;
+  --abram-pigment-edge: #26382e;
+  --abram-pigment-label-color: #9cc8ab;
+}
+.pigment-capsule[data-operation-tone="expense"] {
+  --abram-pigment-center: #543c3c;
+  --abram-pigment-edge: #33292a;
+  --abram-pigment-label-color: #dca9a8;
+}
+.pigment-capsule-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 38% 30%, var(--abram-pigment-center), var(--abram-pigment-edge) 100%);
+  box-shadow: inset 0 1px 2px var(--abram-pigment-meniscus), var(--abram-pigment-capsule-shadow);
+}
+.pigment-capsule-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--abram-space-1);
+}
+.pigment-capsule-label > .icon { width: 18px; height: 18px; }
+.pigment-capsule-label > .pigment-chevron { width: 13px; height: 13px; rotate: 90deg; }
+#otherOperations[open] .pigment-chevron { rotate: -90deg; }
+
+.account-row[data-account-fund="cash"][data-pigment] {
+  --abram-pigment-center: #433133;
+  --abram-pigment-edge: #221b1d;
+}
+.account-row[data-account-fund="accountable"][data-pigment] {
+  --abram-pigment-center: #473b29;
+  --abram-pigment-edge: #241e19;
+}
+.account-row[data-pigment] {
+  background:
+    radial-gradient(ellipse at 23% 28%, var(--abram-pigment-center), var(--abram-pigment-edge) 80%);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--abram-semantic-color) 9%, transparent);
+}
+.account-row[data-pigment]:hover { background-color: var(--abram-pigment-edge); }
+
+.fund-movement { margin-top: var(--abram-space-2); background: var(--abram-panel); }
+.fund-movement summary { color: var(--abram-text); font-weight: 600; }
+.fund-movement .movement-amounts { font-weight: 650; color: var(--abram-text); }
+.fund-movement .company-debt { padding-block-start: var(--abram-space-1); }
 </style></head><body data-view="home">
 <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-5a2 2 0 0 0 0 4h5m-4-2h.01"/></symbol>
@@ -519,6 +595,13 @@ body {
 <details id="zeroAccounts" hidden><summary>Счета с нулевым остатком</summary><div id="zeroBalanceList"></div></details>
 <button id="resumeDraft" class="secondary" type="button" hidden>Продолжить черновик</button>
 <section class="cash-due" data-radius-surface aria-labelledby="cashDueTitle"><h3 id="cashDueTitle">К сдаче в кассу</h3><div id="cashDue"></div></section>
+<details id="fundMovement" class="card fund-movement" hidden>
+  <summary>Сдано <span id="handedTotal" class="movement-amounts"></span></summary>
+  <div class="company-debt">
+    <h3>Компания должна</h3>
+    <p id="companyDebtTotal" class="movement-amounts"></p>
+  </div>
+</details>
 </section>
 </section>
 <section id="editor" class="card" hidden>
@@ -580,11 +663,11 @@ body {
 <div id="detailActions" data-radius-surface="group"></div><button class="secondary" id="closeDetail">Назад</button>
 </section>
 <nav id="personalNav" data-radius-independent aria-label="Разделы" hidden>
-<span id="personalNavGlow" aria-hidden="true" hidden></span>
-<button type="button" data-view="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg>Счета</button>
-<button type="button" data-view="history"><svg class="icon" aria-hidden="true"><use href="#icon-operations"/></svg>Операции</button>
-<button type="button" data-view="reports"><svg class="icon" aria-hidden="true"><use href="#icon-reports"/></svg>Отчёты</button>
-<button type="button" data-view="more"><svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg>Ещё</button>
+<span id="personalNavPigment" class="pigment-nav" aria-hidden="true" hidden></span>
+<button type="button" data-view="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg><span class="nav-label">Счета</span></button>
+<button type="button" data-view="history"><svg class="icon" aria-hidden="true"><use href="#icon-operations"/></svg><span class="nav-label">Операции</span></button>
+<button type="button" data-view="reports"><svg class="icon" aria-hidden="true"><use href="#icon-reports"/></svg><span class="nav-label">Отчёты</span></button>
+<button type="button" data-view="more"><svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg><span class="nav-label">Ещё</span></button>
 </nav>
 </div>
 </section>
@@ -804,7 +887,7 @@ function view(name) {
     if (element.dataset.view === tab) element.setAttribute('aria-current', 'page');
     else element.removeAttribute('aria-current');
   });
-  updateNavigationGlow(true);
+  updateNavigationPigment(true);
 }
 
 function money(value, currency) {
@@ -843,14 +926,12 @@ function accountRow(currency, fund, minor) {
   row.className = 'account-row';
   row.dataset.accountFund = fund;
   row.dataset.radiusSurface = '';
-  const badge = node('span', '', 'account-icon');
-  badge.dataset.radiusSurface = '';
-  badge.append(icon(fund === 'cash' ? 'wallet' : 'briefcase'));
+  row.dataset.pigment = '';
+  const badge = icon(fund === 'cash' ? 'wallet' : 'briefcase');
+  badge.classList.add('account-icon');
   const label = node('span', fundNames[fund], 'account-name');
-  const value = node('span', '', 'account-value');
-  value.append(label, node('span', money(minor, currency), 'account-amount'));
   row.setAttribute('aria-label', fundNames[fund] + ' ' + currency + ', ' + money(minor, currency));
-  row.append(badge, value, icon('chevron'));
+  row.append(badge, label, node('span', money(minor, currency), 'account-amount'), icon('chevron'));
   return row;
 }
 
@@ -891,7 +972,22 @@ function renderBalances() {
   const cash = accountCurrencies071().filter(currency => (balances[currency]?.cash ?? 0) > 0);
   $('cashDue').replaceChildren(...(cash.length ? cash.map(currency => node('div', money(balances[currency].cash, currency))) :
     [node('span', 'Нет средств к сдаче', 'muted')]));
+  renderFundMovement(state.fundMovement);
   updateHistoryOptions071();
+}
+
+function renderFundMovement(movement) {
+  const section = $('fundMovement');
+  section.hidden = !movement?.handed || !movement?.companyDebt;
+  if (section.hidden) {
+    section.open = false;
+    $('handedTotal').textContent = '';
+    $('companyDebtTotal').textContent = '';
+    return;
+  }
+  const format = totals => Object.entries(totals).map(([currency, amount]) => money(amount, currency)).join(' · ');
+  $('handedTotal').textContent = format(movement.handed);
+  $('companyDebtTotal').textContent = format(movement.companyDebt);
 }
 
 function pick(label, value, callback) {
@@ -1072,7 +1168,7 @@ function renderAll() {
   renderOperationButtons();
   $('reportQueue').hidden = !can('report.manageOwn');
   document.querySelector('[data-view="reports"]').hidden = !can('report.manageOwn');
-  updateNavigationGlow();
+  updateNavigationPigment();
   renderBalances();
   showDraftShortcut();
   if (activeView === 'account') renderAccount071();
@@ -2864,84 +2960,272 @@ for (const [id, account] of [['moreHistory', false], ['moreAccountHistory', true
   };
 }
 
+const pigment = Object.freeze({
+  travel: 250,
+  hold: 180,
+  dragThreshold: 7,
+  viscosity: [155, 85, 55],
+  settleEpsilon: .1,
+  maxLag: 2.7,
+  stretch: .48,
+  centerLag: .43,
+  menu: { enter: 475, enterStagger: 56, exit: 288, exitStagger: 38 },
+});
+
+const pigmentEase = progress => progress * progress * (3 - 2 * progress);
+const pigmentViscosity = tabs => pigment.viscosity[Math.min(3, Math.max(1, tabs)) - 1];
+
+function pigmentTail(tail, position, elapsed, viscosity) {
+  return tail + (position - tail) * (1 - Math.exp(-elapsed / viscosity));
+}
+
+function pigmentShape(position, tail, radius) {
+  const lag = position - tail;
+  const distance = Math.min(Math.abs(lag), radius * pigment.maxLag);
+  const a = radius + distance * pigment.stretch;
+  return { x: position - Math.sign(lag) * distance * pigment.centerLag,
+    a, b: radius * Math.sqrt(radius / a) };
+}
+
+// Offset, remaining offset to the FAB, scale x/y, radius, material opacity, label opacity.
+const pigmentEnter = [
+  [0, 1, .16, .85, '50%', 0, 0],
+  [.24, .58, .26, 1.95, '50%', 1, 0],
+  [.53, .19, .63, 1.48, '44%', 1, .32],
+  [.83, 0, 1.035, .94, '30px', 1, 1],
+  [1, 0, 1, 1, '30px', 1, 1],
+];
+const pigmentExit = [
+  [0, 0, 1, 1, '30px', 1, 1],
+  [.38, .36, .54, 1.55, '43%', 1, 0],
+  [.70, .75, .23, 1.8, '50%', .95, 0],
+  [1, 1, .16, .85, '50%', 0, 0],
+];
+
+function pigmentCapsulePhase(stages, remaining, open) {
+  for (let index = 1; index < stages.length; index += 1) {
+    const [startTime, start] = stages[index - 1];
+    const [endTime, end] = stages[index];
+    if (open ? remaining >= end : remaining <= end) {
+      return startTime + (endTime - startTime) * (remaining - start) / (end - start);
+    }
+  }
+  return 1;
+}
+
+function pigmentCapsuleFrames(open, distance, current) {
+  const stages = open ? pigmentEnter : pigmentExit;
+  const phase = current ? Math.min(.98, pigmentCapsulePhase(stages, current.remaining, open)) : 0;
+  const surface = [];
+  const label = [];
+  if (current) {
+    surface.push({ offset: 0, ...current.surface });
+    label.push({ offset: 0, ...current.label });
+  }
+  for (const [time, remaining, sx, sy, radius, paint, text] of stages) {
+    if (current && time <= phase) continue;
+    const offset = (time - phase) / (1 - phase);
+    const x = distance.x * remaining;
+    const y = open && time === .83 ? -3 : distance.y * remaining;
+    const translate = 'translate(' + x + 'px, ' + y + 'px)';
+    surface.push({ offset, transform: translate + ' scale(' + sx + ', ' + sy + ')', borderRadius: radius, opacity: paint,
+      easing: 'ease-in-out' });
+    label.push({ offset, transform: translate, opacity: text, easing: 'ease-out' });
+  }
+  if (!open && phase < .18) {
+    label.splice(1, 0, { offset: (.18 - phase) / (1 - phase),
+      transform: 'translate(' + distance.x * .17 + 'px, ' + distance.y * .17 + 'px)', opacity: 0 });
+  }
+  return { surface, label, duration: (open ? pigment.menu.enter : pigment.menu.exit) * (1 - phase) };
+}
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const motion = Object.freeze({
-  fab: 600, enter: 475, enterStagger: 56, exit: 288, exitStagger: 38,
-  panel: 220, balance: 320, detail: 200, navigation: 320, navigationStretch: .16,
+  fab: 600, panel: 220, balance: 320, detail: 200,
   ease: 'cubic-bezier(.2, .75, .3, 1)',
 });
 
 const personalNavigation = $('personalNav');
-const navigationGlow = $('personalNavGlow');
+const navigationPigment = $('personalNavPigment');
 const navigationButtons = [...personalNavigation.querySelectorAll('button')];
 let navigationFrame;
 let renderedNavigation;
 let navigationTarget;
+let navigationPointer;
+let suppressNavigationClick = false;
 
-function paintNavigation(position, stretch, tones) {
-  renderedNavigation = { position, stretch, tones };
-  navigationGlow.style.transform = 'translate3d(' + position.x + 'px, ' + position.y + 'px, 0) scaleX(' + stretch + ')';
-  navigationButtons.forEach((button, index) => button.style.setProperty('--abram-nav-tone', (tones[index] * 100) + '%'));
-  navigationGlow.hidden = false;
-  personalNavigation.dataset.glowReady = '';
+function navigationSlots() {
+  const panel = personalNavigation.getBoundingClientRect();
+  return navigationButtons.flatMap((button, index) => {
+    if (!button.offsetWidth) return [];
+    const icon = button.querySelector('.icon').getBoundingClientRect();
+    const label = button.querySelector('.nav-label').getBoundingClientRect();
+    return [{ button, index, x: icon.left + icon.width / 2 - panel.left - personalNavigation.clientLeft,
+      y: (icon.bottom + label.top) / 2 - panel.top - personalNavigation.clientTop }];
+  });
 }
 
-function updateNavigationGlow(animate = false) {
-  const active = personalNavigation.querySelector('[aria-current="page"]');
-  if (!active?.offsetWidth) {
-    cancelAnimationFrame(navigationFrame);
-    navigationFrame = undefined;
-    renderedNavigation = undefined;
-    navigationTarget = undefined;
-    navigationGlow.hidden = true;
-    delete personalNavigation.dataset.glowReady;
-    return;
-  }
-  const button = active.getBoundingClientRect();
-  const icon = active.querySelector('.icon').getBoundingClientRect();
-  const panel = personalNavigation.getBoundingClientRect();
-  const center = {
-    x: icon.left + icon.width / 2 - panel.left - personalNavigation.clientLeft,
-    y: icon.top + icon.height / 2 - panel.top - personalNavigation.clientTop,
-  };
-  if (center.x === navigationTarget?.center.x && center.y === navigationTarget.center.y && active === navigationTarget.active &&
-      (!reducedMotion.matches || navigationFrame === undefined)) return;
-  navigationTarget = { center, active };
-  const tones = navigationButtons.map(tab => Number(tab === active));
-  const start = renderedNavigation;
+function closestNavigationSlot(slots, x) {
+  return slots.reduce((nearest, slot) => Math.abs(slot.x - x) < Math.abs(nearest.x - x) ? slot : nearest, slots[0]);
+}
+
+function paintNavigation(frame, radius) {
+  renderedNavigation = frame;
+  const shape = pigmentShape(frame.x, frame.tail, radius);
+  navigationPigment.style.transform = 'translate3d(' + shape.x + 'px, ' + frame.y + 'px, 0) scale(' +
+    shape.a / radius + ', ' + shape.b / radius + ')';
+  navigationButtons.forEach((button, index) => button.style.setProperty('--abram-nav-tone', frame.tones[index] * 100 + '%'));
+  personalNavigation.dataset.pigmentReady = '';
+}
+
+function stopNavigationFrame() {
   cancelAnimationFrame(navigationFrame);
   navigationFrame = undefined;
+}
+
+function updateNavigationPigment(animate = false) {
+  if (navigationPointer?.dragging) return;
+  const slots = navigationSlots();
+  const target = slots.find(slot => slot.button.hasAttribute('aria-current'));
+  if (!target) {
+    stopNavigationFrame();
+    renderedNavigation = undefined;
+    navigationTarget = undefined;
+    navigationPigment.hidden = true;
+    delete personalNavigation.dataset.pigmentReady;
+    return;
+  }
+  navigationPigment.hidden = false;
+  const radius = navigationPigment.offsetWidth / 2;
+  if (target.x === navigationTarget?.x && target.y === navigationTarget.y &&
+      target.button === navigationTarget.button && radius === navigationTarget.radius &&
+      (!reducedMotion.matches || navigationFrame === undefined)) return;
+  navigationTarget = { ...target, radius };
+  const tones = navigationButtons.map(tab => Number(tab === target.button));
+  const start = renderedNavigation;
+  stopNavigationFrame();
+  const atRest = { x: target.x, y: target.y, tail: target.x, tones };
   if (!animate || reducedMotion.matches || !start) {
-    paintNavigation(center, 1, tones);
+    paintNavigation(atRest, radius);
     return;
   }
 
-  const dx = center.x - start.position.x;
-  const dy = center.y - start.position.y;
-  const duration = motion.navigation * Math.min(1, Math.max(.45, Math.hypot(dx, dy) / button.width));
-  const extraStretch = Math.min(motion.navigationStretch, Math.abs(dx) / 520) *
-    (1 - (start.stretch - 1) / motion.navigationStretch);
+  const viscosity = pigmentViscosity(Math.abs(slots.indexOf(target) - slots.indexOf(closestNavigationSlot(slots, start.x))));
   const started = performance.now();
+  let previous = started;
+  let tail = start.tail;
   const tick = time => {
-    const progress = Math.min(1, Math.max(0, (time - started) / duration));
-    const ease = progress * progress * (3 - 2 * progress);
-    if (progress === 1) {
-      paintNavigation(center, 1, tones);
+    const progress = Math.min(1, Math.max(0, (time - started) / pigment.travel));
+    const ease = pigmentEase(progress);
+    const x = start.x + (target.x - start.x) * ease;
+    tail = pigmentTail(tail, x, Math.max(0, time - previous), viscosity);
+    previous = time;
+    if (progress === 1 && Math.abs(x - tail) < pigment.settleEpsilon) {
+      paintNavigation(atRest, radius);
       navigationFrame = undefined;
       return;
     }
-    paintNavigation({ x: start.position.x + dx * ease, y: start.position.y + dy * ease },
-      1 + (start.stretch - 1) * (1 - ease) + extraStretch * Math.sin(Math.PI * progress),
-      tones.map((tone, index) => start.tones[index] + (tone - start.tones[index]) * ease));
+    paintNavigation({ x, y: start.y + (target.y - start.y) * ease, tail,
+      tones: tones.map((tone, index) => start.tones[index] + (tone - start.tones[index]) * ease) }, radius);
     navigationFrame = requestAnimationFrame(tick);
   };
   navigationFrame = requestAnimationFrame(tick);
 }
 
-const navigationLayout = new ResizeObserver(() => updateNavigationGlow());
+function dragNavigationPosition(pointer) {
+  return Math.max(pointer.slots[0].x, Math.min(pointer.slots[pointer.slots.length - 1].x,
+    pointer.x - pointer.origin + pointer.offset));
+}
+
+function scheduleNavigationDrag(pointer) {
+  if (navigationFrame !== undefined) return;
+  const tick = time => {
+    navigationFrame = undefined;
+    if (navigationPointer !== pointer) return;
+    const x = dragNavigationPosition(pointer);
+    const tail = reducedMotion.matches ? x :
+      pigmentTail(renderedNavigation.tail, x, Math.max(0, time - pointer.previous), pigmentViscosity(1));
+    pointer.previous = time;
+    const right = pointer.slots.findIndex(slot => slot.x > x);
+    const tones = navigationButtons.map(() => 0);
+    if (right <= 0) tones[pointer.slots[right === 0 ? 0 : pointer.slots.length - 1].index] = 1;
+    else {
+      const left = pointer.slots[right - 1];
+      const next = pointer.slots[right];
+      tones[next.index] = (x - left.x) / (next.x - left.x);
+      tones[left.index] = 1 - tones[next.index];
+    }
+    paintNavigation({ x, y: renderedNavigation.y, tail, tones }, pointer.radius);
+    if (Math.abs(x - tail) >= pigment.settleEpsilon) scheduleNavigationDrag(pointer);
+  };
+  navigationFrame = requestAnimationFrame(tick);
+}
+
+function startNavigationDrag(pointer) {
+  if (!renderedNavigation || navigationPointer !== pointer) return;
+  const slots = navigationSlots();
+  if (!slots.length) return;
+  clearTimeout(pointer.hold);
+  stopNavigationFrame();
+  navigationTarget = undefined;
+  pointer.dragging = true;
+  pointer.slots = slots;
+  pointer.origin = personalNavigation.getBoundingClientRect().left + personalNavigation.clientLeft;
+  pointer.offset = renderedNavigation.x - (pointer.startX - pointer.origin);
+  pointer.radius = navigationPigment.offsetWidth / 2;
+  pointer.previous = performance.now();
+  try { personalNavigation.setPointerCapture(pointer.id); } catch { /* The pointer may have already ended. */ }
+  scheduleNavigationDrag(pointer);
+}
+
+personalNavigation.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || !event.target.closest('button')) return;
+  suppressNavigationClick = false;
+  const pointer = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX };
+  navigationPointer = pointer;
+  pointer.hold = setTimeout(() => startNavigationDrag(pointer), pigment.hold);
+});
+personalNavigation.addEventListener('pointermove', event => {
+  const pointer = navigationPointer;
+  if (pointer?.id !== event.pointerId) return;
+  pointer.x = event.clientX;
+  if (pointer.dragging) return scheduleNavigationDrag(pointer);
+  const dx = Math.abs(event.clientX - pointer.startX);
+  const dy = Math.abs(event.clientY - pointer.startY);
+  if (dx > pigment.dragThreshold && dx > dy) startNavigationDrag(pointer);
+  else if (dy > pigment.dragThreshold && dy >= dx) {
+    clearTimeout(pointer.hold);
+    navigationPointer = undefined;
+  }
+});
+function finishNavigationPointer(event) {
+  const pointer = navigationPointer;
+  if (pointer?.id !== event.pointerId || event.type === 'lostpointercapture' && event.target !== personalNavigation) return;
+  clearTimeout(pointer.hold);
+  navigationPointer = undefined;
+  if (!pointer.dragging) return;
+  stopNavigationFrame();
+  suppressNavigationClick = true;
+  if (event.type === 'pointerup') {
+    pointer.x = event.clientX;
+    closestNavigationSlot(pointer.slots, dragNavigationPosition(pointer)).button.click();
+  }
+  updateNavigationPigment(true);
+}
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  personalNavigation.addEventListener(name, finishNavigationPointer);
+}
+personalNavigation.addEventListener('click', event => {
+  if (!suppressNavigationClick || event.detail === 0) return;
+  suppressNavigationClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+
+const navigationLayout = new ResizeObserver(() => updateNavigationPigment());
 [personalNavigation, ...navigationButtons].forEach(element => navigationLayout.observe(element));
-window.addEventListener('resize', () => updateNavigationGlow());
-reducedMotion.addEventListener('change', () => updateNavigationGlow());
+window.addEventListener('resize', () => updateNavigationPigment());
+reducedMotion.addEventListener('change', () => updateNavigationPigment());
 
 const operationDialog = $('operationMenu');
 const operationPanel = $('operationMenuPanel');
@@ -2959,6 +3243,48 @@ let menuGeneration = 0;
 
 function hapticTap() {
   try { telegram?.HapticFeedback?.impactOccurred('light'); } catch { /* Optional platform feedback. */ }
+}
+
+function addPigmentCapsule(control) {
+  const surface = node('span', '', 'pigment-capsule-surface');
+  surface.setAttribute('aria-hidden', 'true');
+  const label = node('span', '', 'pigment-capsule-label');
+  label.append(...control.childNodes);
+  if (control.matches('summary')) {
+    const chevron = icon('chevron');
+    chevron.classList.add('pigment-chevron');
+    label.append(chevron);
+  }
+  control.classList.add('pigment-capsule');
+  control.append(surface, label);
+}
+
+function cancelPigmentCapsule(animation) {
+  animation.surface.cancel();
+  animation.label.cancel();
+}
+
+function animatePigmentCapsule(control, open, origin, delay) {
+  const surface = control.firstElementChild;
+  const label = control.lastElementChild;
+  const box = control.getBoundingClientRect();
+  const distance = { x: origin.x - box.left - box.width / 2, y: origin.y - box.top - box.height / 2 };
+  const previous = menuItems.get(control);
+  let current;
+  if (previous?.surface.playState === 'running') {
+    const materialStyle = getComputedStyle(surface);
+    const labelStyle = getComputedStyle(label);
+    const matrix = new DOMMatrixReadOnly(materialStyle.transform === 'none' ? undefined : materialStyle.transform);
+    current = {
+      remaining: distance.y ? Math.max(0, Math.min(1, matrix.m42 / distance.y)) : 0,
+      surface: { transform: materialStyle.transform, borderRadius: materialStyle.borderRadius, opacity: materialStyle.opacity },
+      label: { transform: labelStyle.transform, opacity: labelStyle.opacity },
+    };
+  }
+  if (previous) cancelPigmentCapsule(previous);
+  const frames = pigmentCapsuleFrames(open, distance, current);
+  const timing = { duration: frames.duration, delay: current ? 0 : delay, fill: 'both' };
+  menuItems.set(control, { surface: surface.animate(frames.surface, timing), label: label.animate(frames.label, timing) });
 }
 
 function setOperationMenu(open, immediate = false, focus = true) {
@@ -2983,12 +3309,18 @@ function setOperationMenu(open, immediate = false, focus = true) {
     operationDialog.before(operationFab);
     fabAnimation?.cancel();
     fabAnimation = undefined;
-    for (const animation of menuItems.values()) animation.cancel();
+    for (const animation of menuItems.values()) cancelPigmentCapsule(animation);
     menuItems.clear();
     if (focus && !operationFab.hidden) operationFab.focus({ preventScroll: true });
   };
   if (immediate || reducedMotion.matches || typeof operationFab.animate !== 'function') {
-    if (open) operationFab.style.transform = 'rotate(45deg)';
+    if (open) {
+      fabAnimation?.cancel();
+      fabAnimation = undefined;
+      for (const animation of menuItems.values()) cancelPigmentCapsule(animation);
+      menuItems.clear();
+      operationFab.style.transform = 'rotate(45deg)';
+    }
     else {
       operationFab.style.removeProperty('transform');
       finish();
@@ -2997,25 +3329,24 @@ function setOperationMenu(open, immediate = false, focus = true) {
   }
 
   const interrupting = Boolean(fabAnimation && fabAnimation.playState === 'running');
-  if (!fabAnimation) fabAnimation = operationFab.animate(fabFrames, { duration: motion.fab, fill: 'both' });
-  else fabAnimation.reverse();
+  if (!fabAnimation) {
+    fabAnimation = operationFab.animate(fabFrames, { duration: motion.fab, fill: 'both' });
+    if (!open) {
+      fabAnimation.currentTime = motion.fab;
+      fabAnimation.reverse();
+    }
+  } else fabAnimation.reverse();
+  operationFab.style.removeProperty('transform');
+  const fab = operationFab.getBoundingClientRect();
+  const origin = { x: fab.left + fab.width / 2, y: fab.top + fab.height / 2 };
   for (const [index, control] of [...operationPanel.querySelectorAll('button, summary')]
     .filter(element => element.getClientRects().length &&
       (element.matches('summary') || !element.closest('details:not([open])'))).sort((a, b) => open ?
       b.offsetTop - a.offsetTop : a.offsetTop - b.offsetTop).entries()) {
-    const previous = menuItems.get(control);
-    const current = previous || !open ? getComputedStyle(control) : null;
-    const from = current ? { opacity: current.opacity, transform: current.transform } :
-      { opacity: 0, transform: 'translate(12px, 16px) scale(.96)' };
-    previous?.cancel();
-    const target = open ? { opacity: 1, transform: 'none' } : { opacity: 0, transform: 'translate(12px, 16px) scale(.96)' };
-    menuItems.set(control, control.animate([from, target], {
-      duration: open ? motion.enter : motion.exit,
-      delay: interrupting ? 0 : index * (open ? motion.enterStagger : motion.exitStagger),
-      easing: motion.ease, fill: 'both',
-    }));
+    animatePigmentCapsule(control, open, origin, interrupting ? 0 : index * (open ? pigment.menu.enterStagger : pigment.menu.exitStagger));
   }
-  if (!open) Promise.allSettled([fabAnimation.finished, ...[...menuItems.values()].map(item => item.finished)]).then(finish);
+  if (!open) Promise.allSettled([fabAnimation.finished,
+    ...[...menuItems.values()].flatMap(item => [item.surface.finished, item.label.finished])]).then(finish);
 }
 
 operationFab.onclick = () => {
@@ -3028,7 +3359,10 @@ operationDialog.addEventListener('cancel', event => {
   setOperationMenu(false);
 });
 operationDialog.addEventListener('click', event => {
-  if (event.target === operationDialog) setOperationMenu(false);
+  if (event.target === operationDialog || event.target === operationPanel) setOperationMenu(false);
+});
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches && operationDialog.open) setOperationMenu(menuOpen, true, false);
 });
 $('otherOperations').addEventListener('toggle', event => {
   if (!event.currentTarget.open || reducedMotion.matches) return;
@@ -3106,6 +3440,7 @@ function horizontalDrag(target, visual, move, finish) {
 
 document.querySelectorAll('[data-start]').forEach(element => operationTone(element, element.dataset.start));
 operationTone($('adjustmentStart'), 'adjustment');
+[...operationPanel.querySelectorAll('button, summary')].forEach(addPigmentCapsule);
 for (const [region, shift] of [[document.querySelector('#account .month-controls'), shiftAccountMonth071],
   [$('historyPeriod'), shiftHistoryMonth073]]) {
   horizontalDrag(region, region, distance => {
