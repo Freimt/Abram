@@ -60,6 +60,14 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
   --abram-expense: #c47e7e;
   --abram-system: #77b4f5;
   --abram-operation: var(--abram-system);
+  --abram-wash-core: 21%;
+  --abram-wash-edge: 9%;
+  --abram-wash-bloom: 8%;
+  --abram-wash-detail-core: 14%;
+  --abram-wash-detail-edge: 6%;
+  --abram-wash-detail-bloom: 5%;
+  --abram-menu-surface: linear-gradient(160deg, #332f2e, var(--abram-panel) 84%);
+  --abram-menu-shadow: 0 3px 8px #0007, 0 1px 2px #0006;
   --abram-motion-enter: cubic-bezier(.2, .75, .3, 1);
   --abram-motion-settle: 180ms;
   --abram-radius: 16px;
@@ -77,6 +85,14 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
 [data-operation-tone="guest"] { --abram-operation: var(--abram-guest); }
 [data-operation-tone="handover"] { --abram-operation: var(--abram-handover); }
 [data-operation-tone="expense"] { --abram-operation: var(--abram-expense); }
+[data-operation-tone] {
+  --abram-wash:
+    radial-gradient(ellipse 42% 119% at 12% 25%,
+      color-mix(in srgb, var(--abram-operation) var(--abram-wash-core), transparent),
+      color-mix(in srgb, var(--abram-operation) var(--abram-wash-edge), transparent) 48%, transparent 100%),
+    radial-gradient(ellipse 45% 88% at 28% 80%,
+      color-mix(in srgb, var(--abram-operation) var(--abram-wash-bloom), transparent), transparent 100%);
+}
 
 body {
   color-scheme: dark;
@@ -210,7 +226,7 @@ body {
   background: transparent;
   color: var(--abram-text);
 }
-#operationMenu::backdrop { background: #0007; }
+#operationMenu::backdrop { background: transparent; }
 #operationMenuPanel {
   --abram-radius-base: 0px;
   position: absolute;
@@ -231,11 +247,14 @@ body {
   margin: 0 0 var(--abram-space-1) auto;
   padding: var(--abram-space-1) var(--abram-space-2);
   border: 0;
-  background: linear-gradient(180deg, #302c2b, var(--abram-panel));
+  background-color: var(--abram-panel);
+  background-image: var(--abram-menu-surface);
+  box-shadow: var(--abram-menu-shadow);
   color: inherit;
   text-align: start;
   font-size: 15px;
 }
+#operationMenuPanel [data-operation-tone] { background-image: var(--abram-wash), var(--abram-menu-surface); }
 #operationMenuPanel button .icon { width: 18px; height: 18px; color: var(--abram-operation); }
 #operationMenu summary { list-style: none; }
 #operationMenu summary::-webkit-details-marker { display: none; }
@@ -289,7 +308,16 @@ body {
 .operation-title { display: flex; align-items: center; gap: var(--abram-space-1); }
 .operation-title .icon { color: var(--abram-operation); }
 .movement-gesture { position: relative; overflow: clip; }
-.movement-gesture .movement-open { position: relative; touch-action: pan-y; background: var(--abram-bg); transform: translateX(var(--abram-drag, 0px)); transition: transform var(--abram-motion-settle) var(--abram-motion-enter); }
+.movement-gesture .movement-open { position: relative; touch-action: pan-y; background-color: var(--abram-bg); transform: translateX(var(--abram-drag, 0px)); transition: transform var(--abram-motion-settle) var(--abram-motion-enter); }
+.movement-open[data-operation-tone], #accounting .item[data-operation-tone] { background-image: var(--abram-wash); }
+#detail[data-operation-tone], #accounting .card[data-operation-tone] {
+  --abram-wash-core: var(--abram-wash-detail-core);
+  --abram-wash-edge: var(--abram-wash-detail-edge);
+  --abram-wash-bloom: var(--abram-wash-detail-bloom);
+  background-image: linear-gradient(transparent 25%, var(--tg-theme-secondary-bg-color)), var(--abram-wash);
+  background-repeat: no-repeat;
+  background-size: 100% var(--abram-space-8);
+}
 .movement-gesture[data-dragging] .movement-open, .month-controls[data-dragging], .history-period[data-dragging] { transition: none; }
 .movement-gesture .movement-open:focus-visible { outline-offset: -3px; }
 .movement-gesture .row-actions { position: absolute; inset: var(--abram-space-05) 0; left: auto; display: flex; }
@@ -2238,6 +2266,7 @@ const accountingEffect = ({ fund, currency, minor }) =>
 
 function showAccountingOperation(entry) {
   const section = showAccountingDetail(accountingOperationLabel(entry));
+  operationTone(section, entry.type);
   const title = section.querySelector('h2');
   title.classList.add('operation-title');
   operationTone(title, entry.type);
@@ -2358,6 +2387,8 @@ function renderAccountingPage() {
       row.append(node('h3', entry.name), ...accountingBalances(entry),
         button('Открыть карточку', () => showAccountingEmployee(entry)));
     } else if (accountingTab === 'operations') {
+      row.dataset.radiusSurface = '';
+      operationTone(row, entry.type);
       const title = node('h3', accountingOperationLabel(entry), 'operation-title');
       operationTone(title, entry.type);
       title.prepend(icon(operationIcons071[entry.type] || 'wallet'));
@@ -2643,7 +2674,8 @@ function feedRow071(row, account, reports) {
     !account && operation.status === 'legacy_inactive' ? 'Не проведена' : '');
   const item = node('article', '', 'item feed-row');
   const badge = node('span', '', 'movement-icon');
-  operationTone(badge, movement ? 'adjustment' : operation?.type);
+  const tone = movement ? 'adjustment' : operation?.type || 'system';
+  operationTone(badge, tone);
   badge.append(icon(movement ? 'undo' : operationIcons071[operation?.type] || 'reports'));
   const description = node('div', '', 'movement-text');
   description.append(node('strong', title));
@@ -2667,6 +2699,7 @@ function feedRow071(row, account, reports) {
     };
     const open = button('', show, false);
     open.className = 'movement-open';
+    operationTone(open, tone);
     open.setAttribute('aria-label', 'Детали');
     open.append(badge, description, amounts);
     const gesture = node('div', '', 'movement-gesture');
@@ -2718,6 +2751,7 @@ function feedRow071(row, account, reports) {
     }
   } else {
     const line = node('div', '', 'movement-open');
+    operationTone(line, tone);
     line.append(badge, description, amounts);
     item.append(line);
   }
@@ -2882,6 +2916,7 @@ function operationTone(element, type) {
 function operationHeading(id, label, type) {
   const heading = $(id);
   operationTone(heading, type);
+  if (id === 'detailTitle') operationTone($('detail'), type);
   heading.classList.toggle('operation-title', Boolean(type));
   heading.replaceChildren(...(type ? [icon(operationIcons071[type] || 'wallet'), label] : [label]));
 }
@@ -2940,6 +2975,7 @@ function horizontalDrag(target, visual, move, finish) {
 }
 
 document.querySelectorAll('[data-start]').forEach(element => operationTone(element, element.dataset.start));
+operationTone($('adjustmentStart'), 'adjustment');
 for (const [region, shift] of [[document.querySelector('#account .month-controls'), shiftAccountMonth071],
   [$('historyPeriod'), shiftHistoryMonth073]]) {
   horizontalDrag(region, region, distance => {
