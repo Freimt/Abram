@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
-<meta name="abram-build" content="0e10d8da130c">
+<meta name="abram-build" content="30daa1752320">
 <title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;--abram-radius-base:var(--abram-radius-card);margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
 
@@ -34,8 +34,16 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
 :where([data-radius-surface="group"], dialog) { --abram-radius-base: var(--abram-radius); }
 
 :root {
-  --abram-bg: #121110;
-  --abram-panel: #242222;
+  --abram-surface-base: #121110;
+  --abram-surface-panel: #242222;
+  --abram-surface-inset: #1a1918;
+  --abram-surface-action: #353232;
+  --abram-bg: var(--abram-surface-base);
+  --abram-panel: var(--abram-surface-panel);
+  --abram-shadow-floating: 0 3px 8px #0007, 0 1px 3px #0005;
+  --abram-shadow-capsule: 0 3px 8px #0006;
+  --abram-shadow-sticky: 0 8px 12px -12px #000c;
+  --abram-gradient-panel: linear-gradient(170deg, var(--abram-surface-panel), var(--abram-surface-base));
   --abram-text: #f7f6f5;
   --abram-muted: #a7a3a0;
   --abram-blue: #79b4ff;
@@ -46,8 +54,12 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
   --abram-font: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --abram-body: 16px;
   --abram-small: 13px;
+  --abram-weight-amount: 700;
+  --abram-weight-title: 620;
+  --abram-weight-meta: 450;
   --abram-space-05: 4px;
   --abram-space-1: 8px;
+  --abram-space-15: 12px;
   --abram-space-2: 16px;
   --abram-space-3: 24px;
   --abram-space-4: 32px;
@@ -55,6 +67,7 @@ fieldset{border:1px solid #8885;padding:8px 12px;margin:12px 0;min-width:0}legen
   --abram-space-6: 48px;
   --abram-space-7: 56px;
   --abram-space-8: 64px;
+  --abram-touch-target: calc(var(--abram-space-5) + var(--abram-space-05));
   --abram-gutter: var(--abram-space-2);
   --abram-section: var(--abram-space-3);
   --abram-guest: #cdb477;
@@ -126,9 +139,9 @@ body {
   scroll-padding-bottom: var(--abram-fab-clearance);
 }
 .personal[data-view="detail"] #detail, .personal[data-view="reports"] #reports,
-.personal[data-view="more"] #more { margin-top: calc(var(--abram-top) + 12px); }
+.personal[data-view="more"] #more { margin-top: calc(var(--abram-top) + var(--abram-space-15)); }
 .personal #feedback { position: sticky; top: var(--abram-top); z-index: 4; }
-.personal #status { margin: 8px 0 0; padding: 9px 12px; min-height: auto; --abram-radius-base: var(--abram-radius-compact); background: var(--abram-panel); color: var(--abram-text); font-size: var(--abram-small); }
+.personal #status { margin: var(--abram-space-1) 0 0; padding: var(--abram-space-1) var(--abram-space-15); min-height: auto; --abram-radius-base: var(--abram-radius-compact); background: var(--abram-panel); color: var(--abram-text); font-size: var(--abram-small); box-shadow: var(--abram-shadow-sticky); }
 .personal #status.status-error { color: var(--abram-danger); }
 .personal[data-view="more"] #recover { display: none; }
 .personal .adjustment-positive { color: #80d5a5; }
@@ -138,17 +151,15 @@ body {
 
 .screen-band {
   margin: 0 calc(-1 * (var(--abram-gutter) + var(--abram-right))) 0 calc(-1 * (var(--abram-gutter) + var(--abram-left)));
-  padding: calc(12px + var(--abram-top)) calc(var(--abram-gutter) + var(--abram-right)) 13px calc(var(--abram-gutter) + var(--abram-left));
+  padding: calc(var(--abram-space-15) + var(--abram-top)) calc(var(--abram-gutter) + var(--abram-right)) var(--abram-space-15) calc(var(--abram-gutter) + var(--abram-left));
   background: var(--abram-panel);
 }
-.balance-overview {
+.accounts-overview {
   display: flex; align-items: center; justify-content: space-between; gap: var(--abram-space-2);
-  background: linear-gradient(170deg, var(--abram-panel), var(--abram-bg));
+  background: var(--abram-gradient-panel);
   padding-block: calc(var(--abram-top) + var(--abram-space-2)) var(--abram-space-3);
 }
-.balance-overview h2 { margin: 0 0 2px; font-size: 19px; letter-spacing: -.02em; }
-.balance-overview span { font-size: var(--abram-small); color: var(--abram-muted); }
-.balance-overview p { margin: 0; font-size: clamp(32px, 9.5vw, 46px); line-height: 1.1; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: end; }
+.accounts-overview h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
 .account-section { margin-top: var(--abram-space-2); }
 .currency-group + .currency-group { margin-top: var(--abram-space-3); }
 .currency-group h3 { margin: 0 0 var(--abram-space-1); color: var(--abram-muted); font-size: 12px; font-weight: 650; letter-spacing: .06em; }
@@ -170,8 +181,8 @@ body {
 }
 .account-row + .account-row { margin-top: var(--abram-space-1); }
 .account-row > .account-icon { width: var(--abram-space-4); height: var(--abram-space-4); color: var(--abram-semantic-color); }
-.account-row .account-name { font-size: clamp(15px, 4.4vw, 17px); font-weight: 600; line-height: 1.2; }
-.account-row .account-amount { font-size: clamp(23px, 7.3vw, 32px); line-height: 1.1; font-weight: 690; font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+.account-row .account-name { font-size: clamp(15px, 4.4vw, 17px); font-weight: 540; line-height: 1.2; }
+.account-row .account-amount { font-size: clamp(24px, 7.5vw, 32px); line-height: 1.1; font-weight: var(--abram-weight-amount); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
 .account-row > .icon:not(.account-icon) { width: var(--abram-space-2); height: var(--abram-space-2); color: var(--abram-muted); }
 #resumeDraft { width: auto; margin: var(--abram-space-2) 0 0; padding-inline: var(--abram-space-2); }
 #zeroAccounts summary { color: var(--abram-blue); font-size: 14px; }
@@ -224,7 +235,7 @@ body {
   padding: 0;
   border-radius: 50%;
   background: var(--abram-blue-fill);
-  box-shadow: 0 3px 8px #0007, 0 1px 3px #0005;
+  box-shadow: var(--abram-shadow-floating);
 }
 #addOperation .icon { width: 27px; height: 27px; stroke-width: 1.9; }
 #operationMenu {
@@ -274,18 +285,18 @@ body {
 #operationMenu button:disabled { opacity: .48; cursor: default; }
 #operationMenu details, #operationMenu .other-action-list { margin: 0; }
 .profile { padding-top: var(--abram-section); }
-.profile dl { margin: 8px 0 15px; }
-.profile dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--abram-line); }
+.profile dl { margin: var(--abram-space-1) 0 var(--abram-space-2); }
+.profile dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abram-space-15); padding: var(--abram-space-15) 0; border-bottom: 1px solid var(--abram-line); }
 .profile dt, .profile dd { min-width: 0; overflow-wrap: anywhere; }
 .profile dt { color: var(--abram-muted); }
 .profile dd { margin: 0; text-align: end; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.toolbar-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.toolbar-title { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abram-space-1); }
 .toolbar-title h2 { margin: 0; font-size: 19px; }
 .toolbar-title span { font-size: 14px; color: var(--abram-muted); text-align: end; overflow-wrap: anywhere; }
-.feed-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; margin-top: 9px; }
-.feed-search, .filter-toggle { display: flex; align-items: center; gap: 6px; min-height: 42px; margin: 0; padding: 0 8px; --abram-radius-base: var(--abram-radius-search); }
-.feed-search { background: var(--abram-bg); color: var(--abram-muted); }
+.feed-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--abram-space-1); margin-top: var(--abram-space-1); }
+.feed-search, .filter-toggle { display: flex; align-items: center; gap: var(--abram-space-05); min-height: var(--abram-touch-target); margin: 0; padding: 0 var(--abram-space-1); --abram-radius-base: var(--abram-radius-search); }
+.feed-search { background: var(--abram-surface-inset); color: var(--abram-muted); }
 .feed-search input { min-width: 0; margin: 0; padding: 6px 0; border: 0; background: transparent; font-size: 16px; }
 .feed-search .icon, .filter-toggle .icon { width: 17px; height: 17px; }
 .filter-toggle { width: auto; border: 1px solid var(--abram-line); background: transparent; font-size: 13px; }
@@ -298,22 +309,22 @@ body {
 .filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
 .filter-fields label:last-child { grid-column: 1 / -1; }
 #feedFilters select { min-width: 0; padding-inline: 8px; }
-.feed-day { margin-top: 19px; }
-.feed-day h3 { color: var(--abram-muted); margin: 0 0 4px; font-size: 13px; }
+.feed-day { margin-top: var(--abram-space-3); }
+.feed-day h3 { color: var(--abram-muted); margin: 0 0 var(--abram-space-05); font-size: var(--abram-small); }
 .feed-row { padding: 0; border: 0; }
 .feed-row + .feed-row { margin-top: var(--abram-space-05); }
 .movement-open {
-  display: grid; grid-template-columns: 35px minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 9px;
-  width: 100%; margin: 0; padding: 8px 0; min-height: 54px;
+  display: grid; grid-template-columns: var(--abram-space-4) minmax(0, 1fr) minmax(0, auto); align-items: center; gap: var(--abram-space-1);
+  width: 100%; margin: 0; padding: var(--abram-space-1) 0; min-height: var(--abram-space-7);
   border: 0; background: transparent; color: var(--abram-text); text-align: start;
 }
-.movement-icon, .account-badge { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: var(--abram-panel); color: var(--abram-blue); }
+.movement-icon, .account-badge { display: grid; place-items: center; width: var(--abram-space-4); height: var(--abram-space-4); border-radius: 50%; background: var(--abram-surface-inset); color: var(--abram-blue); }
 .movement-icon .icon { width: 19px; height: 19px; }
 .movement-icon { color: var(--abram-semantic-color); }
 .movement-text { min-width: 0; overflow-wrap: anywhere; }
-.movement-text strong { font-size: 15px; font-weight: 590; line-height: 1.16; }
-.movement-text small, .movement-amounts small { display: block; margin-top: 3px; font-size: 12px; }
-.movement-amounts { font-size: 16px; font-weight: 650; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.movement-text strong { font-size: 15px; font-weight: var(--abram-weight-title); line-height: 1.2; }
+.movement-text small, .movement-amounts small { display: block; margin-top: var(--abram-space-05); font-size: 12px; font-weight: var(--abram-weight-meta); }
+.movement-amounts { font-size: 17px; font-weight: var(--abram-weight-amount); text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .operation-title { display: flex; align-items: center; gap: var(--abram-space-1); }
 .operation-title .icon { color: var(--abram-semantic-color); }
 .movement-gesture { position: relative; overflow: clip; }
@@ -350,54 +361,55 @@ body {
 .account-heading h2 { margin: 0; font-size: 18px; }
 .account-toolbar p { grid-column: 2; margin: 2px 0 0; font-size: clamp(25px, 8vw, 38px); font-weight: 690; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .account-badge { background: var(--abram-bg); color: var(--abram-semantic-color); }
-.month-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.month-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--abram-space-1); margin-top: var(--abram-space-15); }
 .month-controls h3 { margin: 0; font-size: 15px; }
 .month-controls .previous { transform: rotate(180deg); }
-.month-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 3px 0 0; border-bottom: 1px solid var(--abram-line); padding-bottom: 13px; }
-.month-totals > div { background: var(--abram-panel); --abram-radius-base: var(--abram-radius-compact); padding: 10px 11px; min-width: 0; }
+.month-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abram-space-1); margin: var(--abram-space-05) 0 0; border-bottom: 1px solid var(--abram-line); padding-bottom: var(--abram-space-15); }
+.month-totals > div { background: var(--abram-panel); --abram-radius-base: var(--abram-radius-compact); padding: var(--abram-space-15); min-width: 0; }
 .month-totals dt { color: var(--abram-muted); font-size: 12px; }
 .month-totals dd { margin: 4px 0 0; font-size: 17px; font-weight: 630; overflow-wrap: anywhere; }
 
 /* Compact form, report and review controls. */
 :root { --abram-keyboard: 0px; }
 .cash-due {
-  background: var(--abram-panel); margin-block: 18px; padding: 12px 14px;
+  background: var(--abram-panel); margin-block: var(--abram-space-2); padding: var(--abram-space-15) var(--abram-space-2);
 }
-.cash-due h3 { margin: 0 0 6px; color: var(--abram-muted); font-size: 13px; font-weight: 600; }
-#cashDue { display: grid; gap: 4px; font-weight: 660; font-variant-numeric: tabular-nums; }
+.cash-due h3 { margin: 0 0 var(--abram-space-05); color: var(--abram-muted); font-size: var(--abram-small); font-weight: var(--abram-weight-title); }
+#cashDue { display: grid; gap: var(--abram-space-05); font-weight: var(--abram-weight-title); font-variant-numeric: tabular-nums; }
 .personal button.secondary, #accounting button.secondary { background: var(--abram-panel); border-color: transparent; }
 .personal button:disabled, #accounting button:disabled { opacity: .48; cursor: default; }
 .personal button.danger, #accounting button.danger { background: #663229; color: #fff; }
-.personal[data-view="editor"] #personalNav { display: none; }
-.personal[data-view="editor"] main { padding-bottom: max(24px, var(--abram-bottom), var(--abram-keyboard)); }
+.personal:is([data-view="editor"], [data-view="clipboardImport"]) #personalNav { display: none; }
+.personal:is([data-view="editor"], [data-view="clipboardImport"]) main { padding-bottom: max(var(--abram-space-3), var(--abram-bottom), var(--abram-keyboard)); }
 .personal #editor { padding: var(--abram-top) 0 0; margin: 0; background: transparent; }
 .editor-toolbar {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 7px;
-  position: sticky; top: var(--abram-top); z-index: 3; min-height: 53px; padding-block: 4px;
-  background: var(--abram-bg);
+  display: grid; grid-template-columns: var(--abram-touch-target) minmax(0, 1fr) auto; align-items: center; gap: var(--abram-space-1);
+  position: sticky; top: var(--abram-top); z-index: 3; min-height: var(--abram-space-7); padding-block: var(--abram-space-05);
+  background: var(--abram-bg); box-shadow: var(--abram-shadow-sticky);
 }
 .editor-toolbar h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
-.editor-toolbar button { width: auto; margin: 0; min-height: 44px; padding: 6px 9px; font-size: 14px; }
-.editor-toolbar .icon-control { justify-self: start; width: 44px; }
-#fields { display: grid; gap: 8px; padding-block: 6px; }
+.editor-toolbar button { width: auto; margin: 0; min-height: var(--abram-touch-target); padding: var(--abram-space-05) var(--abram-space-1); font-size: 14px; }
+.editor-toolbar .icon-control { justify-self: start; width: var(--abram-touch-target); }
+#fields { display: grid; gap: var(--abram-space-15); padding-block: var(--abram-space-1); }
 #fields > fieldset, #fields > details, .amount-currency > * { min-width: 0; }
-#fields fieldset { margin: 0; padding: 8px; border: 0; --abram-radius-base: var(--abram-radius-compact); background: var(--abram-panel); }
-#fields .field-group-title { margin-bottom: 3px; font-size: 15px; font-weight: 600; }
+#fields fieldset { margin: 0; padding: var(--abram-space-1); border: 0; --abram-radius-base: var(--abram-radius-compact); background: var(--abram-panel); }
+#fields .field-group-title { margin-bottom: var(--abram-space-05); font-size: var(--abram-small); font-weight: var(--abram-weight-title); color: var(--abram-muted); }
 #fields .payment-tile { position: relative; }
 #fields .payment-tile:has(> .remove-control) > .field-group-title { padding-inline-end: 44px; }
 #fields .payment-tile > .remove-control { position: absolute; inset: 0 0 auto auto; }
-#fields label { margin-top: 5px; }
-#fields input, #fields select, #fields textarea { min-width: 0; max-width: 100%; margin-block: 3px; padding: 8px; min-height: 42px; font-size: 16px; scroll-margin-block: 72px 22px; }
-#fields textarea { min-height: 65px; resize: vertical; }
+#fields label { margin-top: var(--abram-space-05); }
+#fields input, #fields select, #fields textarea { min-width: 0; max-width: 100%; margin-block: var(--abram-space-05); padding: var(--abram-space-1); min-height: var(--abram-touch-target); font-size: 16px; scroll-margin-block: calc(var(--abram-space-8) + var(--abram-space-1)) var(--abram-space-3); background-color: var(--abram-surface-inset); }
+#fields > .amount-currency input[name="amount"], #fields .payment-tile > .amount-currency input[name="amount"] { font-size: 22px; font-weight: var(--abram-weight-amount); font-variant-numeric: tabular-nums; }
+#fields textarea { min-height: var(--abram-space-8); resize: vertical; }
 #fields button { min-height: 44px; }
 #fields button.secondary:not(.service-tile) { width: fit-content; max-width: 100%; }
 #fields .icon-control.remove-control { width: 44px; margin: 0; color: var(--abram-danger); background: transparent; padding: 0; }
 #fields .choice input { min-height: 0; }
-.amount-currency { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 30%); align-items: end; gap: 6px; }
+.amount-currency { display: grid; grid-template-columns: minmax(0, 1fr) minmax(calc(var(--abram-space-8) + var(--abram-space-1)), 30%); align-items: end; gap: var(--abram-space-1); }
 .amount-currency select { text-overflow: ellipsis; }
-.exchange-rate { margin-block: 3px; }
+.exchange-rate { margin-block: var(--abram-space-05); }
 .exchange-rate output { display: block; min-height: 1em; }
-#fields .services-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-block: 7px; }
+#fields .services-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abram-space-1); margin-block: var(--abram-space-1); }
 #fields .service-tile {
   min-width: 0; margin: 0; padding: 8px; background: var(--abram-panel); --abram-radius-base: var(--abram-radius-compact);
   border: 1px solid transparent; text-align: start;
@@ -421,7 +433,7 @@ body {
 .check-green { color: var(--abram-positive); font-weight: 750; }
 .check-gray { color: var(--abram-muted); }
 .check-red { color: var(--abram-danger); font-weight: 750; }
-#detailActions, .account-review-actions, .account-report-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+#detailActions, .account-review-actions, .account-report-filters { display: flex; flex-wrap: wrap; gap: var(--abram-space-1); }
 #detailActions button, .account-review-actions > button, .account-report-filters button { width: auto; min-height: 44px; margin: 0; }
 .account-review-actions details { width: 100%; }
 .report-correction { width: 100%; }
@@ -433,8 +445,8 @@ body {
 .accountant main { padding-top: 8px; }
 .accountant #sessionControls { display: flex; justify-content: flex-end; }
 .accountant #sessionControls button { width: auto; min-height: 44px; margin: 0 0 5px; background: var(--abram-panel); border: 0; }
-.accountant #accountContent .card { padding: 12px; --abram-radius-base: var(--abram-radius-control); }
-.account-detail-header { justify-content: flex-start; gap: 7px; margin: 0; }
+.accountant #accountContent .card { padding: var(--abram-space-15); --abram-radius-base: var(--abram-radius-control); }
+.account-detail-header { justify-content: flex-start; gap: var(--abram-space-1); margin: 0; }
 .account-detail-header h2 { margin: 0; }
 .account-detail-header .icon-control { flex: 0 0 44px; width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--abram-blue); background: transparent; }
 
@@ -443,8 +455,35 @@ body {
 .localized-date input[type="date"]::-webkit-datetime-edit { color: transparent; }
 .date-display { position: absolute; inset: 0 34px 0 9px; display: flex; align-items: center;
   font-variant-numeric: tabular-nums; color: var(--abram-text); pointer-events: none; }
-.personal #detailActions button.secondary, .personal #closeDetail, #accountContent .card button.secondary { background: #353232; }
+.personal #detailActions button.secondary, .personal #closeDetail, #accountContent .card button.secondary { background: var(--abram-surface-action); }
 .personal #closeDetail { width: auto; min-height: 44px; }
+
+.personal :is(#reportQueue, #reports > .card, #detail), #accounting .card {
+  background-color: var(--abram-surface-panel);
+  margin-block: var(--abram-space-2);
+  padding: var(--abram-space-2);
+}
+.report-money, #pendingTotals { color: var(--abram-text); font-weight: var(--abram-weight-amount); font-variant-numeric: tabular-nums; }
+.report-processing { color: var(--abram-muted); font-size: var(--abram-small); }
+.report-text, #clipboardOriginal { background: var(--abram-surface-inset); padding: var(--abram-space-15); }
+.accountant #accounting nav { gap: var(--abram-space-05); background: var(--abram-surface-panel); padding: var(--abram-space-05); }
+.accountant #accounting nav button { margin: 0; }
+.accountant #accounting :is(.item, .account-balance) { padding: var(--abram-space-15) var(--abram-space-1); }
+.accountant #accounting :is(.item, .card) .report-money { margin-block: var(--abram-space-1); }
+
+#clipboardImport { padding-top: var(--abram-top); }
+#clipboardInput label, #clipboardInput textarea { margin-block: var(--abram-space-1); }
+#clipboardInput textarea { padding: var(--abram-space-15); background: var(--abram-surface-inset); resize: vertical; }
+#clipboardMessage:empty { display: none; }
+#clipboardList { display: grid; gap: var(--abram-space-1); padding: 0; margin: var(--abram-space-1) 0; list-style: none; }
+.clipboard-preview { padding: var(--abram-space-15); background: var(--abram-wash), var(--abram-surface-panel); }
+.clipboard-headline { display: flex; align-items: baseline; justify-content: space-between; gap: var(--abram-space-1); }
+.clipboard-headline h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.clipboard-headline strong { font-variant-numeric: tabular-nums; text-align: end; }
+.clipboard-warning { color: var(--abram-muted); font-size: var(--abram-small); overflow-wrap: anywhere; }
+.clipboard-actions { display: flex; flex-wrap: wrap; gap: var(--abram-space-1); margin-top: var(--abram-space-1); }
+.clipboard-actions button { width: auto; min-height: var(--abram-touch-target); margin: 0; padding: var(--abram-space-1) var(--abram-space-15); font-size: 14px; }
+#clipboardChecks p, #clipboardOriginal { overflow-wrap: anywhere; }
 
 :root {
   --abram-pigment-blue-light: #435c73;
@@ -459,7 +498,6 @@ body {
   --abram-pigment-capsule-radius: 30px;
   --abram-pigment-capsule-padding: 15px 20px;
   --abram-pigment-capsule-gap: 12px;
-  --abram-pigment-capsule-shadow: 0 3px 8px #0006;
   --abram-pigment-center: #394e65;
   --abram-pigment-edge: #283441;
   --abram-pigment-label-color: #b3cde9;
@@ -517,7 +555,7 @@ body {
   border-radius: inherit;
   pointer-events: none;
   background: radial-gradient(ellipse at 38% 30%, var(--abram-pigment-center), var(--abram-pigment-edge) 100%);
-  box-shadow: inset 0 1px 2px var(--abram-pigment-meniscus), var(--abram-pigment-capsule-shadow);
+  box-shadow: inset 0 1px 2px var(--abram-pigment-meniscus), var(--abram-shadow-capsule);
 }
 .pigment-capsule-label {
   position: relative;
@@ -543,6 +581,15 @@ body {
   box-shadow: inset 0 1px 2px color-mix(in srgb, var(--abram-semantic-color) 9%, transparent);
 }
 .account-row[data-pigment]:hover { background-color: var(--abram-pigment-edge); }
+
+.incoming-funds-heading {
+  margin: 0;
+  color: var(--abram-pigment-nav-text);
+  font-size: clamp(15px, 4.2vw, 18px);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: end;
+}
 
 .fund-movement { margin-top: var(--abram-space-2); background: var(--abram-panel); }
 .fund-movement summary { color: var(--abram-text); font-weight: 600; }
@@ -590,7 +637,10 @@ body {
 <div id="personalSpace">
 <p id="legacyDraft" class="muted" hidden>На этом устройстве остался черновик версии 0.4. Сверьте его с историей перед повторным вводом. Abram 0.5 не отправляет этот черновик автоматически.</p>
 <section id="home">
-<section class="balance-overview screen-band" aria-labelledby="balanceTitle"><div><h2 id="balanceTitle">Счета</h2><span>Баланс в рублях</span></div><p id="totalBalance"></p></section>
+<section class="accounts-overview screen-band" aria-labelledby="accountsOverviewTitle">
+  <h2 id="accountsOverviewTitle">Счета</h2>
+  <p class="incoming-funds-heading">Необработанные средства</p>
+</section>
 <section class="account-section" aria-labelledby="accountsTitle">
 <h2 id="accountsTitle" class="sr-only">Счета по валютам</h2>
 <div id="balances"></div>
@@ -605,6 +655,21 @@ body {
   </div>
 </details>
 </section>
+</section>
+<section id="clipboardImport" aria-labelledby="clipboardTitle" hidden>
+  <div class="editor-toolbar"><button type="button" class="icon-control" id="clipboardBack" aria-label="Назад"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+    <h2 id="clipboardTitle">Вставить из буфера</h2></div>
+  <form id="clipboardInput">
+    <label>Текст отчёта или сообщения<textarea id="clipboardText" rows="7" maxlength="16000" required></textarea></label>
+    <p id="clipboardMessage" role="status" class="muted"></p>
+    <div class="clipboard-actions"><button type="submit">Распознать</button><button type="button" id="readClipboard" class="secondary">Прочитать буфер</button></div>
+  </form>
+  <div id="clipboardReview" hidden>
+    <ul id="clipboardList"></ul>
+    <details id="clipboardChecksPanel"><summary>Строки для сверки</summary><div id="clipboardChecks"></div></details>
+    <details><summary>Исходный текст</summary><pre id="clipboardOriginal" data-radius-surface></pre></details>
+    <button id="clipboardUseAnother" type="button" class="secondary">Изменить исходный текст</button>
+  </div>
 </section>
 <section id="editor" class="card" hidden>
 <form id="operationForm">
@@ -661,7 +726,7 @@ body {
 <div><dt>Версия приложения</dt><dd id="profileVersion"></dd></div></dl><div id="profileControls"></div>
 </section>
 <section id="detail" class="card" hidden>
-<h2 id="detailTitle"></h2><pre id="detailText"></pre><p id="detailHint" class="muted"></p>
+<h2 id="detailTitle"></h2><pre id="detailText" class="report-text" data-radius-surface></pre><p id="detailHint" class="muted"></p>
 <div id="detailActions" data-radius-surface="group"></div><button class="secondary" id="closeDetail">Назад</button>
 </section>
 <nav id="personalNav" data-radius-independent aria-label="Разделы" hidden>
@@ -688,6 +753,7 @@ body {
 <div id="otherActionList" class="other-action-list"></div>
 </details>
 <button id="opening" data-start="opening" hidden>Установить начальные остатки</button>
+<button id="importFromClipboard" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-reports"/></svg>Вставить из буфера</button>
 <div id="adjustmentActions" class="other-action-list" hidden><button id="adjustmentStart" type="button">Корректировка остатка</button></div>
 </div>
 </dialog>
@@ -901,7 +967,7 @@ function view(name) {
   setOperationMenu(false, true, false);
   activeView = name;
   document.body.dataset.view = name;
-  for (const id of ['home', 'editor', 'history', 'account', 'reports', 'more', 'detail']) $(id).hidden = id !== name;
+  for (const id of ['home', 'editor', 'history', 'account', 'reports', 'more', 'detail', 'clipboardImport']) $(id).hidden = id !== name;
   if (state) updateAddOperation();
   if (name === 'home' && state) showDraftShortcut();
   if (name === 'history' && state) renderHistory();
@@ -952,6 +1018,7 @@ function accountRow(currency, fund, minor) {
   const row = button('', () => accountHistory({ currency, fund }), false);
   row.className = 'account-row';
   row.dataset.accountFund = fund;
+  row.dataset.currency = currency;
   row.dataset.radiusSurface = '';
   row.dataset.pigment = '';
   const badge = icon(fund === 'cash' ? 'wallet' : 'briefcase');
@@ -973,7 +1040,6 @@ function renderBalances() {
   const { balances, operations } = state;
   const rubles = balances.RUB || {};
   const total = money(BigInt(rubles.cash ?? 0) + BigInt(rubles.accountable ?? 0), 'RUB');
-  $('totalBalance').textContent = total;
   $('feedBalance').textContent = total;
   const history = new Set(state.accountKeys || operations.flatMap(operation => operation.effects
     .map(effect => effect.currency + ':' + effect.fund)));
@@ -1163,6 +1229,11 @@ function renderOperationButtons() {
   for (const button of [...operationButtons, $('opening')]) button.disabled = Boolean(pending) || !can('finance.operate') ||
     (button !== $('opening') && !allowed);
   const adjustments = $('adjustmentActions');
+  const importButton = $('importFromClipboard');
+  const importMenu = $(employeeLayout ? 'otherActionList' : 'operationMenuPanel');
+  if (importButton.parentElement !== importMenu) importMenu.append(importButton);
+  importButton.hidden = !state.initialized;
+  importButton.disabled = Boolean(pending) || !allowed;
   if (employeeLayout && adjustments.parentElement !== $('otherActionList')) $('otherActionList').append(adjustments);
   if (!employeeLayout && adjustments.parentElement !== $('operationMenuPanel')) $('operationMenuPanel').append(adjustments);
   adjustments.hidden = !state.initialized;
@@ -1269,9 +1340,9 @@ function getId() {
   return crypto.randomUUID();
 }
 
-async function submitRequest(action, data, destination) {
+async function submitRequest(action, data, destination, localDetails) {
   if (pending) throw new Error('Сначала проверьте предыдущий запрос.');
-  const request = { action, data: { ...data, requestId: getId() }, destination };
+  const request = { action, data: { ...data, requestId: getId() }, destination, ...localDetails };
   if (!saveLocal('request', request)) return;
   pending = request;
   renderAll();
@@ -1302,18 +1373,26 @@ async function retryRequest() {
     if (request.action === 'adjustment.post' && error.code === 'STALE_ADJUSTMENT') {
       try { await refreshAdjustmentDraft(); } catch { $('retry').hidden = false; }
     }
-    if (editing && ['SERVICE_CHANGED', 'SERVICE_UNAVAILABLE', 'SERVICE_UNPRICED',
+    if ((editing || request.clipboardFingerprint) && ['SERVICE_CHANGED', 'SERVICE_UNAVAILABLE', 'SERVICE_UNPRICED',
       'SERVICES_REQUIRED', 'INVALID_SERVICE_CATALOG'].includes(error.code)) {
       try { await refresh(); } catch { $('retry').hidden = false; }
-      renderForm();
+      if (request.clipboardFingerprint && clipboardImport?.entries) {
+        const entry = clipboardImport.entries[request.clipboardIndex];
+        if (entry?.fingerprint === request.clipboardFingerprint) {
+          entry.reviewed = false;
+          entry.warnings.push(error.message);
+          renderClipboardImport();
+        }
+      } else if (editing) renderForm();
     }
     status('Запрос отклонён. ' + error.message, true);
     return;
   }
+  if (request.clipboardFingerprint) confirmClipboardEntry(request);
   pending = null;
   saveLocal('request', null);
   clearAccountingCache();
-  if (['operation.add', 'operation.edit', 'adjustment.post'].includes(request.action)) {
+  if (!request.clipboardFingerprint && ['operation.add', 'operation.edit', 'adjustment.post'].includes(request.action)) {
     saveLocal('draft', null);
     editing = null;
   }
@@ -1321,12 +1400,14 @@ async function retryRequest() {
     setHistorySelection071(false);
     $('cancelReason').value = '';
   }
-  view(request.destination || 'home');
+  const destination = request.destination === 'clipboardImport' && !clipboardImport ? 'home' : request.destination;
+  view(destination || 'home');
+  if (destination === 'clipboardImport') renderClipboardImport();
   status('Сервер подтвердил сохранение.');
   renderAll();
-  const previousBalance = $('totalBalance').textContent;
+  const previousBalances = state.balances;
   refresh().then(() => {
-    if (request.action.startsWith('operation.') || request.action === 'adjustment.post') animateConfirmedBalance(previousBalance);
+    if (request.action.startsWith('operation.') || request.action === 'adjustment.post') animateConfirmedBalance(previousBalances);
     if (request.action.startsWith('accounting.')) showAccountingStatus('Сервер подтвердил сохранение.');
     if (request.action.startsWith('report.') && activeView === request.destination && !pending) {
       const report = state.reports.find(item => item.id === answer.result.id);
@@ -1339,7 +1420,7 @@ async function retryRequest() {
 }
 
 function persistDraft() {
-  if (editing) saveLocal('draft', editing);
+  if (editing && editing.importIndex == null) saveLocal('draft', editing);
 }
 
 function resumableDraft() {
@@ -1409,6 +1490,8 @@ function currencyField(record, { name = 'Валюта', allowed, changed, inputC
   if (compact) choice.replaceChildren(node('span', name, 'sr-only'));
   const select = node('select');
   select.setAttribute('aria-label', name);
+  const missing = editing?.importIndex != null && !record.currency;
+  if (missing) select.add(new Option('Выбрать', ''));
   for (const code of commonCurrencies) {
     const option = new Option(code, code);
     option.disabled = Boolean(allowed && !allowed.includes(code));
@@ -1428,9 +1511,10 @@ function currencyField(record, { name = 'Валюта', allowed, changed, inputC
   manual.append(input);
   wrap.append(choice, manual);
   const standard = commonCurrencies.includes(record.currency);
-  const other = customCurrencyRecords.has(record) || (record.currency ? !standard : Boolean(allowed && !allowed.includes('RUB')));
-  select.value = other ? 'other' : record.currency || 'RUB';
-  if (!other && !record.currency) record.currency = select.value;
+  const other = customCurrencyRecords.has(record) || (record.currency ? !standard : !missing && Boolean(allowed && !allowed.includes('RUB')));
+  select.value = other ? 'other' : missing ? '' : record.currency || 'RUB';
+  select.required = missing;
+  if (!other && !record.currency && !missing) record.currency = select.value;
   input.value = other ? record.currency || '' : '';
   const validate = () => {
     const custom = select.value === 'other';
@@ -1530,7 +1614,8 @@ function addressField(record, required) {
   list.id = 'addressResults';
   function results() {
     const query = input.value.trim().toLocaleLowerCase('ru-RU');
-    const matches = state.addresses.filter(address => address.name.toLocaleLowerCase('ru-RU').includes(query)).slice(0, 10);
+    const matches = (editing?.importIndex != null && query ? clipboardAddressMatches(query, state.addresses) :
+      state.addresses.filter(address => address.name.toLocaleLowerCase('ru-RU').includes(query))).slice(0, 10);
     list.replaceChildren(...matches.map(address => button(address.name, () => {
       record.addressId = address.id;
       record.addressLabel = input.value = address.name;
@@ -1860,7 +1945,7 @@ function renderForm() {
   const fields = $('fields');
   operationHeading('editorTitle', (editing.id ? 'Исправление · ' : '') +
     (data.type === 'guest' ? 'Получить от гостя' : labels[data.type]), data.type);
-  $('saveOperation').textContent = data.type === 'adjustment' ? 'Проверить' : 'Сохранить';
+  $('saveOperation').textContent = editing.importIndex != null ? 'Готово' : data.type === 'adjustment' ? 'Проверить' : 'Сохранить';
   fields.replaceChildren();
   if (data.type === 'adjustment') {
     renderAdjustment(fields, data);
@@ -2118,10 +2203,12 @@ $('operationForm').onsubmit = event => {
       persistDraft();
     }
   }
+  if (editing.importIndex != null) return reviewClipboardEditor();
   const action = id ? 'operation.edit' : 'operation.add';
   run(() => submitRequest(action, id ? { operation, id, revision, version, reason, format: '0.7.2' } : { operation }, id ? formBack : 'home'));
 };
 $('closeForm').onclick = () => {
+  if (editing?.importIndex != null) editing = null;
   if (editing?.operation.type === 'adjustment') {
     editing = null;
     saveLocal('draft', null);
@@ -2231,7 +2318,8 @@ window.visualViewport?.addEventListener('resize', () => {
   const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
   document.documentElement.style.setProperty('--abram-keyboard', keyboard + 'px');
   const input = document.activeElement;
-  if (activeView === 'editor' && keyboard > 80 && $('fields').contains(input) &&
+  const fields = activeView === 'editor' ? $('fields') : activeView === 'clipboardImport' ? $('clipboardInput') : null;
+  if (keyboard > 80 && fields?.contains(input) &&
       input.getBoundingClientRect().bottom > viewport.height + viewport.offsetTop - 16) {
     input.scrollIntoView({ block: 'center' });
   }
@@ -2243,6 +2331,214 @@ run(async () => {
   await refresh(true);
   status(pending ? 'Результат прошлого запроса неизвестен. Проверьте его безопасным повтором.' : 'Подключено', Boolean(pending));
 });
+
+// The parser proposes fields only. An absent currency, rate, year or fund stays absent.
+const clipboardKinds = {
+  handover: /^(?:сдано|сдать|сдача)\s+(?:в\s+)?касс[уы](?=\s|:|$)/i,
+  transfer: /^(?:принято|принять|принятие)\s+под\s+отч[её]т(?=\s|:|$)/i,
+  extraAdvance: /^доп(?:олнительный)?\.?\s+аванс(?=\s|:|$)/i,
+  advance: /^аванс(?=\s|:|$)/i,
+  expense: /^расход(?=\s|:|$)/i,
+  guest: /^(?:оплата\s+от\s+гостя|получен[оие]?\s+от\s+гостя|получить\s+от\s+гостя)(?=\s|:|$)/i,
+};
+const clipboardCurrency = [
+  ['RUB', /^(?:₽|рубл(?:ей|я|ь)|руб\.?|р\.)(?![а-яё])/i],
+  ['USD', /^(?:\$|доллар(?:ов|а)?|долл\.?)(?![а-яё])/i],
+  ['EUR', /^(?:€|евро)(?![а-яё])/i],
+  ['GBP', /^£/],
+];
+
+const clipboardClean = value => value.normalize('NFKC').replace(/[\u2212\u2012-\u2014]/g, '-').replace(/\s+/g, ' ').trim();
+const clipboardIdentity = value => clipboardClean(value).toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
+const clipboardAddressKey = value => clipboardIdentity(value).replace(/(?:кв|квартира)\.?\s*(?=\d)/giu, ' кв ')
+  .replace(/(\d)\s*\/\s*(?=\d)/g, '$1 кв ').replace(/[^\p{L}\p{N}]/gu, '');
+
+function clipboardAddressMatches(value, addresses) {
+  const key = clipboardAddressKey(value);
+  return key ? addresses.filter(entry => clipboardAddressKey(entry.name).includes(key)) : [];
+}
+
+function clipboardType(value) {
+  return Object.entries(clipboardKinds).find(([, pattern]) => pattern.test(value));
+}
+
+function clipboardAmount(value, scales) {
+  const own = Object.hasOwn;
+  const takeCurrency = text => {
+    const alias = clipboardCurrency.find(([, pattern]) => pattern.test(text));
+    if (alias) return [alias[0], text.replace(alias[1], '').trim()];
+    const code = /^[a-z]{3}(?![a-z])/i.exec(text)?.[0];
+    return code && own(scales, code.toUpperCase()) ? [code.toUpperCase(), text.slice(code.length).trim()] : ['', text];
+  };
+  let rest = value.trim(), sign = '';
+  if (/^[+-]/.test(rest)) { sign = rest[0]; rest = rest.slice(1).trim(); }
+  const [before, afterPrefix] = takeCurrency(rest);
+  rest = afterPrefix;
+  if (!sign && /^[+-]/.test(rest)) { sign = rest[0]; rest = rest.slice(1).trim(); }
+  const match = /^(?:\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?: \d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)/.exec(rest);
+  if (!match) return null;
+  const [after, tail] = takeCurrency(rest.slice(match[0].length).trim());
+  if (before && after && before !== after || /^(?:\d|[.,]\d)/.test(tail)) return null;
+  const digits = match[0].replace(/ /g, '');
+  const amount = digits.includes('.') && digits.includes(',') ?
+    digits.lastIndexOf('.') > digits.lastIndexOf(',') ? digits.replace(/,/g, '') : digits.replace(/\./g, '').replace(',', '.') :
+    digits.replace(',', '.');
+  return { sign, currency: before || after, amount, tail };
+}
+
+function clipboardDates(line) {
+  const match = /^(\d{1,2})(?:\.(\d{1,2})(?:\.(\d{4}|\d{2}))?)?\s*-\s*(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?\.?$/.exec(line);
+  if (!match) return null;
+  const [, from, fromMonth, fromYear, to, toMonth, toYear] = match;
+  const date = (day, month, year) => {
+    if (!year) return '';
+    const value = (year.length === 2 ? '20' + year : year) + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
+    const parsed = new Date(value);
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : '';
+  };
+  const start = date(from, fromMonth || toMonth, fromYear || toYear);
+  const end = date(to, toMonth, toYear || fromYear);
+  return start && end && start <= end ? { start, end, text: line } : { text: line };
+}
+
+function clipboardFund(line) {
+  if (/(?:на руках|с рук)/i.test(line)) return 'cash';
+  return /(?:из подотч[её]т|из под отч[её]та|из средств под отч[её]том)/i.test(line) ? 'accountable' : '';
+}
+
+function clipboardServiceName(value) {
+  const clean = clipboardIdentity(value).replace(/^(?:доп(?:олнительная)?\.?\s+услуга|вычет)\s*:\s*/, '');
+  const quantity = /\s*[×xх]\s*(\d+)\s*$/.exec(clean);
+  return { name: clean.replace(/\s*[×xх]\s*\d+\s*$/, ''), quantity: quantity?.[1] || '1' };
+}
+
+function parseClipboardReport(text, { scales, addresses, catalog, minor }) {
+  const entries = [], totals = [], unresolved = [], warnings = [];
+  let current, footer;
+  const flush = () => { if (current) { entries.push(current); current = undefined; } };
+  const start = (type, money, line) => {
+    flush();
+    current = { type, money, lines: [line], items: [], notes: [], warnings: [] };
+    return current;
+  };
+  const identifyService = label => {
+    const { name, quantity } = clipboardServiceName(label);
+    const aliases = { 'ночной заезд': 'night', ночной: 'night', халаты: 'robes', халат: 'robes' };
+    const matches = catalog.filter(service => clipboardIdentity(service.name) === name || service.id === aliases[name]);
+    return { service: matches.length === 1 ? matches[0] : undefined, quantity };
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = clipboardClean(raw).replace(/^[•*]\s+/, '');
+    if (!line) { flush(); continue; }
+    if (/^(?:итого\s+)?остаток(?=\s|:)/i.test(line)) {
+      flush(); footer = 'balance'; totals.push({ kind: footer, line }); continue;
+    }
+    if (/^итого\s+сдано\s+в\s+кассу\s*:/i.test(line)) {
+      flush();
+      footer = 'handover';
+      const remainder = line.split(':').slice(1).join(':').trim();
+      if (remainder) totals.push({ kind: footer, line, money: clipboardAmount(remainder, scales) });
+      continue;
+    }
+    if (/^итого\s*:/i.test(line)) {
+      flush();
+      const money = clipboardAmount(line.replace(/^итого\s*:\s*/i, ''), scales);
+      totals.push({ kind: /сдано\s+в\s+кассу/i.test(money?.tail || '') ? 'legacyHandover' : 'subtotal', line, money });
+      footer = money ? undefined : 'subtotal';
+      continue;
+    }
+    const date = clipboardDates(line);
+    const action = clipboardType(line);
+    const money = date ? null : clipboardAmount(action ? line.replace(action[1], '').replace(/^\s*:\s*/, '').trim() : line, scales);
+    if (footer && !action && (money && !money.tail || /^[—–-]$/.test(line))) {
+      totals.push({ kind: footer, line, money });
+      continue;
+    }
+    footer = undefined;
+    if (money) {
+      const typed = action?.[0] || clipboardType(money.tail)?.[0];
+      const { service, quantity } = identifyService(money.tail);
+      if (current?.type === 'guest' && current.money.amount === '0' && current.money.currency === money.currency &&
+          !typed && !money.tail && money.sign === '+' && !current.address && !current.dates && !current.rate) {
+        current.money = money;
+        current.lines.push(line);
+        continue;
+      }
+      const guestItem = current?.type === 'guest' && !current.address && !current.dates && !current.rate && money.tail &&
+        !typed && (money.sign === '+' || money.sign === '-' && (!money.currency || money.currency === current.money.currency));
+      if (guestItem) {
+        current.items.push({ ...money, service, quantity });
+        current.lines.push(line);
+        continue;
+      }
+      const serviceOnly = /^оплата услуг$/i.test(money.tail);
+      const type = typed || (money.sign === '+' ? 'guest' : money.sign === '-' && money.tail ? 'expense' : '');
+      const entry = start(type, money, line);
+      entry.inferredGuest = type === 'guest' && !typed;
+      entry.serviceOnly = serviceOnly;
+      if (type === 'handover') entry.fund = clipboardFund(line);
+      if (type === 'expense') entry.purpose = action ? money.tail : money.tail.replace(/^расход\s*:?\s*/i, '');
+      if (type === 'guest' && (service || /^доп(?:олнительная)?\.?\s+услуга\s*:/i.test(money.tail))) {
+        entry.items.push({ ...money, service, quantity });
+        entry.money = { ...money, amount: '0' };
+      } else if (type === 'guest' && money.tail && !typed && !serviceOnly) {
+        entry.warnings.push('Уточните назначение суммы: ' + money.tail);
+      }
+      continue;
+    }
+    if (!current) { unresolved.push(line); continue; }
+    current.lines.push(line);
+    const rate = /^курс(?:\s+(?:к\s+рублю|валюты))?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(?:₽|руб\.?)?$/i.exec(line);
+    const approved = /^согласован[оае]?(?:\s*:\s*|\s+)(.+)$/i.exec(line.replace(/^согласование\s*:/i, 'Согласовано '));
+    const included = /^включено\s*:\s*(.+)$/i.exec(line);
+    const search = line.replace(/^адрес\s*:\s*/i, '');
+    const exact = addresses.filter(address => clipboardAddressKey(address.name) === clipboardAddressKey(search));
+    const candidates = exact.length ? exact : clipboardAddressMatches(search, addresses);
+    if (rate) current.rate = rate[1].replace(',', '.');
+    else if (approved) current.approvedBy = approved[1];
+    else if (date) current.dates = date;
+    else if (included && current.type === 'guest') current.items.push({ ...identifyService(included[1]), tail: included[1], included: true });
+    else if (/^адрес\s*:/i.test(line) || candidates.length || /[а-яё].*\d.*(?:,|\/)|,\s*\d/i.test(line)) {
+      current.address = { name: search, id: exact.length === 1 ? exact[0].id : '' };
+    } else current.notes.push(line);
+  }
+  flush();
+  for (const entry of entries) if (entry.inferredGuest && !entry.address && !entry.dates && !entry.rate &&
+      !entry.serviceOnly && !entry.items.some(item => item.service)) entry.type = '';
+
+  const net = entry => {
+    const { currency, amount } = entry.money;
+    const amounts = [minor(amount, scales[currency]), ...entry.items.filter(item => !item.included).map(item => {
+      const value = item.currency === currency ? minor(item.amount, scales[currency]) : null;
+      return value === null ? NaN : value * (item.sign === '-' ? -1 : 1);
+    })];
+    if (amounts.some(value => value === null || !Number.isSafeInteger(value))) return NaN;
+    return amounts.reduce((sum, value) => sum + value, 0);
+  };
+  for (const total of totals) {
+    const { money, kind } = total;
+    if (!money || kind === 'balance') continue;
+    const sum = minor(money.amount, scales[money.currency]);
+    const actual = entries.filter(entry => entry.type === 'handover' && entry.money.currency === money.currency);
+    if (kind === 'legacyHandover' || kind === 'handover') {
+      if (actual.length && actual.reduce((value, entry) => value + net(entry), 0) === sum) continue;
+      const guests = entries.filter(entry => entry.type === 'guest' && entry.money.currency === money.currency);
+      if (kind === 'legacyHandover' && !actual.length && sum > 0 && guests.length === 1 && net(guests[0]) === sum) {
+        entries.push({ type: 'handover', money, rate: guests[0].rate, fund: 'cash', linkedTo: entries.indexOf(guests[0]),
+          items: [], notes: [], lines: [total.line], warnings: ['Связано с получением от гостя. Проверьте сумму и источник сдачи.'] });
+      } else warnings.push('Сверьте итог сдачи с отдельными операциями: ' + total.line);
+    } else if (kind === 'subtotal' && entries.length === 1) {
+      const entry = entries[0];
+      const sameCurrency = !money.currency || money.currency === entry.money.currency;
+      const expected = entry.money.currency && sum != null ? net(entry) : Number(entry.money.amount);
+      if (!sameCurrency || expected !== (sum ?? Number(money.amount)) ||
+          money.sign && entry.money.sign && money.sign !== entry.money.sign) {
+        warnings.push('Сверьте распознанную сумму с итогом: ' + total.line);
+      }
+    }
+  }
+  return { entries, totals, warnings, unresolved };
+}
 
 const accountingTabs = {
   home: ['Сотрудники', 'employees.list'],
@@ -2483,7 +2779,7 @@ function accountingReportAmounts(report, { showHanded = true } = {}) {
     const text = [['Поступило', amounts.received], ['Выбыло', amounts.issued - handed],
       ['Сдано в кассу', showHanded ? handed : 0], ['Перемещено', amounts.transferred], ['Корректировки', amounts.adjusted]]
       .filter(([, amount]) => amount).map(([label, amount]) => label + ': ' + money(amount, currency));
-    return text.length ? [node('p', text.join(' · '), 'muted')] : [];
+    return text.length ? [node('p', text.join(' · '), 'report-money')] : [];
   });
 }
 
@@ -2492,13 +2788,13 @@ function accountingReportBalances072(report) {
     ['accountable', 'Остаток под отчётом']].flatMap(([key, title]) => {
     const amounts = Object.entries(report[key] || {}).map(([currency, minor]) =>
       (key === 'accountableChanges' && minor > 0 ? '+' : '') + money(minor, currency));
-    return amounts.length ? [node('p', title + ': ' + amounts.join(' · '), 'muted')] : [];
+    return amounts.length ? [node('p', title + ': ' + amounts.join(' · '), 'report-money')] : [];
   });
 }
 
 function showAccountingReport(report) {
   const section = showAccountingDetail('Отчёт · ' + report.employeeName);
-  section.append(node('p', accountingReportInfo(report)), reportStatusBadge072(report), ...accountingReportBalances072(report),
+  section.append(node('p', accountingReportInfo(report), 'report-processing'), reportStatusBadge072(report), ...accountingReportBalances072(report),
     ...accountingReportAmounts(report, { showHanded: !report.handed }), node('pre', report.text),
     button('История изменений', () => showAccountingReportHistory(report, section)));
   if (report.review?.comment) section.append(node('p', report.review.comment, 'muted'));
@@ -2589,12 +2885,13 @@ function renderAccountingPage() {
       operationTone(title, entry.type);
       title.prepend(icon(operationIcons071[entry.type] || 'wallet'));
       row.append(title,
-        node('p', [entry.employeeName, recordDate(entry.createdAt), accountingOperationStatus(entry)].filter(Boolean).join(' · ')),
-        node('p', entry.effects.map(accountingEffect).join(' · '), 'muted'), button('Детали', () => showAccountingOperation(entry)));
+        node('p', entry.effects.map(accountingEffect).join(' · '), 'report-money'),
+        node('p', [entry.employeeName, recordDate(entry.createdAt), accountingOperationStatus(entry)].filter(Boolean).join(' · '), 'report-processing'),
+        button('Детали', () => showAccountingOperation(entry)));
     } else {
       row.append(node('h3', entry.employeeName));
       if (entry.changed) row.append(node('span', 'Изменён', 'report-status'));
-      row.append(node('p', accountingReportInfo(entry)),
+      row.append(node('p', accountingReportInfo(entry), 'report-processing'),
         reportStatusBadge072(entry), ...accountingReportBalances072(entry), ...accountingReportAmounts(entry, { showHanded: !entry.handed }),
         button('Открыть отчёт', () => showAccountingReport(entry)));
     }
@@ -3012,7 +3309,7 @@ const pigment = Object.freeze({
   maxLag: 2.7,
   stretch: .48,
   centerLag: .43,
-  menu: { enter: 475, enterStagger: 56, exit: 288, exitStagger: 38 },
+  menu: { enter: 280, enterStagger: 25, exit: 200, exitStagger: 20, maxVerticalStretch: 1.6 },
 });
 
 const pigmentEase = progress => progress * progress * (3 - 2 * progress);
@@ -3030,56 +3327,49 @@ function pigmentShape(position, tail, radius) {
     a, b: radius * Math.sqrt(radius / a) };
 }
 
-// Offset, remaining offset to the FAB, scale x/y, radius, material opacity, label opacity.
-const pigmentEnter = [
-  [0, 1, .16, .85, '50%', 0, 0],
-  [.24, .58, .26, 1.95, '50%', 1, 0],
-  [.53, .19, .63, 1.48, '44%', 1, .32],
-  [.83, 0, 1.035, .94, '30px', 1, 1],
-  [1, 0, 1, 1, '30px', 1, 1],
-];
-const pigmentExit = [
-  [0, 0, 1, 1, '30px', 1, 1],
-  [.38, .36, .54, 1.55, '43%', 1, 0],
-  [.70, .75, .23, 1.8, '50%', .95, 0],
-  [1, 1, .16, .85, '50%', 0, 0],
-];
+const pigmentUnit = value => Math.max(0, Math.min(1, value));
+const pigmentMix = (start, end, progress) => start + (end - start) * progress;
+const pigmentMenuViscosity = distance => Math.max(14, 34 - distance * .075);
 
-function pigmentCapsulePhase(stages, remaining, open) {
-  for (let index = 1; index < stages.length; index += 1) {
-    const [startTime, start] = stages[index - 1];
-    const [endTime, end] = stages[index];
-    if (open ? remaining >= end : remaining <= end) {
-      return startTime + (endTime - startTime) * (remaining - start) / (end - start);
-    }
-  }
-  return 1;
+function pigmentCapsuleState(samples, progress) {
+  const step = progress * (samples.length - 1);
+  const first = samples[Math.floor(step)];
+  const next = samples[Math.ceil(step)];
+  return {
+    front: pigmentMix(first.front, next.front, step % 1),
+    tail: pigmentMix(first.tail, next.tail, step % 1),
+  };
 }
 
-function pigmentCapsuleFrames(open, distance, current) {
-  const stages = open ? pigmentEnter : pigmentExit;
-  const phase = current ? Math.min(.98, pigmentCapsulePhase(stages, current.remaining, open)) : 0;
+function pigmentCapsuleFrames(open, { width, height, anchor, distance, gap }, current) {
+  const target = Number(open);
+  const start = current || { front: 1 - target, tail: 1 - target };
+  const remaining = Math.max(.18, Math.abs(target - start.front), Math.abs(target - start.tail));
+  const duration = (open ? pigment.menu.enter : pigment.menu.exit) * remaining;
+  const steps = Math.ceil(duration / 8);
+  const viscosity = pigmentMenuViscosity(distance) * (open ? 1 : .8);
+  const limit = Math.max(0, Math.min(gap / 2 - 1, height * (pigment.menu.maxVerticalStretch - 1) / 2));
+  const samples = [];
   const surface = [];
   const label = [];
-  if (current) {
-    surface.push({ offset: 0, ...current.surface });
-    label.push({ offset: 0, ...current.label });
+  let tail = start.tail;
+  for (let step = 0; step <= steps; step += 1) {
+    const offset = step / steps;
+    const front = pigmentMix(start.front, target, pigmentEase(pigmentUnit(offset / .76)));
+    if (step) tail = pigmentTail(tail, front, duration / steps, viscosity);
+    const rear = pigmentMix(tail, target, pigmentEase(pigmentUnit((offset - .76) / .24)));
+    samples.push({ front, tail: rear });
+    const center = progress => height * (.5 + .32 * (1 - progress));
+    const extent = height * (.17 + .33 * (front + rear) / 2);
+    const top = Math.max(-limit, Math.min(center(front), center(rear)) - extent);
+    const bottom = Math.max(-limit, height - Math.max(center(front), center(rear)) - extent);
+    const side = width * (.64 * (1 - (front + rear) / 2) + .1 * Math.abs(front - rear));
+    surface.push({ offset, top: top + 'px', bottom: bottom + 'px', left: side * anchor + 'px',
+      right: side * (1 - anchor) + 'px', opacity: pigmentEase(pigmentUnit(Math.max(front, rear) / .32)) });
+    label.push({ offset, transform: 'translateY(' + 6 * (1 - front) + 'px)',
+      opacity: pigmentEase(pigmentUnit((Math.min(front, rear) - .52) / .48)) });
   }
-  for (const [time, remaining, sx, sy, radius, paint, text] of stages) {
-    if (current && time <= phase) continue;
-    const offset = (time - phase) / (1 - phase);
-    const x = distance.x * remaining;
-    const y = open && time === .83 ? -3 : distance.y * remaining;
-    const translate = 'translate(' + x + 'px, ' + y + 'px)';
-    surface.push({ offset, transform: translate + ' scale(' + sx + ', ' + sy + ')', borderRadius: radius, opacity: paint,
-      easing: 'ease-in-out' });
-    label.push({ offset, transform: translate, opacity: text, easing: 'ease-out' });
-  }
-  if (!open && phase < .18) {
-    label.splice(1, 0, { offset: (.18 - phase) / (1 - phase),
-      transform: 'translate(' + distance.x * .17 + 'px, ' + distance.y * .17 + 'px)', opacity: 0 });
-  }
-  return { surface, label, duration: (open ? pigment.menu.enter : pigment.menu.exit) * (1 - phase) };
+  return { samples, surface, label, duration };
 }
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -3307,27 +3597,28 @@ function cancelPigmentCapsule(animation) {
   animation.label.cancel();
 }
 
-function animatePigmentCapsule(control, open, origin, delay) {
+function animatePigmentCapsule(control, open, origin, gap, delay, interrupting) {
   const surface = control.firstElementChild;
   const label = control.lastElementChild;
   const box = control.getBoundingClientRect();
-  const distance = { x: origin.x - box.left - box.width / 2, y: origin.y - box.top - box.height / 2 };
   const previous = menuItems.get(control);
-  let current;
-  if (previous?.surface.playState === 'running') {
+  const progress = previous?.surface.effect.getComputedTiming().progress;
+  const current = interrupting && progress != null ? pigmentCapsuleState(previous.samples, progress) : undefined;
+  const frames = pigmentCapsuleFrames(open, {
+    width: box.width, height: box.height, anchor: pigmentUnit((origin.x - box.left) / box.width),
+    distance: Math.abs(origin.y - box.top - box.height / 2), gap,
+  }, current);
+  if (current) {
     const materialStyle = getComputedStyle(surface);
     const labelStyle = getComputedStyle(label);
-    const matrix = new DOMMatrixReadOnly(materialStyle.transform === 'none' ? undefined : materialStyle.transform);
-    current = {
-      remaining: distance.y ? Math.max(0, Math.min(1, matrix.m42 / distance.y)) : 0,
-      surface: { transform: materialStyle.transform, borderRadius: materialStyle.borderRadius, opacity: materialStyle.opacity },
-      label: { transform: labelStyle.transform, opacity: labelStyle.opacity },
-    };
+    const { top, bottom, left, right, opacity } = materialStyle;
+    frames.surface[0] = { offset: 0, top, bottom, left, right, opacity };
+    frames.label[0] = { offset: 0, transform: labelStyle.transform, opacity: labelStyle.opacity };
   }
   if (previous) cancelPigmentCapsule(previous);
-  const frames = pigmentCapsuleFrames(open, distance, current);
-  const timing = { duration: frames.duration, delay: current ? 0 : delay, fill: 'both' };
-  menuItems.set(control, { surface: surface.animate(frames.surface, timing), label: label.animate(frames.label, timing) });
+  const timing = { duration: frames.duration, delay: interrupting ? 0 : delay, fill: 'both' };
+  menuItems.set(control, { samples: frames.samples, surface: surface.animate(frames.surface, timing),
+    label: label.animate(frames.label, timing) });
 }
 
 function setOperationMenu(open, immediate = false, focus = true) {
@@ -3350,16 +3641,14 @@ function setOperationMenu(open, immediate = false, focus = true) {
     if (generation !== menuGeneration || menuOpen) return;
     operationDialog.close();
     operationDialog.before(operationFab);
-    fabAnimation?.cancel();
-    fabAnimation = undefined;
     for (const animation of menuItems.values()) cancelPigmentCapsule(animation);
     menuItems.clear();
     if (focus && !operationFab.hidden) operationFab.focus({ preventScroll: true });
   };
   if (immediate || reducedMotion.matches || typeof operationFab.animate !== 'function') {
+    fabAnimation?.cancel();
+    fabAnimation = undefined;
     if (open) {
-      fabAnimation?.cancel();
-      fabAnimation = undefined;
       for (const animation of menuItems.values()) cancelPigmentCapsule(animation);
       menuItems.clear();
       operationFab.style.transform = 'rotate(45deg)';
@@ -3371,7 +3660,7 @@ function setOperationMenu(open, immediate = false, focus = true) {
     return;
   }
 
-  const interrupting = Boolean(fabAnimation && fabAnimation.playState === 'running');
+  const interrupting = [...menuItems.values()].some(item => item.surface.playState === 'running');
   if (!fabAnimation) {
     fabAnimation = operationFab.animate(fabFrames, { duration: motion.fab, fill: 'both' });
     if (!open) {
@@ -3382,14 +3671,21 @@ function setOperationMenu(open, immediate = false, focus = true) {
   operationFab.style.removeProperty('transform');
   const fab = operationFab.getBoundingClientRect();
   const origin = { x: fab.left + fab.width / 2, y: fab.top + fab.height / 2 };
+  const gap = parseFloat(getComputedStyle(operationPanel).rowGap);
   for (const [index, control] of [...operationPanel.querySelectorAll('button, summary')]
     .filter(element => element.getClientRects().length &&
       (element.matches('summary') || !element.closest('details:not([open])'))).sort((a, b) => open ?
       b.offsetTop - a.offsetTop : a.offsetTop - b.offsetTop).entries()) {
-    animatePigmentCapsule(control, open, origin, interrupting ? 0 : index * (open ? pigment.menu.enterStagger : pigment.menu.exitStagger));
+    animatePigmentCapsule(control, open, origin, gap, index * (open ? pigment.menu.enterStagger : pigment.menu.exitStagger), interrupting);
   }
-  if (!open) Promise.allSettled([fabAnimation.finished,
-    ...[...menuItems.values()].flatMap(item => [item.surface.finished, item.label.finished])]).then(finish);
+  if (!open) {
+    Promise.allSettled([...menuItems.values()].map(item => item.surface.finished)).then(finish);
+    fabAnimation.finished.then(() => {
+      if (generation !== menuGeneration || menuOpen) return;
+      fabAnimation.cancel();
+      fabAnimation = undefined;
+    }, () => {});
+  }
 }
 
 operationFab.onclick = () => {
@@ -3405,7 +3701,12 @@ operationDialog.addEventListener('click', event => {
   if (event.target === operationDialog || event.target === operationPanel) setOperationMenu(false);
 });
 reducedMotion.addEventListener('change', () => {
-  if (reducedMotion.matches && operationDialog.open) setOperationMenu(menuOpen, true, false);
+  if (!reducedMotion.matches) return;
+  if (operationDialog.open) setOperationMenu(menuOpen, true, false);
+  else {
+    fabAnimation?.cancel();
+    fabAnimation = undefined;
+  }
 });
 $('otherOperations').addEventListener('toggle', event => {
   if (!event.currentTarget.open || reducedMotion.matches) return;
@@ -3437,9 +3738,13 @@ function transitionOperationDetail(element, outward) {
 }
 
 function animateConfirmedBalance(previous) {
-  if (reducedMotion.matches || activeView !== 'home' || $('totalBalance').textContent === previous) return;
-  $('totalBalance').animate([{ opacity: .64, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
-    { duration: motion.balance, easing: motion.ease });
+  if (reducedMotion.matches || activeView !== 'home') return;
+  for (const row of $('balances').querySelectorAll('.account-row')) {
+    const { currency, accountFund: fund } = row.dataset;
+    if ((previous[currency]?.[fund] ?? 0) === (state.balances[currency]?.[fund] ?? 0)) continue;
+    row.querySelector('.account-amount').animate([{ opacity: .64, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+      { duration: motion.balance, easing: motion.ease });
+  }
 }
 
 function horizontalDrag(target, visual, move, finish) {
@@ -3494,6 +3799,261 @@ for (const [region, shift] of [[document.querySelector('#account .month-controls
     shift(distance > 0 ? -1 : 1);
   });
 }
+
+const clipboardTypes = ['guest', 'handover', 'transfer', 'expense', 'advance', 'extraAdvance'];
+let clipboardImport;
+
+function openClipboardImport() {
+  if (!state.initialized || !can('finance.operate') || pending) return;
+  clipboardImport = { back: activeView, text: '' };
+  $('clipboardText').value = '';
+  renderClipboardImport();
+  view('clipboardImport');
+  readImportClipboard();
+}
+
+async function readImportClipboard() {
+  const session = clipboardImport;
+  const field = $('clipboardText');
+  const previous = field.value;
+  try {
+    const text = await navigator.clipboard?.readText();
+    if (session !== clipboardImport || activeView !== 'clipboardImport' || previous !== field.value) return;
+    if (text?.trim()) {
+      field.value = text.slice(0, field.maxLength);
+      if (text.length > field.maxLength) {
+        $('clipboardMessage').textContent = 'Текст превышает 16 000 символов. Вставьте нужный фрагмент вручную.';
+        field.value = previous;
+        return;
+      }
+      await analyzeClipboard();
+      return;
+    }
+  } catch { /* The same form supports manual paste on WebKit and in Telegram. */ }
+  if (session === clipboardImport && activeView === 'clipboardImport') {
+    $('clipboardMessage').textContent = 'Вставьте скопированный текст в поле.';
+  }
+}
+
+function clipboardRecord(entry, type) {
+  const { money: payment, dates, items } = entry;
+  const currency = payment.currency;
+  const address = { addressId: entry.address?.id || '', addressLabel: entry.address?.name || '' };
+  const common = { type, currency, rate: entry.rate || '', amount: payment.amount };
+  const notes = [...entry.notes];
+  if (type !== 'guest' && dates) notes.unshift('Даты проживания: ' + dates.text);
+  if (!['expense', 'advance', 'extraAdvance'].includes(type) && entry.approvedBy) notes.push('Согласовано: ' + entry.approvedBy);
+  const comment = notes.join('\n');
+  if (type !== 'guest') return {
+    ...common, ...address, comment, fund: entry.fund || '', purpose: entry.purpose || '',
+    approvedBy: entry.approvedBy || '',
+  };
+
+  const scale = state.currencyScales[currency];
+  const positive = items.filter(item => !item.included && item.sign !== '-');
+  const components = [payment.amount, ...positive.map(item => item.amount)].map(value => decimalMinor072(value, scale));
+  const gross = components.reduce((total, value) => total + (value ?? 0), 0);
+  const digits = String(gross).padStart((scale ?? 0) + 1, '0');
+  const amount = positive.length && components.every(value => value != null) && Number.isSafeInteger(gross)
+    ? scale ? digits.slice(0, -scale) + '.' + digits.slice(-scale) : digits
+    : positive.length ? '' : payment.amount;
+  return {
+    type, ...address, comment, start: dates?.start || '', end: dates?.end || '',
+    payments: [{ currency, rate: common.rate, amount, serviceOnly: entry.serviceOnly || payment.amount === '0' ? 'yes' : '' }],
+    items: items.map(item => {
+      const code = item.included ? currency : item.currency;
+      const { service, quantity } = item;
+      if (item.sign === '-') return { type: 'deduction', name: item.tail.replace(/^вычет\s*:\s*/i, ''),
+        currency: code, amount: item.amount };
+      const fixedMinor = service?.unitMinor * (service?.priceType === 'per_unit' ? Number(quantity) : 1);
+      if (service && (service.priceType === 'variable' && !item.included ||
+          service.unitMinor != null && (code !== 'RUB' || decimalMinor072(item.amount, scale) === fixedMinor))) {
+        return { type: 'catalog', serviceId: service.id, quote: service.quote, lineId: getId(), quantity,
+          currency: code, amount: item.amount || '', included: item.included ? 'yes' : '' };
+      }
+      return { type: 'service', name: item.tail, currency: code || '', amount: item.amount || '' };
+    }),
+  };
+}
+
+async function clipboardFingerprint(value) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function analyzeClipboard() {
+  const session = clipboardImport;
+  const text = $('clipboardText').value.trim();
+  if (!text || !session || pending) return;
+  const parsed = parseClipboardReport(text, {
+    scales: state.currencyScales, addresses: state.addresses, catalog: state.services || [], minor: decimalMinor072,
+  });
+  if (parsed.entries.length > 50) {
+    $('clipboardMessage').textContent = 'Распознано больше 50 операций. Разделите текст на части.';
+    return;
+  }
+  const history = new Set((loadLocal('clipboard-seen') || []));
+  const inText = new Set();
+  const known = new Set(state.operations.map(operation => clipboardIdentity(operation.text || '')));
+  for (const entry of parsed.entries) {
+    const source = clipboardIdentity(entry.lines.join('\n'));
+    entry.fingerprint = await clipboardFingerprint(source);
+    entry.duplicate = history.has(entry.fingerprint) || inText.has(entry.fingerprint) || known.has(source);
+    inText.add(entry.fingerprint);
+  }
+  if (clipboardImport !== session || $('clipboardText').value.trim() !== text) return;
+  if (!parsed.entries.length) {
+    $('clipboardMessage').textContent = 'Не удалось распознать операции. Проверьте сумму, знак и формат текста.';
+    return;
+  }
+  Object.assign(session, parsed, { text });
+  renderClipboardImport();
+}
+
+function clipboardWarnings(entry) {
+  const { amount, currency } = entry.money;
+  const warnings = [...entry.warnings];
+  if (!entry.type) warnings.push('Укажите тип операции.');
+  if (!currency) warnings.push('Укажите валюту.');
+  if (currency && decimalMinor072(amount, state.currencyScales[currency]) === null) warnings.push('Проверьте точность суммы.');
+  if (currency && currency !== 'RUB' && !(decimalMinor072(entry.rate, 6) > 0)) warnings.push('Уточните курс к рублю.');
+  if (entry.type === 'handover' && !entry.fund) warnings.push('Выберите источник сдачи.');
+  if (entry.address && !entry.address.id) warnings.push('Выберите адрес из справочника: ' + entry.address.name);
+  if (entry.type === 'guest' && entry.dates && !entry.dates.start) warnings.push('Уточните даты и год: ' + entry.dates.text);
+  return warnings;
+}
+
+function renderClipboardImport() {
+  const session = clipboardImport;
+  if (!session) return;
+  const review = Boolean(session.entries);
+  $('clipboardInput').hidden = review;
+  $('clipboardReview').hidden = !review;
+  $('clipboardMessage').textContent = '';
+  if (!review) return;
+  $('clipboardOriginal').textContent = session.text;
+  $('clipboardChecks').replaceChildren(...[
+    ...session.warnings,
+    ...session.unresolved.map(line => 'Строка для проверки: ' + line),
+    ...session.totals.map(({ line }) => 'Сверка: ' + line),
+  ].map(text => node('p', text)));
+  $('clipboardChecksPanel').hidden = !$('clipboardChecks').childElementCount;
+  $('clipboardList').replaceChildren(...session.entries.map((entry, index) => {
+    const card = node('li', '', 'clipboard-preview');
+    card.dataset.radiusSurface = '';
+    operationTone(card, entry.type || 'system');
+    const { type, amount, currency } = entry.operation || { type: entry.type, ...entry.money };
+    const title = node('h3', labels[type] || 'Уточнить тип операции');
+    const payment = entry.operation?.payments?.[0];
+    const value = payment ? [payment.amount, payment.currency] : [amount, currency];
+    const headline = node('div', '', 'clipboard-headline');
+    const sign = entry.reviewed ? ['handover', 'expense'].includes(type) ? '−' :
+      type === 'transfer' ? '' : '+' : entry.money.sign || (type === 'handover' ? '−' : '');
+    headline.append(title, node('strong', [sign.replace('-', '−') + value[0], value[1]].filter(Boolean).join(' ')));
+    card.append(headline);
+    const warnings = entry.reviewed ? [] : clipboardWarnings(entry);
+    if (entry.duplicate) warnings.push('Возможный повтор импорта. Сверьте операцию с историей.');
+    if (entry.linkedTo != null && !session.entries[entry.linkedTo].posted) warnings.push('Сначала подтвердите связанное получение от гостя.');
+    if (entry.posted) {
+      card.append(node('p', 'Проведено'));
+      return card;
+    }
+    if (warnings.length) card.append(node('p', warnings.join(' '), 'clipboard-warning'));
+    const actions = node('div', '', 'clipboard-actions');
+    if (!entry.type) {
+      const label = node('label', 'Тип операции');
+      const select = node('select');
+      select.add(new Option('Выбрать', ''));
+      for (const kind of clipboardTypes) select.add(new Option(labels[kind], kind));
+      select.onchange = () => { entry.chosenType = select.value; };
+      select.value = entry.chosenType || '';
+      label.append(select);
+      card.append(label);
+    }
+    const edit = button(entry.reviewed ? 'Исправить' : 'Проверить поля', () => editClipboardEntry(index));
+    edit.disabled = Boolean(pending);
+    const post = button('Провести операцию', () => run(() => postClipboardEntry(index)), false);
+    post.disabled = Boolean(pending) || !entry.reviewed || entry.linkedTo != null && !session.entries[entry.linkedTo].posted;
+    actions.append(edit, post);
+    card.append(actions);
+    return card;
+  }));
+}
+
+function editClipboardEntry(index) {
+  const entry = clipboardImport.entries[index];
+  const type = entry.chosenType || entry.type;
+  if (!type) return status('Выберите тип операции.', true);
+  if (pending || !can('finance.operate')) return;
+  editing = { importIndex: index, operation: entry.operation ? structuredClone(entry.operation) : clipboardRecord(entry, type) };
+  formBack = 'clipboardImport';
+  renderForm();
+}
+
+function reviewClipboardEditor() {
+  if (!clipboardImport || !can('finance.operate') || pending) return;
+  const { operation, importIndex } = editing;
+  const entry = clipboardImport.entries[importIndex];
+  if ((operation.type === 'guest' || operation.type === 'expense') && operation.addressLabel && !operation.addressId) {
+    return status('Выберите адрес из справочника или очистите необязательное поле.', true);
+  }
+  const amounts = operation.type === 'guest' ? operation.payments : [operation];
+  if (amounts.some(item => !(enteredMinor(item.amount, item.currency) > 0))) {
+    return status('Укажите положительную сумму и валюту с допустимой точностью.', true);
+  }
+  if (operation.type === 'guest' && entry.dates && (!operation.start || !operation.end)) {
+    return status('Уточните даты проживания, включая год.', true);
+  }
+  entry.operation = structuredClone(operation);
+  entry.reviewed = true;
+  editing = null;
+  status('');
+  renderClipboardImport();
+  view('clipboardImport');
+}
+
+async function postClipboardEntry(index) {
+  const entry = clipboardImport?.entries[index];
+  if (!entry || entry.posted || !entry.reviewed || pending || !can('finance.operate') ||
+      entry.linkedTo != null && !clipboardImport.entries[entry.linkedTo].posted) return;
+  const seen = (loadLocal('clipboard-seen') || []).includes(entry.fingerprint);
+  if ((entry.duplicate || seen) && !window.confirm('Эта операция похожа на уже импортированную. Провести её ещё раз?')) return;
+  await submitRequest('operation.add', { operation: entry.operation }, 'clipboardImport',
+    { clipboardIndex: index, clipboardFingerprint: entry.fingerprint });
+  renderClipboardImport();
+}
+
+function confirmClipboardEntry(request) {
+  const { clipboardIndex, clipboardFingerprint } = request;
+  const seen = loadLocal('clipboard-seen') || [];
+  saveLocal('clipboard-seen', [...seen.filter(value => value !== clipboardFingerprint), clipboardFingerprint].slice(-150));
+  const entry = clipboardImport?.entries?.[clipboardIndex];
+  if (entry?.fingerprint === clipboardFingerprint) entry.posted = true;
+}
+
+$('importFromClipboard').onclick = openClipboardImport;
+$('readClipboard').onclick = readImportClipboard;
+$('clipboardInput').onsubmit = event => {
+  event.preventDefault();
+  analyzeClipboard().catch(() => { $('clipboardMessage').textContent = 'Не удалось проверить текст. Повторите попытку.'; });
+};
+$('clipboardBack').onclick = () => {
+  if (!clipboardImport) return;
+  const { back } = clipboardImport;
+  clipboardImport = undefined;
+  editing = null;
+  $('clipboardInput').reset();
+  $('clipboardOriginal').textContent = '';
+  $('clipboardList').replaceChildren();
+  $('clipboardChecks').replaceChildren();
+  view(back);
+};
+$('clipboardUseAnother').onclick = () => {
+  if (!clipboardImport || pending) return;
+  clipboardImport = { back: clipboardImport.back };
+  renderClipboardImport();
+  $('clipboardText').focus();
+};
 
 const radiusSurfaces = '[data-radius-surface], .card:not(#editor), fieldset, dialog';
 const radiusElements = radiusSurfaces + ', button, input:not([type=checkbox], [type=radio], [type=hidden]), ' +
