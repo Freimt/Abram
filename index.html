@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
-<meta name="abram-build" content="30daa1752320">
+<meta name="abram-build" content="aa6d08bd4fd8">
 <title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;--abram-radius-base:var(--abram-radius-card);margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
 
@@ -309,7 +309,7 @@ body {
 .filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
 .filter-fields label:last-child { grid-column: 1 / -1; }
 #feedFilters select { min-width: 0; padding-inline: 8px; }
-.feed-day { margin-top: var(--abram-space-3); }
+.feed-day { margin-top: var(--abram-space-3); padding-inline-start: var(--abram-space-1); }
 .feed-day h3 { color: var(--abram-muted); margin: 0 0 var(--abram-space-05); font-size: var(--abram-small); }
 .feed-row { padding: 0; border: 0; }
 .feed-row + .feed-row { margin-top: var(--abram-space-05); }
@@ -491,6 +491,12 @@ body {
   --abram-pigment-blue-middle: #30404f;
   --abram-pigment-blue-lower: #2c3742;
   --abram-pigment-blue-edge: #2b333c;
+  --abram-pigment-flat-light: #394d60;
+  --abram-pigment-flat-upper: #354655;
+  --abram-pigment-flat-middle: #303d49;
+  --abram-pigment-flat-lower: #2c363f;
+  --abram-pigment-nav-shadow-alpha: .28;
+  --abram-pigment-nav-shadow-offset: 4px;
   --abram-pigment-optical: rgba(155, 196, 230, .16);
   --abram-pigment-meniscus: rgba(161, 206, 255, .13);
   --abram-pigment-nav-text: #a1ceff;
@@ -512,10 +518,23 @@ body {
   margin: calc(-.5 * var(--abram-pigment-nav-diameter)) 0 0 calc(-.5 * var(--abram-pigment-nav-diameter));
   border-radius: 50%;
   pointer-events: none;
+  background: radial-gradient(ellipse at 38% 30%, var(--abram-pigment-flat-light),
+    var(--abram-pigment-flat-upper) 35%, var(--abram-pigment-flat-middle) 65%,
+    var(--abram-pigment-flat-lower) 85%, var(--abram-pigment-blue-edge));
+  box-shadow: 0 var(--abram-pigment-nav-shadow-offset) 10px
+    rgb(0 0 0 / calc(var(--abram-nav-lift, 0) * var(--abram-pigment-nav-shadow-alpha)));
+}
+
+.pigment-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--abram-nav-lift, 0);
   background:
     radial-gradient(ellipse at 38% 30%, var(--abram-pigment-optical), transparent 66%),
-    linear-gradient(155deg, var(--abram-pigment-blue-light), var(--abram-pigment-blue-upper) 29%,
-      var(--abram-pigment-blue-middle) 57%, var(--abram-pigment-blue-lower) 79%, var(--abram-pigment-blue-edge));
+    radial-gradient(ellipse at 38% 30%, var(--abram-pigment-blue-light), var(--abram-pigment-blue-upper) 35%,
+      var(--abram-pigment-blue-middle) 65%, var(--abram-pigment-blue-lower) 85%, var(--abram-pigment-blue-edge));
   box-shadow: inset 0 1px 2px var(--abram-pigment-meniscus), inset 0 -2px 3px #151b2440;
 }
 
@@ -3245,6 +3264,7 @@ function feedRow071(row, account, reports) {
     }
   } else {
     const line = node('div', '', 'movement-open');
+    line.dataset.radiusSurface = '';
     operationTone(line, tone);
     line.append(badge, description, amounts);
     item.append(line);
@@ -3309,6 +3329,7 @@ const pigment = Object.freeze({
   maxLag: 2.7,
   stretch: .48,
   centerLag: .43,
+  surface: { lead: 40, raise: 3, riseTime: 22, fallTime: 65, lagThreshold: 2, fullLag: 12, settleEpsilon: .005 },
   menu: { enter: 280, enterStagger: 25, exit: 200, exitStagger: 20, maxVerticalStretch: 1.6 },
 });
 
@@ -3327,7 +3348,15 @@ function pigmentShape(position, tail, radius) {
     a, b: radius * Math.sqrt(radius / a) };
 }
 
+function pigmentSurfaceLift(lift, lag, elapsed, target) {
+  const { lagThreshold, fullLag, riseTime, fallTime } = pigment.surface;
+  const distance = Math.abs(lag);
+  if (distance > lagThreshold) target = Math.max(target, Math.min(1, distance / fullLag));
+  return pigmentTail(lift, target, elapsed, target > lift ? riseTime : fallTime);
+}
+
 const pigmentUnit = value => Math.max(0, Math.min(1, value));
+const pigmentTravelProgress = (elapsed, lead) => pigmentUnit((elapsed - lead) / pigment.travel);
 const pigmentMix = (start, end, progress) => start + (end - start) * progress;
 const pigmentMenuViscosity = distance => Math.max(14, 34 - distance * .075);
 
@@ -3405,7 +3434,9 @@ function closestNavigationSlot(slots, x) {
 function paintNavigation(frame, radius) {
   renderedNavigation = frame;
   const shape = pigmentShape(frame.x, frame.tail, radius);
-  navigationPigment.style.transform = 'translate3d(' + shape.x + 'px, ' + frame.y + 'px, 0) scale(' +
+  const y = frame.y - frame.lift * pigment.surface.raise;
+  navigationPigment.style.setProperty('--abram-nav-lift', frame.lift);
+  navigationPigment.style.transform = 'translate3d(' + shape.x + 'px, ' + y + 'px, 0) scale(' +
     shape.a / radius + ', ' + shape.b / radius + ')';
   navigationButtons.forEach((button, index) => button.style.setProperty('--abram-nav-tone', frame.tones[index] * 100 + '%'));
   personalNavigation.dataset.pigmentReady = '';
@@ -3437,7 +3468,7 @@ function updateNavigationPigment(animate = false) {
   const tones = navigationButtons.map(tab => Number(tab === target.button));
   const start = renderedNavigation;
   stopNavigationFrame();
-  const atRest = { x: target.x, y: target.y, tail: target.x, tones };
+  const atRest = { x: target.x, y: target.y, tail: target.x, lift: 0, tones };
   if (!animate || reducedMotion.matches || !start) {
     paintNavigation(atRest, radius);
     return;
@@ -3445,20 +3476,24 @@ function updateNavigationPigment(animate = false) {
 
   const viscosity = pigmentViscosity(Math.abs(slots.indexOf(target) - slots.indexOf(closestNavigationSlot(slots, start.x))));
   const started = performance.now();
+  const travelling = start.x !== target.x || start.y !== target.y;
+  const lead = travelling && start.lift <= pigment.surface.settleEpsilon ? pigment.surface.lead : 0;
   let previous = started;
-  let tail = start.tail;
+  let { tail, lift } = start;
   const tick = time => {
-    const progress = Math.min(1, Math.max(0, (time - started) / pigment.travel));
+    const elapsed = Math.max(0, time - previous);
+    const progress = travelling ? pigmentTravelProgress(time - started, lead) : 1;
     const ease = pigmentEase(progress);
     const x = start.x + (target.x - start.x) * ease;
-    tail = pigmentTail(tail, x, Math.max(0, time - previous), viscosity);
+    tail = pigmentTail(tail, x, elapsed, viscosity);
+    lift = pigmentSurfaceLift(lift, x - tail, elapsed, Number(progress < 1));
     previous = time;
-    if (progress === 1 && Math.abs(x - tail) < pigment.settleEpsilon) {
+    if (progress === 1 && Math.abs(x - tail) < pigment.settleEpsilon && lift < pigment.surface.settleEpsilon) {
       paintNavigation(atRest, radius);
       navigationFrame = undefined;
       return;
     }
-    paintNavigation({ x, y: start.y + (target.y - start.y) * ease, tail,
+    paintNavigation({ x, y: start.y + (target.y - start.y) * ease, tail, lift,
       tones: tones.map((tone, index) => start.tones[index] + (tone - start.tones[index]) * ease) }, radius);
     navigationFrame = requestAnimationFrame(tick);
   };
@@ -3476,8 +3511,10 @@ function scheduleNavigationDrag(pointer) {
     navigationFrame = undefined;
     if (navigationPointer !== pointer) return;
     const x = dragNavigationPosition(pointer);
-    const tail = reducedMotion.matches ? x :
-      pigmentTail(renderedNavigation.tail, x, Math.max(0, time - pointer.previous), pigmentViscosity(1));
+    const elapsed = Math.max(0, time - pointer.previous);
+    const tail = reducedMotion.matches ? x : pigmentTail(renderedNavigation.tail, x, elapsed, pigmentViscosity(1));
+    const rising = reducedMotion.matches ? 0 : pigmentSurfaceLift(renderedNavigation.lift, x - tail, elapsed, 1);
+    const lift = 1 - rising < pigment.surface.settleEpsilon ? 1 : rising;
     pointer.previous = time;
     const right = pointer.slots.findIndex(slot => slot.x > x);
     const tones = navigationButtons.map(() => 0);
@@ -3488,8 +3525,8 @@ function scheduleNavigationDrag(pointer) {
       tones[next.index] = (x - left.x) / (next.x - left.x);
       tones[left.index] = 1 - tones[next.index];
     }
-    paintNavigation({ x, y: renderedNavigation.y, tail, tones }, pointer.radius);
-    if (Math.abs(x - tail) >= pigment.settleEpsilon) scheduleNavigationDrag(pointer);
+    paintNavigation({ x, y: renderedNavigation.y, tail, lift, tones }, pointer.radius);
+    if (!reducedMotion.matches && (Math.abs(x - tail) >= pigment.settleEpsilon || lift < 1)) scheduleNavigationDrag(pointer);
   };
   navigationFrame = requestAnimationFrame(tick);
 }
@@ -3558,7 +3595,10 @@ personalNavigation.addEventListener('click', event => {
 const navigationLayout = new ResizeObserver(() => updateNavigationPigment());
 [personalNavigation, ...navigationButtons].forEach(element => navigationLayout.observe(element));
 window.addEventListener('resize', () => updateNavigationPigment());
-reducedMotion.addEventListener('change', () => updateNavigationPigment());
+reducedMotion.addEventListener('change', () => {
+  if (navigationPointer?.dragging) scheduleNavigationDrag(navigationPointer);
+  else updateNavigationPigment();
+});
 
 const operationDialog = $('operationMenu');
 const operationPanel = $('operationMenuPanel');
