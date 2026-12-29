@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
-<meta name="abram-build" content="fcc99e256f03">
+<meta name="abram-build" content="8362103d427a">
 <title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;--abram-radius-base:var(--abram-radius-card);margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
 
@@ -140,8 +140,7 @@ body {
   padding-bottom: var(--abram-fab-clearance);
   scroll-padding-bottom: var(--abram-fab-clearance);
 }
-.personal[data-view="detail"] #detail, .personal[data-view="reports"] #reports,
-.personal[data-view="more"] #more { margin-top: calc(var(--abram-top) + var(--abram-space-15)); }
+.personal[data-view="detail"] #detail { margin-top: calc(var(--abram-top) + var(--abram-space-15)); }
 .personal #feedback { position: sticky; top: var(--abram-top); z-index: 4; }
 .personal #status { margin: var(--abram-space-1) 0 0; padding: var(--abram-space-1) var(--abram-space-15); min-height: auto; --abram-radius-base: var(--abram-radius-compact); background: var(--abram-panel); color: var(--abram-text); font-size: var(--abram-small); box-shadow: var(--abram-shadow-sticky); }
 .personal #status.status-error { color: var(--abram-danger); }
@@ -176,15 +175,28 @@ body {
   pointer-events: none;
   clip-path: inset(0 max(0px, calc((100% - var(--abram-page)) / 2)));
 }
-#spatialLayers .spatial-departing {
-  position: absolute;
-  top: var(--spatial-top);
-  left: var(--spatial-left);
-  width: var(--spatial-width);
-  margin: 0;
-  background-color: var(--abram-bg);
+#spatialViewport {
+  --spatial-left-inset: calc(var(--abram-gutter) + var(--abram-left));
+  --spatial-right-inset: calc(var(--abram-gutter) + var(--abram-right));
+  margin-inline: calc(-1 * var(--spatial-left-inset)) calc(-1 * var(--spatial-right-inset));
+  overflow: clip;
+  overflow-anchor: none;
 }
-.spatial-arriving { position: relative; z-index: 3; background-color: var(--abram-bg); }
+#spatialTrack { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; }
+#spatialViewport[data-moving] { min-height: calc(100dvh - var(--abram-nav-inset) - var(--abram-fab-clearance)); }
+.spatial-slot {
+  position: relative;
+  min-width: 0;
+  padding-inline: var(--spatial-left-inset) var(--spatial-right-inset);
+  overflow: clip;
+}
+.spatial-slot:has(> :is(#reports, #more)) { padding-top: calc(var(--abram-top) + var(--abram-space-15)); }
+.spatial-slot:not([data-active]) > section {
+  position: absolute;
+  inset-inline: var(--spatial-left-inset) var(--spatial-right-inset);
+  transform: translateY(var(--spatial-scroll-offset, 0px));
+}
+#spatialViewport:not([data-moving]) .spatial-slot:not([data-active]) { visibility: hidden; }
 .spatial-shared-hidden { visibility: hidden; }
 .spatial-object { position: absolute; }
 .spatial-object-paint { position: absolute; inset: 0; }
@@ -225,7 +237,9 @@ body {
 .account-row .account-name { font-size: clamp(15px, 4.4vw, 17px); font-weight: 540; line-height: 1.2; }
 .account-row .account-amount { font-size: clamp(24px, 7.5vw, 32px); line-height: 1.1; font-weight: var(--abram-weight-amount); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
 .account-row > .icon:not(.account-icon) { width: var(--abram-space-2); height: var(--abram-space-2); color: var(--abram-muted); }
-#resumeDraft { width: auto; margin: var(--abram-space-2) 0 0; padding-inline: var(--abram-space-2); }
+#draftActions { margin-top: var(--abram-space-2); }
+#draftActions button { width: auto; margin: 0; }
+#discardDraft { color: var(--abram-danger); }
 #zeroAccounts summary { color: var(--abram-blue); font-size: 14px; }
 
 #personalNav {
@@ -434,6 +448,16 @@ body {
 .editor-toolbar h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .editor-toolbar button { width: auto; margin: 0; min-height: var(--abram-touch-target); padding: var(--abram-space-05) var(--abram-space-1); font-size: 14px; }
 .editor-toolbar .icon-control { justify-self: start; width: var(--abram-touch-target); }
+#editorSurface {
+  --abram-radius-base: var(--abram-pigment-capsule-radius);
+  background-color: transparent;
+  background-image: var(--abram-pigment-surface);
+  box-shadow: var(--abram-pigment-shadow);
+  padding-inline: var(--abram-space-1);
+}
+.editor-identity { display: flex; align-items: center; gap: var(--abram-space-1); min-width: 0; color: var(--abram-pigment-label-color); }
+.editor-identity .icon { width: 18px; height: 18px; flex: none; }
+.editor-identity > [data-spatial-part="icon"] { display: inline-flex; flex: none; }
 #fields { display: grid; gap: var(--abram-space-15); padding-block: var(--abram-space-1); }
 #fields > fieldset, #fields > details, .amount-currency > * { min-width: 0; }
 #fields fieldset { margin: 0; padding: var(--abram-space-1); border: 0; --abram-radius-base: var(--abram-radius-compact); background: var(--abram-panel); }
@@ -607,17 +631,21 @@ body {
   font-size: 14px;
   line-height: 1.25;
 }
-.pigment-capsule[data-operation-tone="guest"] {
+.pigment-material {
+  --abram-pigment-surface: radial-gradient(ellipse at 38% 30%, var(--abram-pigment-center), var(--abram-pigment-edge) 100%);
+  --abram-pigment-shadow: inset 0 1px 2px var(--abram-pigment-meniscus), var(--abram-shadow-capsule);
+}
+.pigment-material[data-operation-tone="guest"] {
   --abram-pigment-center: #594d32;
   --abram-pigment-edge: #332d22;
   --abram-pigment-label-color: #dfc58b;
 }
-.pigment-capsule[data-operation-tone="handover"] {
+.pigment-material[data-operation-tone="handover"] {
   --abram-pigment-center: #365646;
   --abram-pigment-edge: #26382e;
   --abram-pigment-label-color: #9cc8ab;
 }
-.pigment-capsule[data-operation-tone="expense"] {
+.pigment-material[data-operation-tone="expense"] {
   --abram-pigment-center: #543c3c;
   --abram-pigment-edge: #33292a;
   --abram-pigment-label-color: #dca9a8;
@@ -627,8 +655,8 @@ body {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(ellipse at 38% 30%, var(--abram-pigment-center), var(--abram-pigment-edge) 100%);
-  box-shadow: inset 0 1px 2px var(--abram-pigment-meniscus), var(--abram-shadow-capsule);
+  background-image: var(--abram-pigment-surface);
+  box-shadow: var(--abram-pigment-shadow);
 }
 .pigment-capsule-label {
   position: relative;
@@ -709,6 +737,8 @@ body {
 </section>
 <div id="personalSpace">
 <p id="legacyDraft" class="muted" hidden>На этом устройстве остался черновик версии 0.4. Сверьте его с историей перед повторным вводом. Abram 0.5 не отправляет этот черновик автоматически.</p>
+<div id="spatialViewport"><div id="spatialTrack">
+<div class="spatial-slot" data-active>
 <section id="home">
 <section class="accounts-overview screen-band" aria-labelledby="accountsOverviewTitle">
   <h2 id="accountsOverviewTitle">Счета</h2>
@@ -718,7 +748,10 @@ body {
 <h2 id="accountsTitle" class="sr-only">Счета по валютам</h2>
 <div id="balances"></div>
 <details id="zeroAccounts" hidden><summary>Счета с нулевым остатком</summary><div id="zeroBalanceList"></div></details>
-<button id="resumeDraft" class="secondary" type="button" hidden>Продолжить черновик</button>
+<div id="draftActions" class="button-row" data-radius-surface="group" hidden>
+  <button id="resumeDraft" class="secondary" type="button">Продолжить черновик</button>
+  <button id="discardDraft" class="secondary" type="button">Удалить черновик</button>
+</div>
 <section class="cash-due" data-radius-surface aria-labelledby="cashDueTitle"><h3 id="cashDueTitle">К сдаче в кассу</h3><div id="cashDue"></div></section>
 <details id="fundMovement" class="card fund-movement" hidden>
   <summary>Сдано <span id="handedTotal" class="movement-amounts"></span></summary>
@@ -729,29 +762,9 @@ body {
 </details>
 </section>
 </section>
-<section id="clipboardImport" aria-labelledby="clipboardTitle" hidden>
-  <div class="editor-toolbar"><button type="button" class="icon-control" id="clipboardBack" aria-label="Назад"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
-    <h2 id="clipboardTitle">Вставить из буфера</h2></div>
-  <form id="clipboardInput">
-    <label>Текст отчёта или сообщения<textarea id="clipboardText" rows="7" maxlength="16000" required></textarea></label>
-    <p id="clipboardMessage" role="status" class="muted"></p>
-    <div class="clipboard-actions"><button type="submit">Распознать</button><button type="button" id="readClipboard" class="secondary">Прочитать буфер</button></div>
-  </form>
-  <div id="clipboardReview" hidden>
-    <ul id="clipboardList"></ul>
-    <details id="clipboardChecksPanel"><summary>Строки для сверки</summary><div id="clipboardChecks"></div></details>
-    <details><summary>Исходный текст</summary><pre id="clipboardOriginal" data-radius-surface></pre></details>
-    <button id="clipboardUseAnother" type="button" class="secondary">Изменить исходный текст</button>
-  </div>
-</section>
-<section id="editor" class="card" hidden>
-<form id="operationForm">
-<div class="editor-toolbar"><button type="button" class="icon-control" id="closeForm" aria-label="Назад"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
-<h2 id="editorTitle"></h2><button type="submit" id="saveOperation">Сохранить</button></div>
-<div id="fields"></div>
-</form>
-</section>
-<section id="history" hidden>
+</div>
+<div class="spatial-slot" inert>
+<section id="history">
 <div class="screen-band feed-toolbar">
 <div class="toolbar-title"><h2>Операции</h2><span id="feedBalance" aria-label="Общий рублёвый баланс"></span></div>
 <div class="feed-controls">
@@ -776,6 +789,45 @@ body {
 <button id="moreHistory" class="secondary" type="button" hidden>Показать ещё</button>
 <div id="cancelOptions" hidden><label>Причина отмены<input id="cancelReason" maxlength="300"></label><button id="previewCancel">Предпросмотр отмены</button></div>
 </section>
+</div>
+<div class="spatial-slot" inert>
+<section id="reports">
+<section id="reportQueue" class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
+<section id="reportHistory" class="card"><h2>Отчёты</h2><div id="reportList"></div></section>
+<p id="reportUnavailable" class="muted" hidden>Отчёты недоступны.</p>
+</section>
+</div>
+<div class="spatial-slot" inert>
+<section id="more" class="profile">
+<h2>Ещё</h2><dl><div><dt>Пользователь</dt><dd id="profileName"></dd></div><div><dt>Роль</dt><dd id="profileRole"></dd></div>
+<div id="profileModeRow" hidden><dt>Режим владельца</dt><dd id="profileMode"></dd></div>
+<div><dt>Версия приложения</dt><dd id="profileVersion"></dd></div></dl><div id="profileControls"></div>
+</section>
+</div>
+</div></div>
+<section id="clipboardImport" aria-labelledby="clipboardTitle" hidden>
+  <div class="editor-toolbar"><button type="button" class="icon-control" id="clipboardBack" aria-label="Назад"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+    <h2 id="clipboardTitle">Вставить из буфера</h2></div>
+  <form id="clipboardInput">
+    <label>Текст отчёта или сообщения<textarea id="clipboardText" rows="7" maxlength="16000" required></textarea></label>
+    <p id="clipboardMessage" role="status" class="muted"></p>
+    <div class="clipboard-actions"><button type="submit">Распознать</button><button type="button" id="readClipboard" class="secondary">Прочитать буфер</button></div>
+  </form>
+  <div id="clipboardReview" hidden>
+    <ul id="clipboardList"></ul>
+    <details id="clipboardChecksPanel"><summary>Строки для сверки</summary><div id="clipboardChecks"></div></details>
+    <details><summary>Исходный текст</summary><pre id="clipboardOriginal" data-radius-surface></pre></details>
+    <button id="clipboardUseAnother" type="button" class="secondary">Изменить исходный текст</button>
+  </div>
+</section>
+<section id="editor" class="card" hidden>
+<form id="operationForm">
+<div id="editorSurface" class="editor-toolbar pigment-material" data-radius-surface><button type="button" class="icon-control" id="closeForm" aria-label="Назад"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+<div class="editor-identity"><span id="editorIcon" data-spatial-part="icon"></span><h2 id="editorTitle" data-spatial-part="title"></h2></div>
+<button type="submit" id="saveOperation">Сохранить</button></div>
+<div id="fields"></div>
+</form>
+</section>
 <section id="account" hidden>
 <div id="accountToolbar" class="screen-band account-toolbar" data-pigment data-radius-surface>
 <button id="closeAccount" class="icon-control" type="button" aria-label="К счетам"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
@@ -790,15 +842,6 @@ body {
 <div id="accountHistoryList"></div>
 <button id="moreAccountHistory" class="secondary" type="button" hidden>Показать ещё</button>
 </div>
-</section>
-<section id="reports" hidden>
-<section id="reportQueue" class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
-<section class="card"><h2>Отчёты</h2><div id="reportList"></div></section>
-</section>
-<section id="more" class="profile" hidden>
-<h2>Ещё</h2><dl><div><dt>Пользователь</dt><dd id="profileName"></dd></div><div><dt>Роль</dt><dd id="profileRole"></dd></div>
-<div id="profileModeRow" hidden><dt>Режим владельца</dt><dd id="profileMode"></dd></div>
-<div><dt>Версия приложения</dt><dd id="profileVersion"></dd></div></dl><div id="profileControls"></div>
 </section>
 <section id="detail" class="card" hidden>
 <div id="detailSurface" data-radius-surface><span id="detailIdentityIcon" class="movement-icon" data-spatial-part="icon" hidden></span><h2 id="detailTitle" data-spatial-part="title"></h2><div id="detailAmount" class="movement-amounts" data-spatial-part="amount" hidden></div></div>
@@ -904,6 +947,8 @@ let editing;
 let pending;
 let activeView = 'home';
 let formBack = 'home';
+let formMenuOrigin;
+const formIcons = { guest: 'in', handover: 'out', expense: 'out', transfer: 'operations', adjustment: 'sliders' };
 let accountFilter;
 let statusTimer;
 let refreshNoticeTimer;
@@ -1071,10 +1116,8 @@ function view(name, options) {
   const transition = spatialStartView(activeView, name, options);
   activeView = name;
   document.body.dataset.view = name;
-  for (const id of ['home', 'editor', 'history', 'account', 'reports', 'more', 'detail', 'clipboardImport']) {
-    const panel = $(id);
-    panel.hidden = id !== name && !spatialParked.has(panel);
-  }
+  spatialSelectTab(name);
+  for (const id of ['editor', 'account', 'detail', 'clipboardImport']) $(id).hidden = id !== name;
   if (state) updateAddOperation();
   if (name === 'home' && state) showDraftShortcut();
   if (name === 'history' && state) renderHistory();
@@ -1379,8 +1422,11 @@ function renderAll() {
   $('profileMode').textContent = employee.mode === 'Employee' ? 'Employee · сотрудник' : employee.mode || '';
   $('profileVersion').textContent = [$('appVersion').textContent, buildId?.slice(0, 7)].filter(Boolean).join(' · ');
   renderOperationButtons();
-  $('reportQueue').hidden = !can('report.manageOwn');
-  document.querySelector('[data-view="reports"]').hidden = !can('report.manageOwn');
+  const canReport = can('report.manageOwn');
+  $('reportQueue').hidden = !canReport;
+  $('reportHistory').hidden = !canReport;
+  $('reportUnavailable').hidden = canReport;
+  document.querySelector('[data-view="reports"]').hidden = !canReport;
   updateNavigationPigment();
   renderBalances();
   showDraftShortcut();
@@ -1392,7 +1438,7 @@ function renderAll() {
   if (!unreported.length) $('pendingList').append(node('p', 'Все операции уже включены в отчёты.', 'muted'));
   summaryTotals();
   if (activeView === 'history') renderHistory();
-  if (activeView === 'reports') renderReports();
+  if (canReport) renderReports();
   if (activeView === 'detail' && detailReportId) {
     const report = state.reports.find(item => item.id === detailReportId);
     if (report) showReport(report);
@@ -1440,6 +1486,12 @@ async function refresh(first = false, reloadTab = true) {
   }
   if (first) {
     pending = employee.role === 'accountant' ? null : loadLocal('request');
+    const saved = loadLocal('draft');
+    if (saved?.id && saved.originalContent == null && can('finance.operate')) {
+      try { await restoreHistoryOperation071(saved.id); } catch { /* Without the original revision, preserve possible user input. */ }
+      if (request !== stateRefresh) return;
+    }
+    readDraft();
     $('legacyDraft').hidden = !localStorage.getItem('abram.pending.' + employee.id);
   }
   if (changed || first || $('app').hidden) renderAll();
@@ -1510,6 +1562,7 @@ async function retryRequest() {
   if (!request.clipboardFingerprint && ['operation.add', 'operation.edit', 'adjustment.post'].includes(request.action)) {
     saveLocal('draft', null);
     editing = null;
+    formMenuOrigin = undefined;
   }
   if (request.action === 'operation.cancel') {
     setHistorySelection071(false);
@@ -1534,18 +1587,66 @@ async function retryRequest() {
   });
 }
 
+const draftFields = ['amount', 'actual', 'reason', 'addressId', 'addressLabel', 'start', 'end',
+  'purpose', 'comment', 'approvedBy', 'documentUrl'];
+const draftText = value => String(value ?? '').trim();
+const draftRate = record => record.currency && record.currency !== 'RUB' ? draftText(record.rate) : '';
+
+function draftContent(data, isEdit = false, legacy = false) {
+  const fields = Object.fromEntries(draftFields.map(key => [key, draftText(data[key])]).filter(([, value]) => value));
+  const rate = draftRate(data);
+  if (rate) fields.rate = rate;
+  if (isEdit || data.type === 'handover' && data.fund === 'accountable') {
+    fields.fund = data.fund || '';
+  }
+  if (isEdit) fields.currency = data.currency || '';
+  const payments = (data.payments || []).map(row =>
+    [draftText(row.amount), draftRate(row), row.currency || '', row.serviceOnly === 'yes'])
+    .filter(([amount, rate]) => amount || rate);
+  const openingAmount = value => legacy && /^0+(?:[.,]0+)?$/.test(draftText(value)) ? '' : draftText(value);
+  const opening = data.type === 'opening' ? (data.opening || []).map(row =>
+    [openingAmount(row.cash), openingAmount(row.accountable), row.currency || '']).filter(([cash, accountable]) => cash || accountable) : [];
+  const items = (data.items || []).filter(item =>
+    item.serviceId || ['night', 'robes'].includes(item.type) || draftText(item.name) || draftText(item.amount))
+    .map(item => [item.type, item.serviceId || '', draftText(item.name), draftText(item.amount),
+      draftText(item.quantity), item.currency || '', item.included || '']);
+  return { fields, payments, opening, items };
+}
+
+function meaningfulDraft(draft) {
+  if (!draft?.operation || draft.importIndex != null) return false;
+  const { operation, id, reason, version } = draft;
+  if (draftText(reason)) return true;
+  if (id) {
+    const original = findOperation071(id);
+    const baseline = draft.originalContent ?? (original?.version === version && original?.draft ?
+      JSON.stringify(draftContent(original.draft, true)) : null);
+    if (baseline !== null) return JSON.stringify(draftContent(operation, true)) !== baseline;
+  }
+  const { fields, payments, opening, items } = draftContent(operation, false, draft.draftFormat !== 2);
+  return Boolean(Object.keys(fields).length || payments.length || opening.length || items.length);
+}
+
+function readDraft() {
+  const saved = loadLocal('draft');
+  if (meaningfulDraft(saved)) return saved;
+  if (saved) saveLocal('draft', null);
+  return null;
+}
+
 function persistDraft() {
-  if (editing && editing.importIndex == null) saveLocal('draft', editing);
+  if (!editing || editing.importIndex != null) return true;
+  return saveLocal('draft', meaningfulDraft(editing) ? editing : null);
 }
 
 function resumableDraft() {
   if (pending || employee.role === 'accountant') return null;
-  const saved = loadLocal('draft');
+  const saved = readDraft();
   return saved?.operation && can(saved.operation.type === 'adjustment' ? 'adjustment.applyOwn' : 'finance.operate') ? saved : null;
 }
 
 function showDraftShortcut() {
-  $('resumeDraft').hidden = !resumableDraft();
+  $('draftActions').hidden = !resumableDraft();
 }
 
 function localizedDate072(control) {
@@ -1672,7 +1773,7 @@ function currencyField(record, { name = 'Валюта', allowed, changed, inputC
 
 const numeric = { inputMode: 'decimal', required: true, limit: 40 };
 const paymentsDefault = () => ({ currency: 'RUB', amount: '', rate: '' });
-const openingDefault = () => ({ currency: 'RUB', cash: '0', accountable: '0' });
+const openingDefault = () => ({ currency: 'RUB', cash: '', accountable: '' });
 
 function amountCurrency072(record, amountField, options) {
   const row = node('div', '', 'amount-currency');
@@ -1994,7 +2095,7 @@ function setAdjustmentBasis() {
 
 async function refreshAdjustmentDraft() {
   await refresh();
-  editing = editing || loadLocal('draft');
+  editing = editing || readDraft();
   if (editing?.operation.type === 'adjustment' && can('adjustment.applyOwn')) {
     setAdjustmentBasis();
     renderForm();
@@ -2058,8 +2159,11 @@ function renderForm() {
   const { operation: data } = editing;
   let valid = true;
   const fields = $('fields');
-  operationHeading('editorTitle', (editing.id ? 'Исправление · ' : '') +
-    (data.type === 'guest' ? 'Получить от гостя' : labels[data.type]), data.type);
+  operationTone($('editorSurface'), data.type);
+  operationTone($('editorTitle'), data.type);
+  $('editorTitle').textContent = (editing.id ? 'Исправление · ' : '') +
+    ({ guest: 'Получить от гостя', opening: 'Установить начальные остатки' }[data.type] || labels[data.type]);
+  $('editorIcon').replaceChildren(icon(formIcons[data.type] || 'wallet'));
   $('saveOperation').textContent = editing.importIndex != null ? 'Готово' : data.type === 'adjustment' ? 'Проверить' : 'Сохранить';
   fields.replaceChildren();
   if (data.type === 'adjustment') {
@@ -2070,8 +2174,10 @@ function renderForm() {
   if (data.type === 'opening') {
     data.opening.forEach((opening, index) => {
       const row = rowBox('Остатки ' + (index + 1));
-      row.append(currencyField(opening),
-        field('На руках', opening, 'cash', numeric), field('Под отчётом', opening, 'accountable', numeric));
+      const cash = field('На руках', opening, 'cash', { ...numeric, required: false });
+      const accountable = field('Под отчётом', opening, 'accountable', { ...numeric, required: false });
+      for (const control of [cash, accountable]) control.querySelector('input').placeholder = '0';
+      row.append(currencyField(opening), cash, accountable);
       if (data.opening.length > 1) row.append(button('Убрать валюту', () => removeRow(data.opening, index)));
       fields.append(row);
     });
@@ -2110,24 +2216,29 @@ function editableDraft() {
   return Boolean(operation && mutableOperation(operation));
 }
 
-function begin(type, operation, currency = 'RUB') {
+function begin(type, operation, currency = 'RUB', control) {
   if (pending) return;
-  const cached = loadLocal('draft');
+  const cached = readDraft();
   if (cached?.operation.type === type && cached.id === operation?.id && (!operation || operation.version === cached.version) &&
       (type !== 'adjustment' || cached.operation.currency === currency)) {
     editing = operation ? { ...cached, revision: state.revision } : cached;
   } else {
-    if (cached && !window.confirm('Заменить незавершённый черновик?')) return;
-    if (type === 'adjustment') editing = { operation: { type, currency, actual: '', reason: '' } };
+    if (cached && (!window.confirm('Заменить незавершённый черновик?') || !saveLocal('draft', null))) return;
+    if (type === 'adjustment') editing = { draftFormat: 2, operation: { type, currency, actual: '', reason: '' } };
     else if (operation) editing = { operation: structuredClone(operation.draft), id: operation.id,
-      revision: state.revision, version: operation.version };
-    else editing = { operation: { type, currency, fund: 'cash',
+      revision: state.revision, version: operation.version, originalContent: JSON.stringify(draftContent(operation.draft, true)) };
+    else editing = { draftFormat: 2, operation: { type, currency, fund: 'cash',
       payments: [paymentsDefault()], opening: [openingDefault()], items: [] } };
   }
   if (type === 'adjustment') setAdjustmentBasis();
-  else persistDraft();
   formBack = activeView === 'detail' ? detailBack : activeView;
+  const menu = spatialCaptureMenu(control);
+  formMenuOrigin = menu?.source;
   renderForm();
+  if (menu) {
+    spatialFadeMenu(menu.siblings);
+    spatialTransitionObject(menu.source, $('editorSurface'), $('editor'), $('fields'));
+  }
 }
 
 function detail(title, text, controls, back, hint = '', identity) {
@@ -2339,21 +2450,29 @@ $('operationForm').onsubmit = event => {
   }
   if (editing.importIndex != null) return reviewClipboardEditor();
   const action = id ? 'operation.edit' : 'operation.add';
-  run(() => submitRequest(action, id ? { operation, id, revision, version, reason, format: '0.7.2' } : { operation }, id ? formBack : 'home'));
+  const payload = operation.type === 'opening' ? { ...operation, opening: operation.opening.map(row =>
+    ({ ...row, cash: row.cash || '0', accountable: row.accountable || '0' })) } : operation;
+  run(() => submitRequest(action, id ? { operation: payload, id, revision, version, reason, format: '0.7.2' } :
+    { operation: payload }, id ? formBack : 'home'));
 };
 $('closeForm').onclick = () => {
-  if (editing?.importIndex != null) editing = null;
-  if (editing?.operation.type === 'adjustment') {
-    editing = null;
-    saveLocal('draft', null);
-  }
+  if (!persistDraft()) return;
+  const origin = formMenuOrigin;
+  const source = origin && spatialCaptureObject($('editorSurface'), true);
+  formMenuOrigin = undefined;
+  editing = null;
   view(formBack);
+  if (origin) spatialTransitionObject(source, null, $(formBack), null, origin);
+};
+$('discardDraft').onclick = () => {
+  if (resumableDraft() && window.confirm('Удалить незавершённый черновик?') && saveLocal('draft', null)) showDraftShortcut();
 };
 $('resumeDraft').onclick = () => run(async () => {
   const saved = resumableDraft();
   if (!saved) return showDraftShortcut();
   if (saved.id) await restoreHistoryOperation071(saved.id);
   formBack = saved.id ? 'history' : 'home';
+  formMenuOrigin = undefined;
   editing = saved;
   if (editing.operation.type === 'adjustment') setAdjustmentBasis();
   renderForm();
@@ -2370,7 +2489,7 @@ $('retry').onclick = () => run(async () => {
   control.setAttribute('aria-busy', 'true');
   try {
     const update = await checkClientUpdate();
-    if (update?.available && (!editing || saveLocal('draft', editing))) {
+    if (update?.available && (activeView !== 'editor' || persistDraft())) {
       window.location.replace(update.url);
       return;
     }
@@ -2389,7 +2508,8 @@ $('retry').onclick = () => run(async () => {
   }
 });
 $('recover').onclick = () => $('retry').onclick();
-$('adjustmentStart').onclick = () => begin('adjustment', null, accountFilter && activeView === 'account' ? accountFilter.currency : 'RUB');
+$('adjustmentStart').onclick = event => begin('adjustment', null,
+  accountFilter && activeView === 'account' ? accountFilter.currency : 'RUB', event.currentTarget);
 $('previewReport').onclick = () => run(async () => {
   const request = { ids: [...selected], revision: state.revision, format: '0.7.2' };
   const { result } = await api('report.preview', request);
@@ -2420,8 +2540,8 @@ document.querySelectorAll('#personalNav button').forEach(element => {
 });
 document.querySelectorAll('[data-start]').forEach(element => {
   const type = element.dataset.start;
-  element.prepend(icon(({ guest: 'in', handover: 'out', expense: 'out', transfer: 'operations' })[type] || 'wallet'));
-  element.onclick = () => begin(type);
+  element.prepend(icon(formIcons[type] || 'wallet'));
+  element.onclick = () => begin(type, null, 'RUB', element);
 });
 $('adjustmentStart').prepend(icon('sliders'));
 document.querySelectorAll('input[type="date"]').forEach(localizedDate072);
@@ -3744,13 +3864,23 @@ function addPigmentCapsule(control) {
   const surface = node('span', '', 'pigment-capsule-surface');
   surface.setAttribute('aria-hidden', 'true');
   const label = node('span', '', 'pigment-capsule-label');
-  label.append(...control.childNodes);
+  for (const child of [...control.childNodes]) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      const title = node('span', child.textContent);
+      title.dataset.spatialPart = 'title';
+      child.remove();
+      label.append(title);
+    } else {
+      child.dataset.spatialPart = 'icon';
+      label.append(child);
+    }
+  }
   if (control.matches('summary')) {
     const chevron = icon('chevron');
     chevron.classList.add('pigment-chevron');
     label.append(chevron);
   }
-  control.classList.add('pigment-capsule');
+  control.classList.add('pigment-capsule', 'pigment-material');
   control.append(surface, label);
 }
 
@@ -3960,52 +4090,34 @@ const spatialTiming = Object.freeze({
 });
 const spatialTabs = ['home', 'history', 'reports', 'more'];
 const spatialScroll = new Map();
-const spatialParked = new Map();
 let spatialArrival;
 let spatialMorph;
 let spatialDeferredScroll;
 
 const spatialMain = document.querySelector('main');
+const spatialViewport = $('spatialViewport');
+const spatialTrack = $('spatialTrack');
 const spatialLayers = $('spatialLayers');
 const spatialPx = value => value + 'px';
+const spatialShift = value => ({ transform: 'translateX(' + value + ')' });
 const spatialDuration = duration => ({ duration, easing: spatialTiming.ease, fill: 'both' });
-
-function spatialTab(viewName) {
-  const screen = viewName === 'detail' ? detailBack : viewName;
-  return spatialTabs.indexOf(screen === 'account' ? 'home' : screen);
-}
 
 function spatialCanAnimate() {
   return document.body.classList.contains('personal') && typeof spatialLayers.animate === 'function';
 }
 
 function spatialUpdateLayer() {
-  spatialLayers.hidden = !spatialParked.size && !spatialMorph;
-}
-
-function spatialReleasePanel(panel) {
-  const parked = spatialParked.get(panel);
-  if (!parked) return;
-  spatialParked.delete(panel);
-  parked.animation?.cancel();
-  panel.hidden = true;
-  panel.inert = false;
-  panel.classList.remove('spatial-departing');
-  for (const property of ['--spatial-left', '--spatial-top', '--spatial-width']) panel.style.removeProperty(property);
-  spatialLayers.before(panel);
-  spatialUpdateLayer();
+  spatialLayers.hidden = !spatialMorph && !spatialLayers.childElementCount;
 }
 
 function spatialReleaseArrival() {
-  if (!spatialArrival) return;
-  spatialArrival.animation.cancel();
-  spatialArrival.panel.classList.remove('spatial-arriving');
+  spatialArrival?.animation.cancel();
   spatialArrival = undefined;
+  delete spatialViewport.dataset.moving;
 }
 
 function spatialClearMotion() {
   spatialReleaseArrival();
-  for (const panel of spatialParked.keys()) spatialReleasePanel(panel);
   if (spatialMorph) spatialFinishMorph(spatialMorph);
 }
 
@@ -4014,32 +4126,26 @@ function spatialStartView(from, to, { tab = false, resetScroll = false } = {}) {
   spatialDeferredScroll = undefined;
   spatialScroll.set(from, { page: window.scrollY, main: spatialMain.scrollTop });
   if (resetScroll) spatialScroll.delete(to);
-  const fromIndex = spatialTab(from);
-  const toIndex = spatialTab(to);
-  const between = tab && fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex && spatialCanAnimate();
-  if (!between || reducedMotion.matches) {
-    spatialClearMotion();
-    return { reducedTab: between };
-  }
+  const fromIndex = spatialTabs.indexOf(from);
+  const toIndex = spatialTabs.indexOf(to);
+  const between = tab && fromIndex >= 0 && toIndex >= 0 && spatialCanAnimate();
+  const x = between && !reducedMotion.matches ?
+    spatialTrack.getBoundingClientRect().left - spatialViewport.getBoundingClientRect().left : undefined;
+  spatialClearMotion();
+  return { x, reducedTab: between && reducedMotion.matches };
+}
 
-  const outgoing = $(from);
-  const incoming = $(to);
-  const origin = outgoing.getBoundingClientRect();
-  const previous = spatialParked.has(incoming) ? incoming.getBoundingClientRect() : undefined;
-  if (spatialMorph) spatialFinishMorph(spatialMorph);
-  spatialReleaseArrival();
-  spatialReleasePanel(incoming);
-  if (origin.width && origin.height) {
-    outgoing.classList.add('spatial-departing');
-    outgoing.style.setProperty('--spatial-left', spatialPx(origin.left));
-    outgoing.style.setProperty('--spatial-top', spatialPx(origin.top));
-    outgoing.style.setProperty('--spatial-width', spatialPx(origin.width));
-    outgoing.inert = true;
-    spatialLayers.append(outgoing);
-    spatialParked.set(outgoing, { left: origin.left, index: fromIndex });
-  }
-  spatialUpdateLayer();
-  return { toIndex, previous, direction: Math.sign(toIndex - fromIndex) };
+function spatialSelectTab(name) {
+  const index = spatialTabs.indexOf(name);
+  spatialViewport.hidden = index < 0;
+  if (index < 0) return;
+  spatialTrack.style.transform = spatialShift((-index * 100) + '%').transform;
+  spatialTabs.forEach((tab, position) => {
+    const active = position === index;
+    const slot = $(tab).parentElement;
+    slot.inert = !active;
+    slot.toggleAttribute('data-active', active);
+  });
 }
 
 function spatialEndView(name, transition) {
@@ -4053,37 +4159,19 @@ function spatialEndView(name, transition) {
       spatialDeferredScroll = { name, key, position: scroll.main, initial: spatialMain.scrollTop };
     }
   }
-  const panel = $(name);
-  if (transition.reducedTab) {
-    spatialFade(panel, spatialTiming.reduced);
-    return;
-  }
-  if (!transition.direction) return;
+  if (transition.reducedTab) return spatialFade(spatialViewport, spatialTiming.reduced);
+  if (transition.x === undefined || !spatialViewport.clientWidth) return;
 
-  const distance = spatialMain.clientWidth;
-  const translate = x => ({ transform: 'translateX(' + spatialPx(x) + ')' });
-  const bounds = panel.getBoundingClientRect();
-  for (const [outgoing, parked] of spatialParked) {
-    const position = outgoing.getBoundingClientRect().left - parked.left;
-    parked.animation?.cancel();
-    const direction = Math.sign(parked.index - transition.toIndex) || -transition.direction;
-    const end = bounds.left - parked.left + direction * distance;
-    const animation = outgoing.animate([translate(position), translate(end)], spatialDuration(spatialTiming.tabs));
-    parked.animation = animation;
-    animation.finished.then(() => {
-      if (spatialParked.get(outgoing) === parked && parked.animation === animation) spatialReleasePanel(outgoing);
-    }, () => {});
+  const verticalOffset = spatialMain.scrollTop + window.scrollY;
+  for (const tab of spatialTabs) {
+    const saved = spatialScroll.get(tab);
+    $(tab).parentElement.style.setProperty('--spatial-scroll-offset',
+      spatialPx(verticalOffset - ((saved?.page ?? 0) + (saved?.main ?? 0))));
   }
-  const start = transition.previous ? transition.previous.left - bounds.left : transition.direction * distance;
-  const viewport = spatialMain.getBoundingClientRect();
-  const frame = offset => ({
-    ...translate(offset),
-    clipPath: 'inset(-100vh ' + spatialPx(bounds.right + offset - viewport.right) + ' -100vh ' +
-      spatialPx(viewport.left - bounds.left - offset) + ')',
-  });
-  panel.classList.add('spatial-arriving');
-  const animation = panel.animate([frame(start), frame(0)], spatialDuration(spatialTiming.tabs));
-  spatialArrival = { panel, animation };
+  spatialViewport.dataset.moving = '';
+  const end = spatialShift((-spatialTabs.indexOf(name) * 100) + '%');
+  const animation = spatialTrack.animate([spatialShift(spatialPx(transition.x)), end], spatialDuration(spatialTiming.tabs));
+  spatialArrival = { animation };
   animation.finished.then(() => {
     if (spatialArrival?.animation === animation) spatialReleaseArrival();
   }, () => {});
@@ -4119,7 +4207,7 @@ function spatialPart(element) {
   return { bounds: element.getBoundingClientRect(), clone, appearance: { fontSize, fontWeight, color, backgroundColor } };
 }
 
-function spatialCaptureObject(surface, allowOutside = false) {
+function spatialCaptureObject(surface, allowOutside = false, identity = surface, crop) {
   if (!surface?.isConnected) return;
   const morph = spatialMorph?.target === surface ? spatialMorph : undefined;
   const rendered = morph?.surface || surface;
@@ -4129,16 +4217,56 @@ function spatialCaptureObject(surface, allowOutside = false) {
   if (!bounds.width || !bounds.height) return;
   if (!allowOutside && (bounds.bottom <= 0 || bounds.top >= bottom ||
       bounds.right <= 0 || bounds.left >= window.innerWidth)) return;
-  const mask = surface.closest('.movement-gesture')?.getBoundingClientRect();
+  const mask = (crop || surface.closest('.movement-gesture'))?.getBoundingClientRect();
   const edges = mask && [mask.top - bounds.top, bounds.right - mask.right, bounds.bottom - mask.bottom, mask.left - bounds.left];
   const clip = morph ? getComputedStyle(rendered).clipPath :
     'inset(' + (edges || [0, 0, 0, 0]).map(edge => spatialPx(Math.max(edge, 0))).join(' ') + ')';
   return {
     bounds, clip,
     paint: morph ? { ...spatialPaint(morph.paint), borderRadius: getComputedStyle(rendered).borderRadius } : spatialPaint(rendered),
-    parts: new Map([...rendered.querySelectorAll('[data-spatial-part]')]
+    parts: new Map([...(morph ? rendered : identity).querySelectorAll('[data-spatial-part]')]
       .filter(part => part.getClientRects().length).map(part => [part.dataset.spatialPart, spatialPart(part)])),
   };
+}
+
+function spatialCaptureMenu(control) {
+  if (!control || !$('operationMenu').open || !spatialCanAnimate() || reducedMotion.matches) return;
+  const panel = $('operationMenuPanel');
+  const capture = item => {
+    const material = item.querySelector('.pigment-capsule-surface');
+    const snapshot = spatialCaptureObject(material, false, item, panel);
+    if (!snapshot) return;
+    snapshot.materialAlpha = getComputedStyle(material).opacity;
+    snapshot.identityAlpha = getComputedStyle(item.querySelector('.pigment-capsule-label')).opacity;
+    return snapshot;
+  };
+  const source = capture(control);
+  if (!source) return;
+  const siblings = [...panel.querySelectorAll('.pigment-capsule')].filter(item => item !== control)
+    .map(capture).filter(Boolean);
+  return { source, siblings };
+}
+
+function spatialFadeMenu(siblings) {
+  for (const snapshot of siblings) {
+    const surface = node('div', '', 'spatial-object');
+    Object.assign(surface.style, spatialObjectFrame(snapshot.bounds),
+      { borderRadius: snapshot.paint.borderRadius, clipPath: snapshot.clip });
+    const material = node('div', '', 'spatial-object-paint');
+    Object.assign(material.style, snapshot.paint, { opacity: snapshot.materialAlpha });
+    surface.append(material);
+    for (const part of snapshot.parts.values()) {
+      Object.assign(part.clone.style, spatialObjectFrame(part.bounds, snapshot.bounds), { opacity: snapshot.identityAlpha });
+      surface.append(part.clone);
+    }
+    spatialLayers.append(surface);
+    const fade = surface.animate([{ opacity: 1 }, { opacity: 0 }], spatialDuration(spatialTiming.reveal));
+    fade.finished.then(() => {
+      surface.remove();
+      spatialUpdateLayer();
+    }, () => {});
+  }
+  spatialUpdateLayer();
 }
 
 function spatialObjectTarget(viewName, key) {
@@ -4155,7 +4283,7 @@ function spatialReturnObject(viewName, key, surface) {
 function spatialFinishMorph(morph) {
   if (spatialMorph !== morph) return;
   spatialMorph = undefined;
-  morph.target.classList.remove('spatial-shared-hidden');
+  morph.target?.classList.remove('spatial-shared-hidden');
   morph.surface.remove();
   for (const animation of morph.animations) animation.cancel();
   spatialUpdateLayer();
@@ -4178,11 +4306,11 @@ function spatialReveal(body) {
   ];
 }
 
-function spatialTransitionObject(source, target, screen, body) {
+function spatialTransitionObject(source, target, screen, body, returnSnapshot) {
   if (!spatialCanAnimate()) return;
   const duration = body ? spatialTiming.expand : spatialTiming.collapse;
   if (reducedMotion.matches) return spatialFade(screen, spatialTiming.reduced);
-  const end = spatialCaptureObject(target);
+  const end = returnSnapshot || spatialCaptureObject(target);
   if (!source || !end) return spatialFade(screen, duration);
 
   const surface = node('div', '', 'spatial-object');
@@ -4192,11 +4320,12 @@ function spatialTransitionObject(source, target, screen, body) {
     surface.append(element);
     return element;
   };
-  makePaint(source.paint);
+  const startingPaint = makePaint(source.paint);
+  if (source.materialAlpha !== undefined) startingPaint.style.opacity = source.materialAlpha;
   const paint = makePaint(end.paint);
   const timing = spatialDuration(duration);
   const animations = [];
-  target.classList.add('spatial-shared-hidden');
+  target?.classList.add('spatial-shared-hidden');
   spatialLayers.append(surface);
   spatialMorph = { surface, target, paint, animations };
   spatialUpdateLayer();
@@ -4205,14 +4334,15 @@ function spatialTransitionObject(source, target, screen, body) {
     { ...spatialObjectFrame(end.bounds), borderRadius: end.paint.borderRadius, clipPath: end.clip },
   ], timing));
   animations.push(paint.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+  if (returnSnapshot) animations.push(surface.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], timing));
   for (const [kind, start] of source.parts) {
     const finish = end.parts.get(kind);
     if (!finish) continue;
     const clone = start.clone;
     surface.append(clone);
     animations.push(clone.animate([
-      { ...spatialObjectFrame(start.bounds, source.bounds), ...start.appearance },
-      { ...spatialObjectFrame(finish.bounds, end.bounds), ...finish.appearance },
+      { ...spatialObjectFrame(start.bounds, source.bounds), ...start.appearance, opacity: source.identityAlpha ?? 1 },
+      { ...spatialObjectFrame(finish.bounds, end.bounds), ...finish.appearance, opacity: end.identityAlpha ?? 1 },
     ], timing));
   }
   animations.push(...spatialReveal(body));
@@ -4414,6 +4544,7 @@ function editClipboardEntry(index) {
   if (pending || !can('finance.operate')) return;
   editing = { importIndex: index, operation: entry.operation ? structuredClone(entry.operation) : clipboardRecord(entry, type) };
   formBack = 'clipboardImport';
+  formMenuOrigin = undefined;
   renderForm();
 }
 
