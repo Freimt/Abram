@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
-<meta name="abram-build" content="aa6d08bd4fd8">
+<meta name="abram-build" content="6ce9eaea2bea">
 <title>Abram</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:var(--tg-theme-bg-color,#f3f4f6);color:var(--tg-theme-text-color,#20252b);font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}h1{font-size:27px;margin:0;letter-spacing:-1px}h2{font-size:19px;margin:0 0 16px}small,.muted{color:var(--tg-theme-hint-color,#777);font-size:13px}.card{background:var(--tg-theme-secondary-bg-color,#fff);padding:18px;--abram-radius-base:var(--abram-radius-card);margin:12px 0}.balances{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balance{font-size:25px;font-weight:650;margin-top:8px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;width:100%;padding:12px;margin:5px 0}button{border:0;background:var(--tg-theme-button-color,#246c55);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}button.secondary{background:transparent;color:inherit;border:1px solid #8886}button:disabled{opacity:.5}input,select,textarea{background:var(--tg-theme-bg-color,#f5f6f7);color:inherit;border:1px solid #8885}label{display:block;font-size:13px;margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px system-ui;line-height:1.55}.item{border-bottom:1px solid #8883;padding:12px 0}.line{display:grid;grid-template-columns:2fr 1fr 40px;gap:5px}.line button{padding:5px}.error{color:#c65b50;white-space:pre-wrap} [hidden]{display:none!important}
 
@@ -129,12 +129,14 @@ body {
 .personal main {
   max-width: var(--abram-page);
   min-height: 100dvh;
+  overflow-x: clip;
   padding: 0 calc(var(--abram-gutter) + var(--abram-right)) calc(var(--abram-nav-inset) + var(--abram-fab-clearance)) calc(var(--abram-gutter) + var(--abram-left));
 }
+.personal { overflow-x: clip; }
 .personal:is([data-view="history"], [data-view="account"]) main {
   height: calc(100dvh - var(--abram-nav-inset));
   min-height: 0;
-  overflow: auto;
+  overflow: hidden auto;
   padding-bottom: var(--abram-fab-clearance);
   scroll-padding-bottom: var(--abram-fab-clearance);
 }
@@ -148,6 +150,28 @@ body {
 .personal .adjustment-negative { color: var(--abram-danger); }
 .personal .report-status { color: var(--abram-muted); }
 .personal :focus-visible { outline: 2px solid var(--abram-blue); outline-offset: 3px; }
+
+#spatialLayers {
+  position: fixed;
+  inset: 0 0 var(--abram-nav-inset);
+  z-index: 2;
+  overflow: clip;
+  pointer-events: none;
+  clip-path: inset(0 max(0px, calc((100% - var(--abram-page)) / 2)));
+}
+#spatialLayers .spatial-departing {
+  position: absolute;
+  top: var(--spatial-top);
+  left: var(--spatial-left);
+  width: var(--spatial-width);
+  margin: 0;
+  background-color: var(--abram-bg);
+}
+.spatial-arriving { position: relative; z-index: 3; background-color: var(--abram-bg); }
+.spatial-shared-hidden { visibility: hidden; }
+.spatial-object { position: absolute; }
+.spatial-object-paint { position: absolute; inset: 0; }
+.spatial-object .spatial-part { position: absolute; margin: 0; }
 
 .screen-band {
   margin: 0 calc(-1 * (var(--abram-gutter) + var(--abram-right))) 0 calc(-1 * (var(--abram-gutter) + var(--abram-left)));
@@ -180,7 +204,7 @@ body {
   text-align: start;
 }
 .account-row + .account-row { margin-top: var(--abram-space-1); }
-.account-row > .account-icon { width: var(--abram-space-4); height: var(--abram-space-4); color: var(--abram-semantic-color); }
+.account-row .account-icon { width: var(--abram-space-4); height: var(--abram-space-4); color: var(--abram-semantic-color); }
 .account-row .account-name { font-size: clamp(15px, 4.4vw, 17px); font-weight: 540; line-height: 1.2; }
 .account-row .account-amount { font-size: clamp(24px, 7.5vw, 32px); line-height: 1.1; font-weight: var(--abram-weight-amount); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
 .account-row > .icon:not(.account-icon) { width: var(--abram-space-2); height: var(--abram-space-2); color: var(--abram-muted); }
@@ -354,13 +378,14 @@ body {
 .movement-void { color: var(--abram-muted); text-decoration: line-through; }
 .feed-row > .choice { margin: 0 0 7px 44px; font-size: 11px; color: var(--abram-muted); }
 .list-message { margin: 15px 0; }
-.account-toolbar { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; }
+.account-toolbar { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; --abram-radius-base: var(--abram-radius-card); }
 .account-toolbar[data-account-fund] { background-image: var(--abram-wash); }
 .icon-control { width: 38px; min-height: 40px; margin: 0; padding: 0; display: grid; place-items: center; background: transparent; }
 .account-heading { display: flex; align-items: center; gap: 9px; }
 .account-heading h2 { margin: 0; font-size: 18px; }
 .account-toolbar p { grid-column: 2; margin: 2px 0 0; font-size: clamp(25px, 8vw, 38px); font-weight: 690; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .account-badge { background: var(--abram-bg); color: var(--abram-semantic-color); }
+.account-row .account-row-badge { background: transparent; }
 .month-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--abram-space-1); margin-top: var(--abram-space-15); }
 .month-controls h3 { margin: 0; font-size: 15px; }
 .month-controls .previous { transform: rotate(180deg); }
@@ -463,6 +488,16 @@ body {
   margin-block: var(--abram-space-2);
   padding: var(--abram-space-2);
 }
+#detailSurface[data-operation-tone] {
+  display: grid;
+  grid-template-columns: var(--abram-space-4) minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: var(--abram-space-1);
+  padding: var(--abram-space-1);
+  background-color: var(--abram-bg);
+  background-image: var(--abram-wash);
+}
+#detailSurface[data-operation-tone] h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
 .report-money, #pendingTotals { color: var(--abram-text); font-weight: var(--abram-weight-amount); font-variant-numeric: tabular-nums; }
 .report-processing { color: var(--abram-muted); font-size: var(--abram-small); }
 .report-text, #clipboardOriginal { background: var(--abram-surface-inset); padding: var(--abram-space-15); }
@@ -586,15 +621,15 @@ body {
 .pigment-capsule-label > .pigment-chevron { width: 13px; height: 13px; rotate: 90deg; }
 #otherOperations[open] .pigment-chevron { rotate: -90deg; }
 
-.account-row[data-account-fund="cash"][data-pigment] {
+:is(.account-row, .account-toolbar)[data-account-fund="cash"][data-pigment] {
   --abram-pigment-center: #433133;
   --abram-pigment-edge: #221b1d;
 }
-.account-row[data-account-fund="accountable"][data-pigment] {
+:is(.account-row, .account-toolbar)[data-account-fund="accountable"][data-pigment] {
   --abram-pigment-center: #473b29;
   --abram-pigment-edge: #241e19;
 }
-.account-row[data-pigment] {
+:is(.account-row, .account-toolbar)[data-pigment] {
   background:
     radial-gradient(ellipse at 23% 28%, var(--abram-pigment-center), var(--abram-pigment-edge) 80%);
   box-shadow: inset 0 1px 2px color-mix(in srgb, var(--abram-semantic-color) 9%, transparent);
@@ -723,17 +758,19 @@ body {
 <div id="cancelOptions" hidden><label>Причина отмены<input id="cancelReason" maxlength="300"></label><button id="previewCancel">Предпросмотр отмены</button></div>
 </section>
 <section id="account" hidden>
-<div id="accountToolbar" class="screen-band account-toolbar">
+<div id="accountToolbar" class="screen-band account-toolbar" data-pigment data-radius-surface>
 <button id="closeAccount" class="icon-control" type="button" aria-label="К счетам"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
-<div class="account-heading"><span id="accountBadge" class="account-badge"></span><div><h2 id="accountTitle"></h2><span id="accountCurrency" class="muted"></span></div></div>
-<p id="accountBalance"></p>
+<div class="account-heading"><span id="accountBadge" class="account-badge" data-spatial-part="icon"></span><div><h2 id="accountTitle" data-spatial-part="title"></h2><span id="accountCurrency" class="muted"></span></div></div>
+<p id="accountBalance"><span id="accountBalanceValue" data-spatial-part="amount"></span></p>
 </div>
+<div id="accountBody">
 <div class="month-controls"><button id="previousMonth" class="icon-control" type="button" aria-label="Предыдущий месяц"><svg class="icon previous" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
 <h3 id="accountMonth"></h3><button id="nextMonth" class="icon-control" type="button" aria-label="Следующий месяц"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></div>
 <dl class="month-totals"><div data-radius-surface><dt>Поступления</dt><dd id="monthIncoming">—</dd></div><div data-radius-surface><dt>Выбытия</dt><dd id="monthOutgoing">—</dd></div></dl>
 <p id="accountStatus071" class="muted list-message" role="status" hidden></p>
 <div id="accountHistoryList"></div>
 <button id="moreAccountHistory" class="secondary" type="button" hidden>Показать ещё</button>
+</div>
 </section>
 <section id="reports" hidden>
 <section id="reportQueue" class="card"><h2>Операции к отчёту</h2><div id="pendingList"></div><pre id="pendingTotals"></pre><button id="previewReport">Предпросмотр отчёта</button></section>
@@ -745,9 +782,12 @@ body {
 <div><dt>Версия приложения</dt><dd id="profileVersion"></dd></div></dl><div id="profileControls"></div>
 </section>
 <section id="detail" class="card" hidden>
-<h2 id="detailTitle"></h2><pre id="detailText" class="report-text" data-radius-surface></pre><p id="detailHint" class="muted"></p>
+<div id="detailSurface" data-radius-surface><span id="detailIdentityIcon" class="movement-icon" data-spatial-part="icon" hidden></span><h2 id="detailTitle" data-spatial-part="title"></h2><div id="detailAmount" class="movement-amounts" data-spatial-part="amount" hidden></div></div>
+<div id="detailBody"><pre id="detailText" class="report-text" data-radius-surface></pre><p id="detailHint" class="muted"></p>
 <div id="detailActions" data-radius-surface="group"></div><button class="secondary" id="closeDetail">Назад</button>
+</div>
 </section>
+<div id="spatialLayers" aria-hidden="true" inert data-radius-independent hidden></div>
 <nav id="personalNav" data-radius-independent aria-label="Разделы" hidden>
 <span id="personalNavPigment" class="pigment-nav" aria-hidden="true" hidden></span>
 <button type="button" data-view="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"/></svg><span class="nav-label">Счета</span></button>
@@ -848,7 +888,7 @@ let accountFilter;
 let statusTimer;
 let detailBack = 'home';
 let detailReportId;
-let operationReturnScroll = 0;
+let operationOrigin;
 let detailOperationId;
 let reportDeadlineTimer;
 let busy = false;
@@ -982,11 +1022,15 @@ async function checkClientUpdate() {
   }
 }
 
-function view(name) {
+function view(name, options) {
   setOperationMenu(false, true, false);
+  const transition = spatialStartView(activeView, name, options);
   activeView = name;
   document.body.dataset.view = name;
-  for (const id of ['home', 'editor', 'history', 'account', 'reports', 'more', 'detail', 'clipboardImport']) $(id).hidden = id !== name;
+  for (const id of ['home', 'editor', 'history', 'account', 'reports', 'more', 'detail', 'clipboardImport']) {
+    const panel = $(id);
+    panel.hidden = id !== name && !spatialParked.has(panel);
+  }
   if (state) updateAddOperation();
   if (name === 'home' && state) showDraftShortcut();
   if (name === 'history' && state) renderHistory();
@@ -999,6 +1043,7 @@ function view(name) {
     if (element.dataset.view === tab) element.setAttribute('aria-current', 'page');
     else element.removeAttribute('aria-current');
   });
+  spatialEndView(name, transition);
   updateNavigationPigment(true);
 }
 
@@ -1034,17 +1079,24 @@ function icon(name) {
 }
 
 function accountRow(currency, fund, minor) {
-  const row = button('', () => accountHistory({ currency, fund }), false);
+  const row = button('', () => accountHistory({ currency, fund }, row), false);
   row.className = 'account-row';
   row.dataset.accountFund = fund;
   row.dataset.currency = currency;
+  row.dataset.spatialKey = 'account:' + currency + ':' + fund;
   row.dataset.radiusSurface = '';
   row.dataset.pigment = '';
   const badge = icon(fund === 'cash' ? 'wallet' : 'briefcase');
   badge.classList.add('account-icon');
+  const badgeSurface = node('span', '', 'account-badge account-row-badge');
+  badgeSurface.dataset.spatialPart = 'icon';
+  badgeSurface.append(badge);
   const label = node('span', fundNames[fund], 'account-name');
+  label.dataset.spatialPart = 'title';
+  const amount = node('span', money(minor, currency), 'account-amount');
+  amount.dataset.spatialPart = 'amount';
   row.setAttribute('aria-label', fundNames[fund] + ' ' + currency + ', ' + money(minor, currency));
-  row.append(badge, label, node('span', money(minor, currency), 'account-amount'), icon('chevron'));
+  row.append(badgeSurface, label, amount, icon('chevron'));
   return row;
 }
 
@@ -2034,21 +2086,41 @@ function begin(type, operation, currency = 'RUB') {
   renderForm();
 }
 
-function detail(title, text, controls, back, hint = '') {
+function detail(title, text, controls, back, hint = '', identity) {
   detailReportId = undefined;
   detailOperationId = undefined;
   detailBack = back;
   operationHeading('detailTitle', title);
+  operationTone($('detailSurface'), identity?.type);
+  const emblem = $('detailIdentityIcon');
+  emblem.hidden = !identity;
+  operationTone(emblem, identity?.type);
+  emblem.replaceChildren(...(identity ? [icon(identity.icon)] : []));
+  $('detailAmount').hidden = !identity?.amounts.length;
+  $('detailAmount').replaceChildren(...(identity?.amounts || []).map(({ text, secondary, voided }) =>
+    node(secondary ? 'small' : 'span', text, voided ? 'movement-void' : '')));
   $('detailText').textContent = text;
   $('detailHint').textContent = hint;
   $('detailActions').replaceChildren(...controls);
   $('closeDetail').hidden = back === 'reports';
-  view('detail');
+  view('detail', { resetScroll: true });
 }
 
-function showOperation(operation, mutable, back = 'history') {
+function showOperation(operation, mutable, back = 'history', source) {
   const fromList = activeView === 'history' || activeView === 'account';
-  if (fromList) operationReturnScroll = document.querySelector('main').scrollTop;
+  const from = fromList ? spatialCaptureObject(source) : undefined;
+  if (fromList) operationOrigin = {
+    id: operation.id,
+    key: source?.dataset.spatialKey,
+    name: source?.querySelector('[data-spatial-part="title"]')?.textContent,
+    type: source?.dataset.operationTone || operation.type,
+    icon: source?.querySelector('[data-spatial-part="icon"] use')?.getAttribute('href')?.slice(6) ||
+      operationIcons071[operation.type] || 'wallet',
+    amounts: [...(source?.querySelector('[data-spatial-part="amount"]')?.children || [])].map(element => ({
+      text: element.textContent, secondary: element.matches('small'), voided: element.classList.contains('movement-void'),
+    })),
+  };
+  const identity = operationOrigin?.id === operation.id ? operationOrigin : null;
   const controls = [];
   if (mutable && !operation.legacy && operation.type !== 'adjustment') {
     controls.push(button('Исправить операцию', () => begin(operation.type, operation)));
@@ -2078,11 +2150,7 @@ function showOperation(operation, mutable, back = 'history') {
       'Автор: ' + entry.initiatedByName, 'Статус: ' + (entry.status === 'cancelled' ? 'Отменена' : 'Проведена'),
       entry.cancellation && 'Причина отмены: ' + entry.cancellation.reason,
     ].filter(Boolean).join('\n');
-    detail('Корректировка подотчётного остатка', text, controls, back);
-    operationHeading('detailTitle', 'Корректировка подотчётного остатка', operation.type);
-    if (fromList) transitionOperationDetail($('detail'), true);
-    detailOperationId = operation.id;
-    return;
+    return openOperationDetail(identity?.name || 'Корректировка подотчётного остатка', text);
   }
   const details = [operation.text,
     ...operation.effects.map(effect => (effect.fund === 'cash' ? 'На руках: ' : 'Под отчётом: ') + money(effect.minor, effect.currency)),
@@ -2090,10 +2158,13 @@ function showOperation(operation, mutable, back = 'history') {
     operation.draft?.documentUrl && 'Документ: ' + operation.draft.documentUrl,
     operation.reason && 'Причина: ' + operation.reason,
   ].filter(Boolean);
-  detail(labels[operation.type] || 'Операция', details.join('\n'), controls, back);
-  operationHeading('detailTitle', labels[operation.type] || 'Операция', operation.type);
-  if (fromList) transitionOperationDetail($('detail'), true);
-  detailOperationId = operation.id;
+  openOperationDetail(identity?.name || labels[operation.type] || 'Операция', details.join('\n'));
+
+  function openOperationDetail(title, text) {
+    detail(title, text, controls, back, '', identity);
+    detailOperationId = operation.id;
+    if (fromList) spatialTransitionObject(from, $('detailSurface'), $('detail'), $('detailBody'));
+  }
 }
 
 async function copyText(text) {
@@ -2244,12 +2315,9 @@ $('resumeDraft').onclick = () => run(async () => {
   renderForm();
 });
 $('closeDetail').onclick = () => {
-  const operation = detailOperationId;
-  view(detailBack);
-  if (operation && (detailBack === 'history' || detailBack === 'account')) {
-    document.querySelector('main').scrollTop = operationReturnScroll;
-    transitionOperationDetail($(detailBack), false);
-  }
+  if (detailOperationId && (detailBack === 'history' || detailBack === 'account')) {
+    spatialReturnObject(detailBack, operationOrigin?.key, $('detailSurface'));
+  } else view(detailBack);
 };
 $('retry').onclick = () => run(async () => {
   if (pending) return retryRequest();
@@ -2299,8 +2367,7 @@ $('previewCancel').onclick = () => run(async () => {
 document.querySelectorAll('#personalNav button').forEach(element => {
   element.onclick = () => {
     if (element.dataset.view === 'history') return accountHistory();
-    view(element.dataset.view);
-    window.scrollTo(0, 0);
+    view(element.dataset.view, { tab: true });
   };
 });
 document.querySelectorAll('[data-start]').forEach(element => {
@@ -2960,12 +3027,12 @@ async function restoreHistoryOperation071(id) {
   knownHistory071.set(id, result.operation);
 }
 
-function accountHistory(filter) {
+function accountHistory(filter, source) {
+  const from = spatialCaptureObject(source);
   accountFilter = filter;
   if (filter) accountMonth071 = moscowDay(new Date()).slice(0, 7);
-  view(filter ? 'account' : 'history');
-  window.scrollTo(0, 0);
-  document.querySelector('main').scrollTop = 0;
+  view(filter ? 'account' : 'history', { tab: !filter, resetScroll: Boolean(filter) });
+  if (filter) spatialTransitionObject(from, $('accountToolbar'), $('account'), $('accountBody'));
 }
 
 function shiftAccountMonth071(offset) {
@@ -2983,7 +3050,7 @@ function renderAccount071() {
   $('accountTitle').textContent = fundNames[fund];
   $('accountBadge').replaceChildren(icon(fund === 'cash' ? 'wallet' : 'briefcase'));
   $('accountCurrency').textContent = currency;
-  $('accountBalance').textContent = money(state.balances[currency]?.[fund] ?? 0, currency);
+  $('accountBalanceValue').textContent = money(state.balances[currency]?.[fund] ?? 0, currency);
   const monthLabel = monthFormat071.format(new Date(accountMonth071 + '-01T12:00:00Z'));
   $('accountMonth').textContent = monthLabel[0].toLocaleUpperCase() + monthLabel.slice(1);
   $('nextMonth').disabled = accountMonth071 === moscowDay(new Date()).slice(0, 7);
@@ -3099,6 +3166,7 @@ function renderHistory071(account, next = false) {
       page.loading = false;
       if (activeView === (account ? 'account' : 'history') && feedHistory071.get(key) === page && key === feedKey071(account)) {
         drawHistory071(account, key, page);
+        spatialFeedDrawn(activeView, key);
       }
     });
   }
@@ -3187,13 +3255,17 @@ function feedRow071(row, account, reports) {
     !account && operation.status === 'legacy_inactive' ? 'Не проведена' : '');
   const item = node('article', '', 'item feed-row');
   const badge = node('span', '', 'movement-icon');
+  badge.dataset.spatialPart = 'icon';
   const tone = movement ? 'adjustment' : operation?.type || 'system';
   operationTone(badge, tone);
   badge.append(icon(movement ? 'undo' : operationIcons071[operation?.type] || 'reports'));
   const description = node('div', '', 'movement-text');
-  description.append(node('strong', title));
+  const heading = node('strong', title);
+  heading.dataset.spatialPart = 'title';
+  description.append(heading);
   if (details.filter(Boolean).length) description.append(node('small', details.filter(Boolean).join(' · ')));
   const amounts = node('div', '', 'movement-amounts');
+  amounts.dataset.spatialPart = 'amount';
   const drawAmount = (currency, minor, transfer) => {
     const positive = BigInt(minor) > 0n;
     const voided = !account && operation.status !== 'posted';
@@ -3208,10 +3280,11 @@ function feedRow071(row, account, reports) {
   if (operation) {
     const show = () => {
       const current = findOperation071(operation.id) || operation;
-      showOperation(current, mutableOperation(current), account ? 'account' : 'history');
+      showOperation(current, mutableOperation(current), account ? 'account' : 'history', open);
     };
     const open = button('', show, false);
     open.className = 'movement-open';
+    open.dataset.spatialKey = 'operation:' + row.key;
     operationTone(open, tone);
     open.setAttribute('aria-label', 'Детали');
     open.append(badge, description, amounts);
@@ -3307,7 +3380,8 @@ $('clearFilters').onclick = () => {
   $('to').setCustomValidity('');
   applyFeedFilters071();
 };
-$('closeAccount').onclick = () => { view('home'); window.scrollTo(0, 0); };
+$('closeAccount').onclick = () => spatialReturnObject('home',
+  'account:' + accountFilter.currency + ':' + accountFilter.fund, $('accountToolbar'));
 $('previousMonth').onclick = () => shiftAccountMonth071(-1);
 $('nextMonth').onclick = () => shiftAccountMonth071(1);
 $('historyPrevious').onclick = () => shiftHistoryMonth073(-1);
@@ -3403,7 +3477,7 @@ function pigmentCapsuleFrames(open, { width, height, anchor, distance, gap }, cu
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const motion = Object.freeze({
-  fab: 600, panel: 220, balance: 320, detail: 200,
+  fab: 600, panel: 220, balance: 320,
   ease: 'cubic-bezier(.2, .75, .3, 1)',
 });
 
@@ -3769,14 +3843,6 @@ function operationHeading(id, label, type) {
   heading.replaceChildren(...(type ? [icon(operationIcons071[type] || 'wallet'), label] : [label]));
 }
 
-function transitionOperationDetail(element, outward) {
-  if (reducedMotion.matches) return;
-  element.animate([
-    { opacity: .7, transform: 'translateX(' + (outward ? '12px' : '-12px') + ')' },
-    { opacity: 1, transform: 'none' },
-  ], { duration: motion.detail, easing: motion.ease });
-}
-
 function animateConfirmedBalance(previous) {
   if (reducedMotion.matches || activeView !== 'home') return;
   for (const row of $('balances').querySelectorAll('.account-row')) {
@@ -3839,6 +3905,279 @@ for (const [region, shift] of [[document.querySelector('#account .month-controls
     shift(distance > 0 ? -1 : 1);
   });
 }
+
+const spatialTiming = Object.freeze({
+  tabs: 300, expand: 320, collapse: 300, reveal: 180, settle: 220, revealDelay: 120,
+  reduced: 140, lift: 12, ease: 'cubic-bezier(.25,.65,.25,1)',
+});
+const spatialTabs = ['home', 'history', 'reports', 'more'];
+const spatialScroll = new Map();
+const spatialParked = new Map();
+let spatialArrival;
+let spatialMorph;
+let spatialDeferredScroll;
+
+const spatialMain = document.querySelector('main');
+const spatialLayers = $('spatialLayers');
+const spatialPx = value => value + 'px';
+const spatialDuration = duration => ({ duration, easing: spatialTiming.ease, fill: 'both' });
+
+function spatialTab(viewName) {
+  const screen = viewName === 'detail' ? detailBack : viewName;
+  return spatialTabs.indexOf(screen === 'account' ? 'home' : screen);
+}
+
+function spatialCanAnimate() {
+  return document.body.classList.contains('personal') && typeof spatialLayers.animate === 'function';
+}
+
+function spatialUpdateLayer() {
+  spatialLayers.hidden = !spatialParked.size && !spatialMorph;
+}
+
+function spatialReleasePanel(panel) {
+  const parked = spatialParked.get(panel);
+  if (!parked) return;
+  spatialParked.delete(panel);
+  parked.animation?.cancel();
+  panel.hidden = true;
+  panel.inert = false;
+  panel.classList.remove('spatial-departing');
+  for (const property of ['--spatial-left', '--spatial-top', '--spatial-width']) panel.style.removeProperty(property);
+  spatialLayers.before(panel);
+  spatialUpdateLayer();
+}
+
+function spatialReleaseArrival() {
+  if (!spatialArrival) return;
+  spatialArrival.animation.cancel();
+  spatialArrival.panel.classList.remove('spatial-arriving');
+  spatialArrival = undefined;
+}
+
+function spatialClearMotion() {
+  spatialReleaseArrival();
+  for (const panel of spatialParked.keys()) spatialReleasePanel(panel);
+  if (spatialMorph) spatialFinishMorph(spatialMorph);
+}
+
+function spatialStartView(from, to, { tab = false, resetScroll = false } = {}) {
+  if (from === to) return;
+  spatialDeferredScroll = undefined;
+  spatialScroll.set(from, { page: window.scrollY, main: spatialMain.scrollTop });
+  if (resetScroll) spatialScroll.delete(to);
+  const fromIndex = spatialTab(from);
+  const toIndex = spatialTab(to);
+  const between = tab && fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex && spatialCanAnimate();
+  if (!between || reducedMotion.matches) {
+    spatialClearMotion();
+    return { reducedTab: between };
+  }
+
+  const outgoing = $(from);
+  const incoming = $(to);
+  const origin = outgoing.getBoundingClientRect();
+  const previous = spatialParked.has(incoming) ? incoming.getBoundingClientRect() : undefined;
+  if (spatialMorph) spatialFinishMorph(spatialMorph);
+  spatialReleaseArrival();
+  spatialReleasePanel(incoming);
+  if (origin.width && origin.height) {
+    outgoing.classList.add('spatial-departing');
+    outgoing.style.setProperty('--spatial-left', spatialPx(origin.left));
+    outgoing.style.setProperty('--spatial-top', spatialPx(origin.top));
+    outgoing.style.setProperty('--spatial-width', spatialPx(origin.width));
+    outgoing.inert = true;
+    spatialLayers.append(outgoing);
+    spatialParked.set(outgoing, { left: origin.left, index: fromIndex });
+  }
+  spatialUpdateLayer();
+  return { toIndex, previous, direction: Math.sign(toIndex - fromIndex) };
+}
+
+function spatialEndView(name, transition) {
+  if (!transition) return;
+  const scroll = spatialScroll.get(name);
+  spatialMain.scrollTop = scroll?.main ?? 0;
+  window.scrollTo(0, scroll?.page ?? 0);
+  if ((name === 'history' || name === 'account') && scroll?.main > spatialMain.scrollTop + 1) {
+    const key = feedKey071(name === 'account');
+    if (feedHistory071.get(key)?.loading) {
+      spatialDeferredScroll = { name, key, position: scroll.main, initial: spatialMain.scrollTop };
+    }
+  }
+  const panel = $(name);
+  if (transition.reducedTab) {
+    spatialFade(panel, spatialTiming.reduced);
+    return;
+  }
+  if (!transition.direction) return;
+
+  const distance = spatialMain.clientWidth;
+  const translate = x => ({ transform: 'translateX(' + spatialPx(x) + ')' });
+  const bounds = panel.getBoundingClientRect();
+  for (const [outgoing, parked] of spatialParked) {
+    const position = outgoing.getBoundingClientRect().left - parked.left;
+    parked.animation?.cancel();
+    const direction = Math.sign(parked.index - transition.toIndex) || -transition.direction;
+    const end = bounds.left - parked.left + direction * distance;
+    const animation = outgoing.animate([translate(position), translate(end)], spatialDuration(spatialTiming.tabs));
+    parked.animation = animation;
+    animation.finished.then(() => {
+      if (spatialParked.get(outgoing) === parked && parked.animation === animation) spatialReleasePanel(outgoing);
+    }, () => {});
+  }
+  const start = transition.previous ? transition.previous.left - bounds.left : transition.direction * distance;
+  const viewport = spatialMain.getBoundingClientRect();
+  const frame = offset => ({
+    ...translate(offset),
+    clipPath: 'inset(-100vh ' + spatialPx(bounds.right + offset - viewport.right) + ' -100vh ' +
+      spatialPx(viewport.left - bounds.left - offset) + ')',
+  });
+  panel.classList.add('spatial-arriving');
+  const animation = panel.animate([frame(start), frame(0)], spatialDuration(spatialTiming.tabs));
+  spatialArrival = { panel, animation };
+  animation.finished.then(() => {
+    if (spatialArrival?.animation === animation) spatialReleaseArrival();
+  }, () => {});
+}
+
+function spatialFeedDrawn(name, key) {
+  const saved = spatialDeferredScroll;
+  if (saved?.name !== name) return;
+  spatialDeferredScroll = undefined;
+  if (saved.key === key && Math.abs(spatialMain.scrollTop - saved.initial) < 1) spatialMain.scrollTop = saved.position;
+}
+
+function spatialFade(element, duration) {
+  if (!spatialCanAnimate()) return;
+  element.animate([{ opacity: .7 }, { opacity: 1 }], { duration, easing: spatialTiming.ease });
+}
+
+function spatialPaint(element) {
+  const style = getComputedStyle(element);
+  const { backgroundColor, backgroundImage, boxShadow, borderRadius } = style;
+  return { backgroundColor, backgroundImage, boxShadow, borderRadius };
+}
+
+function spatialPart(element) {
+  const style = getComputedStyle(element);
+  const { fontSize, fontFamily, fontWeight, fontVariantNumeric, lineHeight, letterSpacing, textAlign, color, backgroundColor, borderRadius } = style;
+  const clone = element.cloneNode(true);
+  clone.removeAttribute('id');
+  for (const descendant of clone.querySelectorAll('[id]')) descendant.removeAttribute('id');
+  Object.assign(clone.style, { fontSize, fontFamily, fontWeight, fontVariantNumeric, lineHeight, letterSpacing, textAlign, color,
+    backgroundColor, borderRadius });
+  clone.classList.add('spatial-part');
+  return { bounds: element.getBoundingClientRect(), clone, appearance: { fontSize, fontWeight, color, backgroundColor } };
+}
+
+function spatialCaptureObject(surface, allowOutside = false) {
+  if (!surface?.isConnected) return;
+  const morph = spatialMorph?.target === surface ? spatialMorph : undefined;
+  const rendered = morph?.surface || surface;
+  const bounds = rendered.getBoundingClientRect();
+  const nav = $('personalNav');
+  const bottom = nav.offsetHeight ? nav.getBoundingClientRect().top : window.innerHeight;
+  if (!bounds.width || !bounds.height) return;
+  if (!allowOutside && (bounds.bottom <= 0 || bounds.top >= bottom ||
+      bounds.right <= 0 || bounds.left >= window.innerWidth)) return;
+  const mask = surface.closest('.movement-gesture')?.getBoundingClientRect();
+  const edges = mask && [mask.top - bounds.top, bounds.right - mask.right, bounds.bottom - mask.bottom, mask.left - bounds.left];
+  const clip = morph ? getComputedStyle(rendered).clipPath :
+    'inset(' + (edges || [0, 0, 0, 0]).map(edge => spatialPx(Math.max(edge, 0))).join(' ') + ')';
+  return {
+    bounds, clip,
+    paint: morph ? { ...spatialPaint(morph.paint), borderRadius: getComputedStyle(rendered).borderRadius } : spatialPaint(rendered),
+    parts: new Map([...rendered.querySelectorAll('[data-spatial-part]')]
+      .filter(part => part.getClientRects().length).map(part => [part.dataset.spatialPart, spatialPart(part)])),
+  };
+}
+
+function spatialObjectTarget(viewName, key) {
+  if (!key) return;
+  return $(viewName).querySelector('[data-spatial-key="' + CSS.escape(key) + '"]');
+}
+
+function spatialReturnObject(viewName, key, surface) {
+  const source = spatialCaptureObject(surface, true);
+  view(viewName);
+  spatialTransitionObject(source, spatialObjectTarget(viewName, key), $(viewName));
+}
+
+function spatialFinishMorph(morph) {
+  if (spatialMorph !== morph) return;
+  spatialMorph = undefined;
+  morph.target.classList.remove('spatial-shared-hidden');
+  morph.surface.remove();
+  for (const animation of morph.animations) animation.cancel();
+  spatialUpdateLayer();
+}
+
+function spatialObjectFrame(bounds, origin = { left: 0, top: 0 }) {
+  return {
+    left: spatialPx(bounds.left - origin.left), top: spatialPx(bounds.top - origin.top),
+    width: spatialPx(bounds.width), height: spatialPx(bounds.height),
+  };
+}
+
+function spatialReveal(body) {
+  if (!body) return [];
+  const options = { delay: spatialTiming.revealDelay, easing: spatialTiming.ease, fill: 'backwards' };
+  return [
+    body.animate([{ opacity: 0 }, { opacity: 1 }], { ...options, duration: spatialTiming.reveal }),
+    body.animate([{ transform: 'translateY(' + spatialPx(spatialTiming.lift) + ')' }, { transform: 'translateY(0)' }],
+      { ...options, duration: spatialTiming.settle }),
+  ];
+}
+
+function spatialTransitionObject(source, target, screen, body) {
+  if (!spatialCanAnimate()) return;
+  const duration = body ? spatialTiming.expand : spatialTiming.collapse;
+  if (reducedMotion.matches) return spatialFade(screen, spatialTiming.reduced);
+  const end = spatialCaptureObject(target);
+  if (!source || !end) return spatialFade(screen, duration);
+
+  const surface = node('div', '', 'spatial-object');
+  const makePaint = paint => {
+    const element = node('div', '', 'spatial-object-paint');
+    Object.assign(element.style, paint, { borderRadius: 'inherit' });
+    surface.append(element);
+    return element;
+  };
+  makePaint(source.paint);
+  const paint = makePaint(end.paint);
+  const timing = spatialDuration(duration);
+  const animations = [];
+  target.classList.add('spatial-shared-hidden');
+  spatialLayers.append(surface);
+  spatialMorph = { surface, target, paint, animations };
+  spatialUpdateLayer();
+  animations.push(surface.animate([
+    { ...spatialObjectFrame(source.bounds), borderRadius: source.paint.borderRadius, clipPath: source.clip },
+    { ...spatialObjectFrame(end.bounds), borderRadius: end.paint.borderRadius, clipPath: end.clip },
+  ], timing));
+  animations.push(paint.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+  for (const [kind, start] of source.parts) {
+    const finish = end.parts.get(kind);
+    if (!finish) continue;
+    const clone = start.clone;
+    surface.append(clone);
+    animations.push(clone.animate([
+      { ...spatialObjectFrame(start.bounds, source.bounds), ...start.appearance },
+      { ...spatialObjectFrame(finish.bounds, end.bounds), ...finish.appearance },
+    ], timing));
+  }
+  animations.push(...spatialReveal(body));
+  const morph = spatialMorph;
+  animations[0].finished.then(() => {
+    // The last 20 ms of the body translation belong to the incoming screen.
+    morph.animations = morph.animations.slice(0, morph.animations.length - (body ? 2 : 0));
+    spatialFinishMorph(morph);
+  }, () => {});
+}
+
+reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) spatialClearMotion(); });
+window.addEventListener('resize', spatialClearMotion);
 
 const clipboardTypes = ['guest', 'handover', 'transfer', 'expense', 'advance', 'extraAdvance'];
 let clipboardImport;
